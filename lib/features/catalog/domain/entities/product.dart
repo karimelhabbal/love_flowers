@@ -194,5 +194,7 @@ class ProductEntity extends Equatable {
         imageUrls,
         createdAt,
         variantId,
+        sortOrder,
+        allowCustomization,
       ];
 }

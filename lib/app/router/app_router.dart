@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../admin/presentation/pages/admin_page.dart';
+import '../../admin/presentation/pages/admin_product_form_page.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/auth/presentation/cubit/auth_state.dart';
 import '../../features/auth/presentation/pages/account_issue_page.dart';
@@ -13,6 +14,7 @@ import '../../features/auth/presentation/pages/profile_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
+import '../../features/catalog/domain/entities/product.dart';
 import '../../features/catalog/presentation/pages/categories_page.dart';
 import '../../features/catalog/presentation/pages/bespoke_builder_page.dart';
 import '../../features/catalog/presentation/pages/home_page.dart';
@@ -67,6 +69,7 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
 
   static const admin = '/admin';
+  static const adminProductForm = '/admin/products/form';
 }
 
 class AppRouter {
@@ -230,6 +233,14 @@ class AppRouter {
         GoRoute(
           path: '/contact',
           builder: (context, state) => const InfoPage(kind: 'contact'),
+        ),
+        GoRoute(
+          path: AppRoutes.adminProductForm,
+          builder: (context, state) => AdminProductFormPage(
+            product: state.extra is ProductEntity
+                ? state.extra! as ProductEntity
+                : null,
+          ),
         ),
         GoRoute(
           path: AppRoutes.admin,
