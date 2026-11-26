@@ -13,6 +13,9 @@ class AddressRepositoryImpl implements AddressRepository {
   Future<Result<List<AddressEntity>>> getAddresses() => runSafe(_remote.getAddresses);
 
   @override
+  Future<Result<List<DeliveryZoneEntity>>> getZones() => runSafe(_remote.getZones);
+
+  @override
   Future<Result<AddressEntity>> saveAddress(AddressEntity address) =>
       runSafe(() => _remote.saveAddress(address));
 

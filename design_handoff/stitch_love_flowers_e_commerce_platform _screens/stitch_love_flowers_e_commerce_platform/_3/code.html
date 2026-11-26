@@ -1,0 +1,217 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_stack" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error-container": "#ffdad6", "on-primary-fixed": "#0a2014", "on-surface": "#1b1c19", "tertiary-fixed": "#fcdbd8", "background": "#fbf9f4", "primary-fixed": "#cfe9d6", "primary": "#1f3427", "surface-container-lowest": "#ffffff", "inverse-surface": "#30312e", "surface": "#fbf9f4", "on-secondary": "#ffffff", "surface-bright": "#fbf9f4", "on-primary-fixed-variant": "#364c3e", "on-tertiary-fixed": "#281716", "primary-fixed-dim": "#b4cdba", "tertiary-fixed-dim": "#dfbfbc", "on-secondary-fixed": "#0c1f13", "tertiary": "#3f2b29", "surface-container": "#f0eee9", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "surface-variant": "#e4e2dd", "surface-container-low": "#f5f3ee", "surface-container-high": "#eae8e3", "on-secondary-container": "#546959", "on-tertiary-container": "#ccaeab", "outline-variant": "#c2c8c1", "surface-tint": "#4d6455", "surface-container-highest": "#e4e2dd", "secondary": "#4e6354", "on-secondary-fixed-variant": "#374b3d", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#58413f", "secondary-container": "#d1e9d5", "primary-container": "#354b3d", "on-surface-variant": "#424843", "tertiary-container": "#57413f", "on-error": "#ffffff", "on-background": "#1b1c19", "inverse-primary": "#b4cdba", "secondary-fixed-dim": "#b5ccb9", "surface-dim": "#dbdad5", "secondary-fixed": "#d1e9d5", "inverse-on-surface": "#f2f1ec", "outline": "#737973", "on-primary-container": "#a2baa8", "error": "#ba1a1a" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-lg": "1.5rem", "margin": "1.25rem", "space-md": "1rem", "gutter": "1rem", "space-xs": "0.25rem", "space-xl": "2.25rem" }, fontFamily: { "caption": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"] }, fontSize: { "caption": ["11px", { "lineHeight": "15px", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(53,75,61,0.04)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="رجوع" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_forward_ios</span></button><h1 class="font-headline-sm text-headline-sm text-primary font-semibold">إتمام الطلب</h1></div><div class="flex items-center gap-space-xs"><button aria-label="مشاركة" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">share</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 bg-surface pb-safe"><div class="flex flex-col w-full pb-32">
+<!-- Progress Header & Flow Stage -->
+<div class="flex flex-col gap-space-xs mt-space-sm mb-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary">الخطوة ٣ من ٣</span>
+<span class="font-caption text-caption text-secondary font-medium">تأكيد العنوان وموعد الاستلام</span>
+</div>
+<div class="flex items-center gap-space-xs h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full w-full bg-primary-container rounded-full"></div>
+</div>
+</div>
+<!-- Ambient Micro-banner for Florist Craft -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-xl bg-secondary-container/40 text-on-secondary-fixed mb-space-lg shadow-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">local_florist</span>
+</div>
+<p class="font-label-md text-label-md leading-tight text-on-surface">
+      يتم قطف وتنسيق باقة <span class="font-bold text-primary">«زهور الحب»</span> في بيئة مبردة لتصلك بكامل عبيرها ونضارتها.
+    </p>
+</div>
+<!-- Section 1: Delivery Address -->
+<section class="flex flex-col gap-space-sm mb-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">location_on</span>
+<h2 class="font-title-md text-title-md text-primary font-bold">عنوان التوصيل</h2>
+</div>
+<button class="font-label-md text-label-md text-secondary font-semibold hover:text-primary transition-colors flex items-center gap-0.5" type="button">
+<span>تغيير</span>
+<span class="material-symbols-outlined text-[16px] rtl:rotate-180">arrow_back_ios</span>
+</button>
+</div>
+<!-- Active Address Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] flex flex-col gap-space-sm relative">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-full bg-secondary-container/60 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">home</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface font-semibold">المنزل - المعادي</span>
+<span class="bg-primary-fixed text-on-primary-fixed font-caption text-caption px-space-xs py-0.5 rounded-full">افتراضي</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+        شارع ٩، مبنى ١٤، الدور الثالث، شقة ٦ - حي المعادي، القاهرة
+      </p>
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low px-space-sm py-space-xs rounded-lg mt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-secondary">local_shipping</span>
+<span class="font-caption text-caption text-secondary">منطقة التوصيل: المعادي والجنوب</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">٤٥ ج.م</span>
+</div>
+</div>
+<button class="w-full py-space-sm px-space-md rounded-xl bg-surface-container-low text-secondary font-label-md text-label-md flex items-center justify-center gap-space-xs hover:bg-surface-container transition-colors mt-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>إضافة عنوان جديد</span>
+</button>
+</section>
+<!-- Section 2: Delivery Date & Time -->
+<section class="flex flex-col gap-space-sm mb-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">calendar_today</span>
+<h2 class="font-title-md text-title-md text-primary font-bold">موعد وتاريخ التوصيل</h2>
+</div>
+<!-- Date Selection Horizontal Pills -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 -mx-margin px-margin">
+<!-- Pill 1 (Selected) -->
+<button class="shrink-0 py-2.5 px-space-md rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">event_available</span>
+<span>اليوم (الأحد ١٨ مايو)</span>
+</button>
+<!-- Pill 2 -->
+<button class="shrink-0 py-2.5 px-space-md rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-low transition-all" type="button">
+<span>غداً (الإثنين ١٩ مايو)</span>
+</button>
+<!-- Pill 3 -->
+<button class="shrink-0 py-2.5 px-space-md rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-low transition-all" type="button">
+<span>الثلاثاء ٢٠ مايو</span>
+</button>
+</div>
+<!-- Time Slots List -->
+<div class="flex flex-col gap-space-xs mt-space-xs">
+<!-- Slot 1 (Selected) -->
+<div class="flex items-center justify-between p-space-md rounded-xl bg-surface-container-lowest shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] transition-all">
+<div class="flex items-center gap-space-sm">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-semibold">مسائي فوري (٥:٠٠ م - ٨:٠٠ م)</span>
+<span class="font-caption text-caption text-secondary">أنسب توقيت لإهداء الورود الطازجة في المساء</span>
+</div>
+</div>
+<span class="font-caption text-caption bg-secondary-container text-on-secondary-container font-semibold px-2 py-0.5 rounded-full shrink-0">متاح</span>
+</div>
+<!-- Slot 2 -->
+<div class="flex items-center justify-between p-space-md rounded-xl bg-surface-container-lowest shadow-sm opacity-80 hover:opacity-100 transition-all cursor-pointer">
+<div class="flex items-center gap-space-sm">
+<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center shrink-0">
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">ليلي هادئ (٨:٣٠ م - ١١:٣٠ م)</span>
+<span class="font-caption text-caption text-on-surface-variant">تسليم هادئ للمناسبات والعشاء العائلي</span>
+</div>
+</div>
+</div>
+<!-- Slot 3 -->
+<div class="flex items-center justify-between p-space-md rounded-xl bg-surface-container-lowest shadow-sm opacity-80 hover:opacity-100 transition-all cursor-pointer">
+<div class="flex items-center gap-space-sm">
+<div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center shrink-0">
+<div class="w-2.5 h-2.5 rounded-full bg-outline-variant"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-medium">صباحي غداً (١٠:٠٠ ص - ١:٠٠ م)</span>
+<span class="font-caption text-caption text-on-surface-variant">تجهيز بقطاف الفجر الصباحي مباشرة</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Payment Method (Strictly Cash on Delivery) -->
+<section class="flex flex-col gap-space-sm mb-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">payments</span>
+<h2 class="font-title-md text-title-md text-primary font-bold">طريقة الدفع</h2>
+</div>
+<span class="font-caption text-caption bg-tertiary-fixed text-on-tertiary-fixed font-bold px-2 py-0.5 rounded-full">حصرياً</span>
+</div>
+<!-- Payment Detail Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] flex flex-col gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">attach_money</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-title-md text-title-md text-primary font-bold">الدفع عند الاستلام (Cash on Delivery)</span>
+<span class="bg-primary text-on-primary font-caption text-caption px-2 py-0.5 rounded-full font-medium">مُفعل تلقائياً</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+            الدفع نقداً أو عبر محفظة الهاتف الذكية عند استلام المندوب للزهور وفحص سلامة التنسيق.
+          </p>
+</div>
+</div>
+<div class="flex items-start gap-space-xs p-space-sm rounded-lg bg-surface-container-low text-secondary mt-space-xs">
+<span class="material-symbols-outlined text-[18px] shrink-0 text-primary">eco</span>
+<p class="font-caption text-caption leading-relaxed text-on-surface-variant">
+          نظراً لحساسية ونضارة الزهور الطبيعية، يتم تجهيز باقتك طازجة ومغلفة بشرائط الكتان قبل موعد خروج المندوب مباشرة.
+        </p>
+</div>
+</div>
+</section>
+<!-- Section 4: Customer Notes for Florist & Courier -->
+<section class="flex flex-col gap-space-sm mb-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">edit_note</span>
+<h2 class="font-title-md text-title-md text-primary font-bold">ملاحظات خاصة لمنسق الورد والمندوب</h2>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col">
+<textarea class="w-full bg-surface-container-low/70 rounded-lg p-space-sm font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none resize-none" placeholder="مثال: يرجى عدم الاتصال بالهاتف عند الوصول لأنها مفاجأة، أو تسليمها لمكتب الاستقبال..." rows="3"></textarea>
+<div class="flex items-center justify-between pt-2 px-1">
+<span class="font-caption text-caption text-on-surface-variant">نحرص على تلبية تعليماتك الخاصة بدقة</span>
+<span class="font-caption text-caption text-outline">حد أقصى ٢٥٠ حرف</span>
+</div>
+</div>
+</section>
+<!-- Section 5: Order Breakdown -->
+<section class="flex flex-col gap-space-sm mb-space-lg">
+<h2 class="font-title-md text-title-md text-primary font-bold">ملخص الحساب النهائي</h2>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">المجموع الفرعي للسلع</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">٣,٨٢٠ ج.م</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1">
+<span class="font-body-md text-body-md text-on-surface-variant">رسوم التوصيل والشحن المبرد</span>
+<span class="material-symbols-outlined text-[15px] text-secondary">ac_unit</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">٤٥ ج.م</span>
+</div>
+<div class="h-[1px] bg-surface-variant my-1"></div>
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">الإجمالي النهائي للدفع نقدياً</span>
+<span class="font-caption text-caption text-secondary">شامل كافة الضرائب وتغليف الإهداء</span>
+</div>
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary font-bold">٣,٨٦٥ ج.م</span>
+</div>
+</div>
+</section>
+<!-- Bottom Floating Action Bar -->
+<div class="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_-8px_30px_0_rgba(53,75,61,0.08)] pb-safe px-margin pt-space-sm pb-space-sm">
+<div class="flex items-center justify-between gap-space-md max-w-lg mx-auto">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">المبلغ المطلوب للدفع عند الاستلام</span>
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary font-bold">٣,٨٦٥ ج.م</span>
+</div>
+<button class="flex-1 py-3.5 px-space-md rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-md active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>تأكيد الطلب الآن</span>
+</button>
+</div>
+</div>
+</div></main>
+
+</body></html>

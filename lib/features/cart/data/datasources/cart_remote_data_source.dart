@@ -52,24 +52,198 @@ class CartRemoteDataSource {
     // A guest has no server cart. Return an empty one instead of failing.
     if (_db.auth.currentUser == null) return const [];
     final cartId = await _cartId();
-    final rows = await _db
-        .from('cart_items')
-        .select('*')
-        .eq('cart_id', cartId)
-        .order('created_at');
+    final rows = _rows(
+      await _db
+          .from('cart_items')
+          .select('*')
+          .eq('cart_id', cartId)
+          .order('created_at'),
+    );
+    if (rows.isEmpty) return const [];
+
+    final itemIds = rows
+        .map((row) => row['id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
     final productIds = rows
         .map((row) => row['product_id'] as String? ?? '')
         .where((id) => id.isNotEmpty)
         .toSet()
         .toList();
+    final cartVariantIds = rows
+        .map((row) => row['variant_id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    final childResults = await Future.wait([
+      _db
+          .from('cart_item_options')
+          .select('*')
+          .inFilter('cart_item_id', itemIds),
+      _db
+          .from('cart_item_flowers')
+          .select('*')
+          .inFilter('cart_item_id', itemIds),
+      _db
+          .from('cart_item_addons')
+          .select('*')
+          .inFilter('cart_item_id', itemIds),
+    ]);
+    final optionRows = _rows(childResults[0]);
+    final flowerRows = _rows(childResults[1]);
+    final addonRows = _rows(childResults[2]);
+
+    final optionIds = optionRows
+        .map((row) => row['option_id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final flowerIds = flowerRows
+        .map((row) => row['flower_type_id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final addonVariantIds = addonRows
+        .map((row) => row['addon_variant_id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final allVariantIds = <String>{
+      ...cartVariantIds,
+      ...addonVariantIds,
+    }.toList();
+
+    final empty = <Map<String, dynamic>>[];
+    final lookups = await Future.wait<dynamic>([
+      if (optionIds.isEmpty)
+        Future.value(empty)
+      else
+        _db
+            .from('product_options')
+            .select('id, name_ar, name_en, price_delta_egp')
+            .inFilter('id', optionIds),
+      if (flowerIds.isEmpty)
+        Future.value(empty)
+      else
+        _db
+            .from('flower_types')
+            .select('id, name_ar, name_en, base_price_egp')
+            .inFilter('id', flowerIds),
+      if (addonVariantIds.isEmpty)
+        Future.value(empty)
+      else
+        _db
+            .from('product_addons')
+            .select('product_id, addon_variant_id, price_override_egp')
+            .inFilter('addon_variant_id', addonVariantIds),
+      if (allVariantIds.isEmpty)
+        Future.value(empty)
+      else
+        _db
+            .from('product_variants')
+            .select('id, name_ar, name_en, price_egp')
+            .inFilter('id', allVariantIds),
+      if (flowerIds.isEmpty)
+        Future.value(empty)
+      else
+        _db
+            .from('product_flower_options')
+            .select('product_id, flower_type_id, price_override_egp')
+            .inFilter('product_id', productIds)
+            .inFilter('flower_type_id', flowerIds),
+    ]);
+
+    final optionById = <String, Map<String, dynamic>>{
+      for (final row in _rows(lookups[0]))
+        (row['id'] as String? ?? ''): row,
+    };
+    final flowerById = <String, Map<String, dynamic>>{
+      for (final row in _rows(lookups[1]))
+        (row['id'] as String? ?? ''): row,
+    };
+    final addonByVariant = <String, Map<String, dynamic>>{
+      for (final row in _rows(lookups[2]))
+        (row['addon_variant_id'] as String? ?? ''): row,
+    };
+    final variantById = <String, Map<String, dynamic>>{
+      for (final row in _rows(lookups[3]))
+        (row['id'] as String? ?? ''): row,
+    };
+    final flowerPriceByKey = <String, double>{
+      for (final row in _rows(lookups[4]))
+        '${row['product_id']}|${row['flower_type_id']}':
+            (row['price_override_egp'] as num?)?.toDouble() ?? 0,
+    };
+
     final products = await _decorator.fetchByIds(productIds);
     final productsById = <String, dynamic>{
       for (final product in products) product.id: product,
     };
 
     return rows.map((row) {
-      final map = Map<String, dynamic>.from(row);
-      final productId = map['product_id'] as String? ?? '';
+      final itemId = row['id'] as String? ?? '';
+      final productId = row['product_id'] as String? ?? '';
+      final variantId = row['variant_id'] as String? ?? '';
+      final variant = variantById[variantId];
+      final selections = <CartSelection>[];
+
+      for (final child in optionRows) {
+        if (child['cart_item_id'] != itemId) continue;
+        final option = optionById[child['option_id'] as String? ?? ''];
+        if (option == null) continue;
+        selections.add(
+          CartSelection(
+            id: option['id'] as String? ?? '',
+            labelAr: option['name_ar'] as String? ?? '',
+            labelEn: option['name_en'] as String? ?? '',
+            amount: (option['price_delta_egp'] as num?)?.toDouble() ?? 0,
+          ),
+        );
+      }
+
+      for (final child in flowerRows) {
+        if (child['cart_item_id'] != itemId) continue;
+        final flowerId = child['flower_type_id'] as String? ?? '';
+        final flower = flowerById[flowerId];
+        if (flower == null) continue;
+        final price = flowerPriceByKey['$productId|$flowerId'] ??
+            (flower['base_price_egp'] as num?)?.toDouble() ?? 0;
+        final quantity = (child['quantity'] as num?)?.toInt() ?? 0;
+        selections.add(
+          CartSelection(
+            id: flowerId,
+            labelAr: flower['name_ar'] as String? ?? '',
+            labelEn: flower['name_en'] as String? ?? '',
+            amount: price * quantity,
+          ),
+        );
+      }
+
+      for (final child in addonRows) {
+        if (child['cart_item_id'] != itemId) continue;
+        final addonVariantId = child['addon_variant_id'] as String? ?? '';
+        final addonVariant = variantById[addonVariantId];
+        final override = addonByVariant[addonVariantId]?['price_override_egp'];
+        final price = (override as num?)?.toDouble() ??
+            (addonVariant?['price_egp'] as num?)?.toDouble() ?? 0;
+        final quantity = (child['quantity'] as num?)?.toInt() ?? 0;
+        selections.add(
+          CartSelection(
+            id: addonVariantId,
+            labelAr: addonVariant?['name_ar'] as String? ?? '',
+            labelEn: addonVariant?['name_en'] as String? ?? '',
+            amount: price * quantity,
+          ),
+        );
+      }
+
+      final map = Map<String, dynamic>.from(row)
+        ..['base_price'] = (variant?['price_egp'] as num?)?.toDouble() ?? 0
+        ..['variant_name_ar'] = variant?['name_ar'] as String? ?? ''
+        ..['variant_name_en'] = variant?['name_en'] as String? ?? ''
+        ..['selections'] = selections;
       return CartItemEntity.fromMap(
         map,
         product: productsById[productId],
@@ -188,6 +362,14 @@ class CartRemoteDataSource {
   }
 
   Future<String> currentCartId() => _cartId();
+
+  static List<Map<String, dynamic>> _rows(dynamic value) {
+    if (value is! List) return const <Map<String, dynamic>>[];
+    return value
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList();
+  }
 
   Future<String> _defaultVariantId(String productId) async {
     final row = await _db

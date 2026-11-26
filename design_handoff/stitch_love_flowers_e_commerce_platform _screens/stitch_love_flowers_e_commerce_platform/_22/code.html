@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed": "#fcdbd8", "primary-container": "#354b3d", "on-surface": "#1b1c19", "on-secondary": "#ffffff", "surface-container": "#f0eee9", "on-error": "#ffffff", "inverse-primary": "#b4cdba", "secondary": "#4e6354", "on-primary-container": "#a2baa8", "on-error-container": "#93000a", "primary": "#1f3427", "secondary-fixed-dim": "#b5ccb9", "background": "#fbf9f4", "on-primary-fixed": "#0a2014", "inverse-surface": "#30312e", "on-primary": "#ffffff", "surface-container-lowest": "#ffffff", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "surface-container-low": "#f5f3ee", "primary-fixed": "#cfe9d6", "surface": "#fbf9f4", "tertiary-container": "#57413f", "on-tertiary-fixed": "#281716", "on-surface-variant": "#424843", "on-secondary-fixed-variant": "#374b3d", "surface-variant": "#e4e2dd", "surface-bright": "#fbf9f4", "primary-fixed-dim": "#b4cdba", "outline": "#737973", "surface-container-high": "eae8e3", "secondary-fixed": "#d1e9d5", "outline-variant": "#c2c8c1", "on-tertiary-fixed-variant": "#58413f", "tertiary-fixed-dim": "#dfbfbc", "surface-tint": "#4d6455", "surface-dim": "#dbdad5", "surface-container-highest": "#e4e2dd", "on-background": "#1b1c19", "tertiary": "#3f2b29", "on-tertiary-container": "#ccaeab", "on-secondary-container": "#546959", "on-primary-fixed-variant": "#364c3e", "inverse-on-surface": "#f2f1ec", "on-secondary-fixed": "#0c1f13", "secondary-container": "#d1e9d5", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "space-xl": "2.25rem", "margin": "1.25rem", "space-sm": "0.5rem", "space-md": "1rem", "gutter": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "caption": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"] }, "fontSize": { "caption": ["11px", { "lineHeight": "15px", "fontWeight": "500" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed right-0 top-0 h-screen w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] select-none"><div class="flex flex-col"><div class="p-space-md flex items-center gap-space-sm bg-surface-container"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-title-md">local_florist</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-title-md text-title-md text-primary font-bold">زهور الحب</span><span class="font-caption text-caption bg-secondary-fixed text-on-secondary-fixed px-1.5 py-0.5 rounded-full">Atelier</span></div><span class="font-caption text-caption text-on-surface-variant">إدارة واستوديو التنسيق</span></div></div><div class="px-space-md py-space-sm"><div class="flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-surface-container-lowest"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-caption text-caption text-secondary font-medium">الفرع الرئيسي • القاهرة</span></div><span class="font-caption text-caption text-on-surface-variant font-medium">نشط الآن</span></div></div><nav class="flex flex-col gap-1 px-space-sm mt-1" data-active-classes="bg-primary text-on-primary font-title-md rounded-xl shadow-sm"><a aria-current="page" class="flex items-center justify-between px-space-md py-2.5 transition-all bg-primary text-on-primary font-title-md rounded-xl shadow-sm" data-path="overview" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">grid_view</span><span class="font-title-md text-title-md">نظرة عامة</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="orders" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">inventory_2</span><span class="font-title-md text-title-md">إدارة الطلبات</span></div><span class="font-caption text-caption bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full font-bold">٥ نشطة</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="order-details" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">receipt_long</span><span class="font-title-md text-title-md">تفاصيل الطلب</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="inventory" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">potted_plant</span><span class="font-title-md text-title-md">المنتجات والمخزون</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="bespoke-requests" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">palette</span><span class="font-title-md text-title-md">تخصيص الباقات</span></div><span class="font-caption text-caption bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded-full">جديد</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="customers" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">group</span><span class="font-title-md text-title-md">العملاء وسجل الإهداء</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="analytics" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">monitoring</span><span class="font-title-md text-title-md">التقارير المالية</span></div></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-title-md">settings</span><span class="font-title-md text-title-md">إعدادات المتجر</span></div></a></nav></div><div class="p-space-md bg-surface-container flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span><span class="font-caption text-caption text-on-surface-variant">قاعدة البيانات: Supabase</span></div><span class="font-caption text-caption text-secondary font-medium">متصل</span></div><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-label-md text-on-surface-variant">schedule</span><span class="font-caption text-caption text-on-surface-variant">مناوبة: الفترة الصباحية</span></div><span class="font-caption text-caption bg-surface-container-high text-on-surface px-1.5 py-0.5 rounded">٠٨:٠٠ - ١٦:٠٠</span></div><a class="w-full flex items-center justify-center gap-space-xs py-2 px-space-sm rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" data-path="signout" href="#"><span class="material-symbols-outlined text-title-md">logout</span><span class="font-label-md text-label-md">تسجيل الخروج</span></a></div></aside><div class="pr-72"><header class="fixed top-0 right-72 left-0 h-16 bg-surface/90 backdrop-blur-xl z-40 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md"><div class="relative flex items-center w-72"><span class="material-symbols-outlined absolute right-3 text-outline text-title-md">search</span><input class="w-full h-10 pr-10 pl-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all" placeholder="بحث عن طلب، زهرة، أو عميل..." type="text"/><kbd class="absolute left-2.5 font-caption text-caption bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded">⌘K</kbd></div><div class="hidden lg:flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-low"><span class="material-symbols-outlined text-secondary text-title-md">calendar_month</span><span class="font-label-md text-label-md text-on-surface">الخميس، ٢٤ أكتوبر</span><span class="text-outline-variant font-caption text-caption">•</span><span class="font-label-md text-label-md text-on-surface-variant">١١:٤٥ ص (بتوقيت القاهرة)</span></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="button"><span class="material-symbols-outlined text-label-md">translate</span><span>العربية</span></button><button class="relative p-2 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-title-md">notifications</span><span class="absolute -top-1 -left-1 flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-error text-on-error font-caption text-caption font-bold shadow-sm">٣</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-bold">نورهان كريم</span><span class="font-caption text-caption text-secondary font-medium">رئيسة التنسيق الزهري</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDUogG4oCKWGKiCIs8XcuZVMHRulW67x2vwtMNjduZbgumScT1j5tuO3HW0O9UpYIFBf2CoT0OCaYVaYrviLHzEqimP3oBVJAgTCHiZNetNnZ3pgIze0XFL093UCzWhxLmZmeUwv4b4xWGFHNmkEM9mhKm8IlzqCguGQDlGxX5NGqFcx2JF-mt8Z9QmniHydnlA1iTWMvECE7JzKkx2WQwf4NJQ73ZNqb28xX3rJ3RdOQ"/></div></div></header><main class="w-full pt-16 min-h-screen bg-surface px-space-lg py-space-md"><div class="flex flex-col w-full gap-space-lg">
+<!-- Operational Status Bar & Filter Controls -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-2xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)]">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-md text-headline-md text-primary font-bold">مرحباً بك، منسق الزهور الرئيسي</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          بيانات حية تجريبية (Demo Data - Supabase Engine)
+        </span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-label-md text-secondary">calendar_today</span>
+<span>الخميس، ١٩ ربيع الثاني ١٤٤٦ هـ / ٢٤ أكتوبر ٢٠٢٤ م</span>
+<span>•</span>
+<span class="material-symbols-outlined text-label-md text-secondary">schedule</span>
+<span>١١:٤٥ صباحاً بتوقيت القاهرة المحلي</span>
+</div>
+</div>
+<!-- Actions & Time Range Switcher -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="flex items-center p-1 rounded-xl bg-surface-container-low">
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md font-bold shadow-sm transition-all" type="button">اليوم</button>
+<button class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" type="button">هذا الأسبوع</button>
+<button class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" type="button">هذا الشهر</button>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container-low text-secondary hover:bg-surface-container transition-colors" id="refreshSyncBtn" title="مزامنة فورية" type="button">
+<span class="material-symbols-outlined text-title-md transition-transform duration-500" id="syncIcon">sync</span>
+</button>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-title-md">add_circle</span>
+<span>+ تسجيل طلب يدوي / هاتفي</span>
+</button>
+</div>
+</div>
+<!-- KPI Metric Cards Grid (4 Cards) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1: Today's Orders -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest p-space-md flex flex-col justify-between shadow-[0_4px_20px_-2px_rgba(53,75,61,0.05)] hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">yard</span>
+</div>
+<span class="inline-flex items-center gap-1 font-caption text-caption text-secondary font-bold px-2 py-0.5 rounded-full bg-secondary-fixed-dim/30">
+<span class="material-symbols-outlined text-caption">trending_up</span>
+          +١٤% مقارنة بالأمس
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-body-md text-body-md text-on-surface-variant block">طلبات اليوم المكتملة</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-primary font-bold">٢٨</span>
+<span class="font-label-md text-label-md text-on-surface-variant">طلب ورد باقة</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low h-1.5 rounded-full overflow-hidden mt-space-sm">
+<div class="bg-secondary h-full rounded-full" style="width: 78%;"></div>
+</div>
+</div>
+<!-- Card 2: Pending & Preparing -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest p-space-md flex flex-col justify-between shadow-[0_4px_20px_-2px_rgba(53,75,61,0.05)] hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">hourglass_top</span>
+</div>
+<span class="inline-flex items-center gap-1 font-caption text-caption text-on-tertiary-container font-bold px-2 py-0.5 rounded-full bg-tertiary-fixed-dim/40 animate-pulse">
+          تتطلب عناية عاجلة
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-body-md text-body-md text-on-surface-variant block">قيد الانتظار والتجهيز</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-tertiary font-bold">٧</span>
+<span class="font-label-md text-label-md text-on-surface-variant">باقات في المشغل</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-caption font-caption text-on-surface-variant mt-space-sm pt-1">
+<span>٣ بانتظار التأكيد</span>
+<span>٤ قيد القطع والتنسيق</span>
+</div>
+</div>
+<!-- Card 3: Total Sales EGP -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest p-space-md flex flex-col justify-between shadow-[0_4px_20px_-2px_rgba(53,75,61,0.05)] hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: 'FILL' 1;">payments</span>
+</div>
+<span class="font-caption text-caption text-on-secondary-container bg-secondary-fixed/50 px-2 py-0.5 rounded-full font-bold">
+          دفع نقدي واستلام (COD)
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-body-md text-body-md text-on-surface-variant block">إجمالي مبيعات اليوم المحققة</span>
+<div class="flex items-baseline gap-1.5 mt-1">
+<span class="font-display text-display text-primary font-bold">٤٦,٨٥٠</span>
+<span class="font-title-md text-title-md text-secondary font-bold">ج.م</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-caption font-caption text-on-surface-variant mt-space-sm">
+<span>متوسط قيمة السلة:</span>
+<span class="font-bold text-primary">١,٦٧٣ ج.م</span>
+</div>
+</div>
+<!-- Card 4: Inventory Alerts -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest p-space-md flex flex-col justify-between shadow-[0_4px_20px_-2px_rgba(53,75,61,0.05)] hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-xl bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-headline-sm">warning</span>
+</div>
+<span class="font-caption text-caption text-on-error-container bg-error-container px-2 py-0.5 rounded-full font-bold">
+          مستوى حرج
+        </span>
+</div>
+<div class="mt-space-md">
+<span class="font-body-md text-body-md text-on-surface-variant block">تنبيهات المخزون والورود</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-error font-bold">٣</span>
+<span class="font-label-md text-label-md text-on-surface-variant">أصناف شارفت على النفاد</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 text-caption font-caption text-on-surface-variant truncate mt-space-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span class="truncate">توليب هولندي، بيوني وردي، شرائط مخمل</span>
+</div>
+</div>
+</div>
+<!-- Primary Work Area (Two Columns Layout: 8 / 4) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Column 1: Sales Flow Chart & Orders Table (8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg min-w-0">
+<!-- Visual Chart Section: Weekly Flow & Hourly Peak -->
+<div class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<span class="font-title-md text-title-md text-primary font-bold block">مسار المبيعات وتدفق الطلبات على مدار اليوم</span>
+<span class="font-caption text-caption text-on-surface-variant">مقارنة فترات الذروة الصباحية (هدايا ومكاتب) والمسائية (حفلات ومناسبات خاصة)</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1.5 font-caption text-caption text-primary font-semibold">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+              الفترة المسائية (ذروة)
+            </span>
+<span class="flex items-center gap-1.5 font-caption text-caption text-secondary font-semibold">
+<span class="w-3 h-3 rounded-full bg-secondary-fixed-dim"></span>
+              الفترة الصباحية
+            </span>
+</div>
+</div>
+<!-- Inline SVG Area Chart -->
+<div class="w-full h-52 relative pt-2">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 700 180">
+<defs>
+<lineargradient id="primaryGlow" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#1f3427" stop-opacity="0.32"></stop>
+<stop offset="60%" stop-color="#354b3d" stop-opacity="0.10"></stop>
+<stop offset="100%" stop-color="#354b3d" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="secondaryGlow" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#b5ccb9" stop-opacity="0.45"></stop>
+<stop offset="100%" stop-color="#b5ccb9" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid Lines -->
+<line stroke="#f0eee9" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="700" y1="30" y2="30"></line>
+<line stroke="#f0eee9" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="700" y1="80" y2="80"></line>
+<line stroke="#f0eee9" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="700" y1="130" y2="130"></line>
+<line stroke="#eae8e3" stroke-width="1" x1="0" x2="700" y1="170" y2="170"></line>
+<!-- Secondary Soft Curve (Past Week baseline) -->
+<path d="M 0 145 C 70 140, 120 115, 200 120 C 280 125, 340 95, 420 85 C 500 75, 580 95, 700 65 L 700 170 L 0 170 Z" fill="url(#secondaryGlow)"></path>
+<path d="M 0 145 C 70 140, 120 115, 200 120 C 280 125, 340 95, 420 85 C 500 75, 580 95, 700 65" fill="none" stroke="#b5ccb9" stroke-linecap="round" stroke-width="2"></path>
+<!-- Active Today Curve -->
+<path d="M 0 155 C 80 150, 130 90, 210 95 C 290 100, 360 40, 460 35 C 530 30, 600 75, 700 20 L 700 170 L 0 170 Z" fill="url(#primaryGlow)"></path>
+<path d="M 0 155 C 80 150, 130 90, 210 95 C 290 100, 360 40, 460 35 C 530 30, 600 75, 700 20" fill="none" stroke="#1f3427" stroke-linecap="round" stroke-width="3"></path>
+<!-- Peak Indicator Points -->
+<circle class="transition-all hover:r-6 cursor-pointer" cx="210" cy="95" fill="#354b3d" r="4.5"></circle>
+<circle class="transition-all hover:r-7 cursor-pointer" cx="460" cy="35" fill="#1f3427" r="5"></circle>
+<circle cx="700" cy="20" fill="#1f3427" r="5"></circle>
+</svg>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-caption text-caption px-2 border-t-0">
+<span>٠٩:٠٠ ص (افتتاح المتجر)</span>
+<span>١٢:٠٠ ظ (ذروة الهدايا السريعة)</span>
+<span>٠٣:٠٠ م (تجهيز التوصيل)</span>
+<span>٠٦:٠٠ م (ذروة المساء والمناسبات)</span>
+<span>٠٩:٠٠ م (الإغلاق والتسليم)</span>
+</div>
+</div>
+<!-- Recent & Urgent Orders Table -->
+<div class="rounded-2xl bg-surface-container-lowest p-space-lg shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between flex-wrap gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-headline-sm">table_restaurant</span>
+<span class="font-title-md text-title-md text-primary font-bold">الطلبات الحديثة والعاجلة للتنسيق والتسليم</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1 rounded-lg bg-surface-container-low text-primary font-caption text-caption font-semibold hover:bg-surface-container" type="button">تصفية حسب الحالة</button>
+<button class="px-3 py-1 rounded-lg bg-surface-container-low text-secondary font-caption text-caption font-semibold hover:bg-surface-container" type="button">عرض كل الطلبات</button>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md rounded-xl">
+<th class="py-3 px-space-md font-bold rounded-r-xl">رقم الطلب</th>
+<th class="py-3 px-space-md font-bold">العميل والتوصيل</th>
+<th class="py-3 px-space-md font-bold">الباقة والقطع</th>
+<th class="py-3 px-space-md font-bold">موعد التسليم</th>
+<th class="py-3 px-space-md font-bold">المبلغ الإجمالي</th>
+<th class="py-3 px-space-md font-bold">حالة الطلب (Supabase)</th>
+<th class="py-3 px-space-md font-bold text-center rounded-l-xl">الإجراء السريع</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md divide-y-0">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-space-md font-bold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span>#LF-94281</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-on-surface">سارة أحمد الشريف</span>
+<span class="font-caption text-caption text-on-surface-variant">المعادي • شارع ٩ الدبلوماسي</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Close-up of a royal velvet flower box with blush roses, white hydrangeas, and soft eucalyptus leaves in Cairo flower atelier studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlZ-bBQObG7xfLLbdQWWoZ9D5o2uo0C2PROHUeR9jycgOGu8GZwqmYjpkyX_6MGHMFw4KeX3vSkF1hu-b1EdyUoWok6jmNDnC6yy2IH5ulr1O0AiOClyfjQyiDZRCo2TBx-PCk9JyutXTkFhLMIwASyAZTORAtmwepK7rO1-6CFflNzR_8eBpmHM5Ny8g2JzHaFkWxKcBSCvlbDHDYZFPk46sFI5_uCK5GqGoaz-Ih"/>
+</div>
+<div class="flex flex-col">
+<span class="font-semibold text-primary">صندوق المخمل الملكي</span>
+<span class="font-caption text-caption text-on-surface-variant">٢٤ جوري أبيض، كارت يدوي</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-semibold text-error">اليوم ٠٥:٠٠ م</span>
+<span class="font-caption text-caption text-on-surface-variant">تسليم مسائي خاص</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-bold text-primary font-title-md">٣,٨٦٥ ج.م</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    preparing
+                  </span>
+</td>
+<td class="py-4 px-space-md text-center">
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold shadow-sm transition-all" onclick="this.innerText='ready'; this.classList.remove('bg-primary'); this.classList.add('bg-secondary');" type="button">
+                    جاهز للتسليم
+                  </button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors">
+<td class="py-4 px-space-md font-bold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>#LF-94280</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-on-surface">مروان كمال الباز</span>
+<span class="font-caption text-caption text-on-surface-variant">التجمع الخامس • هايد بارك</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Elegant custom bouquet with natural raffia ribbon and lush garden white peonies and greenery arranged in a minimalist florist shop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAdBoMMntGMIh8og27wKjFmkp78vKgofBRPUO251QOOEZEDdFE5XTuiSQDBfOFU9ypw0nO-ytE1XY9zkr73F8x2XwelE7YgcaDbPnIEjJNHm1C1bZMfE58ddOjL8n4RBkhEocxomCLQFDElrFmtQv5DNBjiCVbRFGu9StY2gi-0f3YPfPvmBaHjf-W8yKDLqbA3t6xFqodrR9xcSJIlGKpMmMIKsdTVmUb2ZOPimdl"/>
+</div>
+<div class="flex flex-col">
+<span class="font-semibold text-primary">باقة الربيع المخصصة</span>
+<span class="font-caption text-caption text-on-surface-variant">بيوني وردي، كينيا روز، شريط قطن</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-semibold text-on-surface">اليوم ٠٦:٣٠ م</span>
+<span class="font-caption text-caption text-on-surface-variant">ذكرى زواج</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-bold text-primary font-title-md">٢,٤٥٠ ج.م</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    ready
+                  </span>
+</td>
+<td class="py-4 px-space-md text-center">
+<button class="px-3 py-1.5 rounded-lg bg-secondary text-on-secondary hover:bg-primary transition-all font-label-md text-label-md font-semibold shadow-sm" type="button">
+                    إرسال للمندوب
+                  </button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-space-md font-bold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+<span>#LF-94279</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-on-surface">نورهان فريد حسني</span>
+<span class="font-caption text-caption text-on-surface-variant">مصر الجديدة • كليوباترا</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Luxurious exotic white and green cymbidium orchid plant in an artisanal textured ceramic pot for gifting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdBs6KqECuj25-bj_4ikluvZrGGilZLU1YyWj_BcUiMq9zvm7dr7WzMlIZQPfJ_o140tvJZk55N8-WV62M6SDW2YGb3A9P5HwQjVcTpUEGcvFylHPSmvR_OYEsZWO0VvOkC5NGC5tgQ7g84KrEgLPTEX6vVy-RJfbDHuDKmKbvgygr1CqqAs-7B-Lmy25LQe_OkZtQf3vZ1Ej1sFWBu4sy_-7fnUbe8W0vanQ4WX5Y"/>
+</div>
+<div class="flex flex-col">
+<span class="font-semibold text-primary">روعة الأوركيد الأبيض</span>
+<span class="font-caption text-caption text-on-surface-variant">مزهرية فخار يدوي مصقول</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-semibold text-on-surface">اليوم ٠٨:٠٠ م</span>
+<span class="font-caption text-caption text-on-surface-variant">افتتاح عيادة خاصة</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-bold text-primary font-title-md">١,٩٥٠ ج.م</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    confirmed
+                  </span>
+</td>
+<td class="py-4 px-space-md text-center">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md font-semibold transition-all" type="button">
+                    بدء التنسيق
+                  </button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-surface-container-low/30 hover:bg-surface-container-low/70 transition-colors">
+<td class="py-4 px-space-md font-bold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span>#LF-94278</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-bold text-on-surface">د. يوسف رضوان</span>
+<span class="font-caption text-caption text-on-surface-variant">الشيخ زايد • سوديك ألجريا</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Monochromatic pastel green and cream floral arrangement wrapped in botanical kraft paper with soft cotton ties on a florist bench." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_OXOmLpmZLZlXgz-8-9lI5aQrHDVlfO4xVD92zY-26jukB3f2rOeyoqeRfV-yi967IDn6O5qWpl6BFHfh-1xIZq6fer8OKoB0kxp-DXJuChJPI__ZS717CoSfEkUyFogL_XxPnLkj4ztZZLKodMcpamlAmrvbR_vy4jnaPO2xJpUDdb6F93xZxh48jElE_IhGZPoa36DbFNmfyXDQvBY7U8vt2SqXTaX1998JNY8k"/>
+</div>
+<div class="flex flex-col">
+<span class="font-semibold text-primary">باقة السكينة الكلاسيكية</span>
+<span class="font-caption text-caption text-on-surface-variant">أوستوما بيضاء وكافور مفرود</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<span class="font-semibold text-secondary">جاري التوصيل الآن</span>
+<span class="font-caption text-caption text-on-surface-variant">الكابتن: حسام محمود</span>
+</div>
+</td>
+<td class="py-4 px-space-md">
+<span class="font-bold text-primary font-title-md">١,٤٥٠ ج.م</span>
+</td>
+<td class="py-4 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-caption text-caption font-bold">
+<span class="material-symbols-outlined text-caption">local_shipping</span>
+                    out_for_delivery
+                  </span>
+</td>
+<td class="py-4 px-space-md text-center">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-variant transition-all" type="button">
+                    تتبع الشحنة
+                  </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Column 2: Atelier Operations, Cold Room & Florist Suite (4 cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Live Atelier Arrangement Crafting -->
+<div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-title-md">content_cut</span>
+<span class="font-title-md text-title-md text-primary font-bold">حالة تنسيق الزهور في المشغل</span>
+</div>
+<span class="font-caption text-caption px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">مباشر الآن</span>
+</div>
+<!-- Florist Working Item 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">طاولة التنسيق رقم (١) • منة عزت</span>
+<span class="font-caption text-caption text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-caption">timer</span>
+              متبقي ٠٩:١٥ د
+            </span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">طلب #LF-94281 • باقة الملكي الفاخرة (قص الجذوع ٤٥ درجة وترطيب مغذي)</span>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-primary h-full rounded-full transition-all duration-300" style="width: 72%;"></div>
+</div>
+</div>
+<!-- Florist Working Item 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">طاولة الفازات والتغليف • أحمد ربيع</span>
+<span class="font-caption text-caption text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-caption">timer</span>
+              متبقي ٢٢:٣٠ د
+            </span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">طلب #LF-94280 • باقة الربيع برباط الرافيا والورق الإيطالي الشمعي</span>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-secondary h-full rounded-full transition-all duration-300" style="width: 45%;"></div>
+</div>
+</div>
+<!-- Florist Working Item 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-bold">قسم التجفيف والزهور المحنطة</span>
+<span class="font-caption text-caption text-on-surface-variant font-medium">مكتمل</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">تجهيز ٥٠ علبة هدايا لافندر لعملاء VIP للشركات</span>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-secondary-fixed-dim h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Cold Room & Preservation Telemetry -->
+<div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-title-md">ac_unit</span>
+<span class="font-title-md text-title-md text-primary font-bold">بيئة غرفة التبريد واللوجستيات</span>
+</div>
+<span class="font-caption text-caption text-secondary font-bold">مستقر بنسبة ٩٨%</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">حرارة ثلاجة الورود</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-md text-headline-md text-primary font-bold">١٦°م</span>
+<span class="font-caption text-caption text-secondary font-semibold">مثالية</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant mt-1">رطوبة نسبية ٧٥%</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">شاحنات التوصيل المبردة</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline-md text-headline-md text-primary font-bold">٣ / ٤</span>
+<span class="font-caption text-caption text-secondary font-semibold">في الخط</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant mt-1">متوسط التوصيل ٤٢ د</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-secondary-fixed/40 flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-title-md">water_drop</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-bold">محلول التغذية والكلوروفيل</span>
+<span class="font-caption text-caption text-on-surface-variant">تم تغيير مياه الفازات في تمام ٠٨:٠٠ ص</span>
+</div>
+</div>
+<span class="font-caption text-caption bg-surface-container-lowest text-primary font-bold px-2 py-1 rounded-lg shadow-sm">مُفحوص</span>
+</div>
+</div>
+<!-- Quick Operational Action Buttons -->
+<div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col gap-space-sm">
+<span class="font-title-md text-title-md text-primary font-bold block mb-1">إجراءات مشغل البوتيك السريعة</span>
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group text-on-surface" type="button">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-title-md">print</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-md text-label-md font-bold">طباعة كروت الإهداء الخطية</span>
+<span class="font-caption text-caption text-on-surface-variant">٦ كروت بانتظار طباعة خط الرقعة</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-title-md rotate-180">arrow_forward</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group text-on-surface" type="button">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-secondary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-title-md">notifications_active</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-md text-label-md font-bold">تنبيه مناديب الشحن والتوصيل</span>
+<span class="font-caption text-caption text-on-surface-variant">إرسال إشعار استلام باقات المعادي والتجمع</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-title-md rotate-180">arrow_forward</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors group text-on-surface" type="button">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-tertiary group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-title-md">price_change</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="font-label-md text-label-md font-bold">تحديث أسعار مزاد الورود الصباحي</span>
+<span class="font-caption text-caption text-on-surface-variant">استيراد هولندا وكينيا ومزارع مصر</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-title-md rotate-180">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    const refreshBtn = document.getElementById('refreshSyncBtn');
+    const syncIcon = document.getElementById('syncIcon');
+    if (refreshBtn && syncIcon) {
+      refreshBtn.addEventListener('click', function() {
+        syncIcon.classList.add('rotate-180');
+        setTimeout(() => {
+          syncIcon.classList.remove('rotate-180');
+        }, 500);
+      });
+    }
+  })();
+</script></main></div></body></html>

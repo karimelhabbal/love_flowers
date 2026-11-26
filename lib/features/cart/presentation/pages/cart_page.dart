@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -32,19 +31,12 @@ class _CartPageState extends State<CartPage> {
     }
   }
 
-  double get _deliveryFee {
-    final subtotal = di.sl<CartCubit>().state.subtotal;
-    return subtotal >= AppConstants.freeDeliveryThreshold
-        ? 0
-        : AppConstants.defaultDeliveryFee;
-  }
-
   Future<void> _editGift(
     BuildContext context,
     String itemId,
     String current,
   ) async {
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     final controller = TextEditingController(text: current);
     final saved = await showDialog<bool>(
       context: context,
@@ -163,6 +155,20 @@ class _CartPageState extends State<CartPage> {
                                         .bodyMedium
                                         ?.copyWith(color: AppColors.sage),
                                   ),
+                                  if (item.selections.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Text(
+                                        item.selections
+                                            .map((selection) =>
+                                                selection.label(s.isArabic))
+                                            .join(' · '),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(color: AppColors.muted),
+                                      ),
+                                    ),
                                   if (item.giftMessage.isNotEmpty) ...[
                                     const SizedBox(height: 6),
                                     Text(
@@ -220,7 +226,6 @@ class _CartPageState extends State<CartPage> {
               ),
               _Summary(
                 subtotal: state.subtotal,
-                delivery: _deliveryFee,
                 onCheckout: () {
                   if (!context.read<AuthCubit>().state.isAuthenticated) {
                     goToLogin(context, returnTo: '/checkout');
@@ -275,12 +280,10 @@ class _QuantityControl extends StatelessWidget {
 class _Summary extends StatelessWidget {
   const _Summary({
     required this.subtotal,
-    required this.delivery,
     required this.onCheckout,
   });
 
   final double subtotal;
-  final double delivery;
   final VoidCallback onCheckout;
 
   @override
@@ -311,12 +314,12 @@ class _Summary extends StatelessWidget {
           const SizedBox(height: 8),
           _Row(
             label: s.t('shipping'),
-            value: delivery == 0 ? s.t('free') : s.money(delivery),
+            value: s.t('feeAtCheckout'),
           ),
           const Divider(height: 20),
           _Row(
-            label: s.t('total'),
-            value: s.money(subtotal + delivery),
+            label: s.t('orderTotal'),
+            value: s.money(subtotal),
             bold: true,
           ),
           const SizedBox(height: 14),

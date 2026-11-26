@@ -1,28 +1,55 @@
 import '../error/failures.dart';
+import '../../features/auth/domain/entities/auth_exceptions.dart';
 
 /// Converts provider-specific exceptions into domain failures so that Cubits
 /// and widgets never branch on Supabase implementation details.
 Failure mapError(Object error) {
+  if (error is ProfileMissingException) {
+    return const AuthFailure('Profile is missing', 'profile_missing');
+  }
+  if (error is EmailConfirmationRequiredException) {
+    return AuthFailure(error.email, 'email_not_confirmed');
+  }
+
   final text = error.toString();
+  final lower = text.toLowerCase();
 
   if (text.contains('Supabase is not configured')) {
-    return ConfigurationFailure(text);
+    return const ConfigurationFailure(
+      'Supabase is not configured',
+      'configuration',
+    );
   }
   if (_looksLikeNetwork(text)) {
-    return NetworkFailure(text);
+    return NetworkFailure(text, 'network');
   }
-  if (text.contains('AuthException') ||
-      text.contains('Invalid login credentials') ||
-      text.contains('Email not confirmed')) {
-    return AuthFailure(text);
+  if (lower.contains('email not confirmed') ||
+      lower.contains('email_not_confirmed')) {
+    return AuthFailure(text, 'email_not_confirmed');
   }
-  if (text.contains('permission denied') ||
-      text.contains('row-level security') ||
-      text.toLowerCase().contains('rls')) {
-    return PermissionFailure(text);
+  if (lower.contains('invalid login credentials') ||
+      lower.contains('invalid_credentials')) {
+    return AuthFailure(text, 'invalid_credentials');
   }
-  if (text.contains('PGRST116') || text.toLowerCase().contains('no rows')) {
-    return NotFoundFailure(text);
+  if (lower.contains('user already registered') ||
+      lower.contains('email_taken') ||
+      lower.contains('duplicate key value') && lower.contains('email')) {
+    return AuthFailure(text, 'email_taken');
+  }
+  if (lower.contains('password should be at least') ||
+      lower.contains('weak_password')) {
+    return AuthFailure(text, 'weak_password');
+  }
+  if (text.contains('AuthException')) {
+    return AuthFailure(text, 'auth');
+  }
+  if (lower.contains('permission denied') ||
+      lower.contains('row-level security') ||
+      lower.contains('rls')) {
+    return PermissionFailure(text, 'permission_denied');
+  }
+  if (text.contains('PGRST116') || lower.contains('no rows')) {
+    return NotFoundFailure(text, 'not_found');
   }
   if (text.contains('PGRST') || text.contains('PostgrestException')) {
     return ServerFailure(text, 'postgrest');

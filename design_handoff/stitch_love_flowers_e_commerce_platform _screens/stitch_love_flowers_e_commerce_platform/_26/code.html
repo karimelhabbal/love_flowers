@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed": "#fcdbd8", "primary-container": "#354b3d", "on-surface": "#1b1c19", "on-secondary": "#ffffff", "surface-container": "#f0eee9", "on-error": "#ffffff", "inverse-primary": "#b4cdba", "secondary": "#4e6354", "on-primary-container": "#a2baa8", "on-error-container": "#93000a", "primary": "#1f3427", "secondary-fixed-dim": "#b5ccb9", "background": "#fbf9f4", "on-primary-fixed": "#0a2014", "inverse-surface": "#30312e", "on-primary": "#ffffff", "surface-container-lowest": "#ffffff", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "surface-container-low": "#f5f3ee", "primary-fixed": "#cfe9d6", "surface": "#fbf9f4", "tertiary-container": "#57413f", "on-tertiary-fixed": "#281716", "on-surface-variant": "#424843", "on-secondary-fixed-variant": "#374b3d", "surface-variant": "#e4e2dd", "surface-bright": "#fbf9f4", "primary-fixed-dim": "#b4cdba", "outline": "#737973", "surface-container-high": "#eae8e3", "secondary-fixed": "#d1e9d5", "outline-variant": "#c2c8c1", "on-tertiary-fixed-variant": "#58413f", "tertiary-fixed-dim": "#dfbfbc", "surface-tint": "#4d6455", "surface-dim": "#dbdad5", "surface-container-highest": "#e4e2dd", "on-background": "#1b1c19", "tertiary": "#3f2b29", "on-tertiary-container": "#ccaeab", "on-secondary-container": "#546959", "on-primary-fixed-variant": "#364c3e", "inverse-on-surface": "#f2f1ec", "on-secondary-fixed": "#0c1f13", "secondary-container": "#d1e9d5", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "space-xl": "2.25rem", "margin": "1.25rem", "space-sm": "0.5rem", "space-md": "1rem", "gutter": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "caption": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"] }, "fontSize": { "caption": ["11px", { "lineHeight": "15px", "fontWeight": "500" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed right-0 top-0 h-screen w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] select-none overflow-y-auto"><div class="flex flex-col"><div class="p-space-md flex items-center gap-space-sm bg-surface-container"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-title-md">local_florist</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-title-md text-title-md text-primary font-bold">زهور الحب</span><span class="font-caption text-caption bg-secondary-fixed text-on-secondary-fixed px-1.5 py-0.5 rounded-full">Atelier</span></div><span class="font-caption text-caption text-on-surface-variant">إدارة واستوديو التنسيق الزهري</span></div></div><div class="px-space-md py-space-sm"><div class="flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-surface-container-lowest"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-caption text-caption text-secondary font-medium">فرع المعادي الرئيسي • القاهرة</span></div><span class="font-caption text-caption text-on-surface-variant font-medium">نشط الآن</span></div></div><nav class="flex flex-col gap-1 px-space-sm mt-1" data-active-classes="bg-primary text-on-primary font-title-md rounded-xl shadow-sm"><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="overview" href="#"><span class="font-title-md text-title-md">نظرة عامة</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="orders" href="#"><span class="font-title-md text-title-md">إدارة الطلبات</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="order-details" href="#"><span class="font-title-md text-title-md">تفاصيل الطلب</span></a><div class="flex flex-col gap-1 my-1 pr-1"><div class="px-space-sm pt-2 pb-1 text-on-surface-variant font-label-md text-label-md">المنتجات والمخزون</div><a class="flex items-center justify-between pr-space-md pl-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all mr-2" data-path="products-catalog" href="#"><span class="font-body-md text-body-md">قائمة وإدارة المنتجات</span></a><a class="flex items-center justify-between pr-space-md pl-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all mr-2" data-path="product-editor" href="#"><span class="font-body-md text-body-md">تعديل وإضافة منتج</span></a><a class="flex items-center justify-between pr-space-md pl-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all mr-2" data-path="flower-stock" href="#"><span class="font-body-md text-body-md">مخزون الأزهار والمكونات الحية</span></a></div><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="bespoke-requests" href="#"><span class="font-title-md text-title-md">تخصيص الباقات</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="customers" href="#"><span class="font-title-md text-title-md">العملاء وسجل الإهداء</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="analytics" href="#"><span class="font-title-md text-title-md">التقارير المالية</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#"><span class="font-title-md text-title-md">إعدادات المتجر</span></a></nav></div><div class="p-space-md bg-surface-container flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span><span class="font-caption text-caption text-on-surface-variant">قاعدة البيانات: Supabase</span></div><span class="font-caption text-caption text-secondary font-medium">متصل</span></div><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-label-md text-on-surface-variant">schedule</span><span class="font-caption text-caption text-on-surface-variant">مناوبة: الفترة الصباحية</span></div><span class="font-caption text-caption bg-surface-container-high text-on-surface px-1.5 py-0.5 rounded">٠٨:٠٠ - ١٦:٠٠</span></div><a class="w-full flex items-center justify-center gap-space-xs py-2 px-space-sm rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors" data-path="signout" href="#"><span class="font-label-md text-label-md">تسجيل الخروج</span></a></div></aside><div class="pr-72"><header class="fixed top-0 right-72 left-0 h-16 bg-surface/90 backdrop-blur-xl z-40 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md"><div class="relative flex items-center w-72"><span class="material-symbols-outlined absolute right-3 text-outline text-title-md">search</span><input class="w-full h-10 pr-10 pl-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all" placeholder="بحث عن باقة، زهرة، أو طلب..." type="text"/><kbd class="absolute left-2.5 font-caption text-caption bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded">⌘K</kbd></div><div class="hidden lg:flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-low"><span class="material-symbols-outlined text-secondary text-title-md">store</span><span class="font-label-md text-label-md text-on-surface font-semibold">فرع المعادي الرئيسي - القاهرة</span></div><div class="hidden xl:flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-low"><span class="material-symbols-outlined text-secondary text-title-md">calendar_month</span><span class="font-label-md text-label-md text-on-surface">الخميس، ٢٤ أكتوبر</span><span class="text-outline-variant font-caption text-caption">•</span><span class="font-label-md text-label-md text-on-surface-variant">١١:٤٥ ص</span></div></div><div class="flex items-center gap-space-md"><button class="relative p-2 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-title-md">notifications</span><span class="absolute -top-1 -left-1 flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-error text-on-error font-caption text-caption font-bold shadow-sm">٣</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-bold">نورهان كريم</span><span class="font-caption text-caption text-secondary font-medium">رئيسة التنسيق الزهري</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDUogG4oCKWGKiCIs8XcuZVMHRulW67x2vwtMNjduZbgumScT1j5tuO3HW0O9UpYIFBf2CoT0OCaYVaYrviLHzEqimP3oBVJAgTCHiZNetNnZ3pgIze0XFL093UCzWhxLmZmeUwv4b4xWGFHNmkEM9mhKm8IlzqCguGQDlGxX5NGqFcx2JF-mt8Z9QmniHydnlA1iTWMvECE7JzKkx2WQwf4NJQ73ZNqb28xX3rJ3RdOQ"/></div></div></header><main class="w-full pt-16 min-h-screen bg-surface px-space-lg py-space-md"><div class="flex flex-col w-full pb-16">
+<!-- Top Navigation & Action Header -->
+<div class="flex flex-col gap-4 mb-space-lg">
+<!-- Breadcrumb & Branch Pill -->
+<div class="flex flex-wrap items-center justify-between gap-3">
+<nav class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
+<span>لوحة التحكم</span>
+<span class="material-symbols-outlined text-[13px] rotate-180 text-outline">chevron_right</span>
+<span>المنتجات والمخزون</span>
+<span class="material-symbols-outlined text-[13px] rotate-180 text-outline">chevron_right</span>
+<span class="text-primary font-bold">مخزون الأزهار والمكونات الحية</span>
+</nav>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-medium">فرع المعادي الرئيسي (المشغل المركزي للتنسيق)</span>
+<span class="material-symbols-outlined text-body-md text-outline">tune</span>
+</div>
+</div>
+<!-- Title & Primary Buttons -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary">مخزون الأزهار والمكونات الحية</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+          متابعة سيقان الأزهار الطبيعية، الحزم الواردة، حجز باقات التنسيق الحر، وبيانات غرفة التبريد
+        </p>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-lg text-label-lg shadow-sm" type="button">
+<span class="material-symbols-outlined text-title-md">sync</span>
+<span>تحديث الأسعار وتوريد المزاد</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary hover:bg-primary-container transition-all font-label-lg text-label-lg shadow-md" onclick="openStockModal('شحنة أزهار واردة جديدة')" type="button">
+<span class="material-symbols-outlined text-title-md">add_circle</span>
+<span>+ تسجيل توريد أزهار جديد</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Operational Quality & Cold Storage Panel -->
+<section class="bg-surface-container-low rounded-2xl p-space-md mb-space-lg shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md">ac_unit</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-primary">الضوابط التشغيلية لغرفة حفظ الأزهار</h2>
+<span class="font-caption text-caption text-on-surface-variant">Cold Storage Standard Operating Controls</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface font-caption text-caption">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<span>بيانات تشغيلية قياسية للمشغل</span>
+</div>
+</div>
+<!-- 3 Configurable Operational Informational Tiles -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">المعيار البيئي</span>
+<span class="font-title-md text-title-md text-on-surface font-bold mt-0.5">النطاق الحراري المعتمد</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-title-md">thermostat</span>
+</div>
+<div class="mt-3">
+<div class="font-headline-sm text-headline-sm text-primary font-bold">4° م - 7° م</div>
+<p class="font-caption text-caption text-on-surface-variant mt-1">
+            للحفاظ على نضارة البتلات وتثبيط تفتح البراعم المبكر قبل التنسيق النهائي
+          </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">بروتوكول الري</span>
+<span class="font-title-md text-title-md text-on-surface font-bold mt-0.5">تغيير المياه والمغذيات</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-title-md">water_drop</span>
+</div>
+<div class="mt-3">
+<div class="font-headline-sm text-headline-sm text-primary font-bold">مرتان يومياً</div>
+<p class="font-caption text-caption text-on-surface-variant mt-1">
+            الوردية الصباحية 08:00 ص • الوردية المسائية 04:00 م مع تعقيم الأواني الفخارية
+          </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.04)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">سجل الفحص اليدوي</span>
+<span class="font-title-md text-title-md text-on-surface font-bold mt-0.5">آخر مراجعة جودة يدوية</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-title-md">checklist_rtl</span>
+</div>
+<div class="mt-3">
+<div class="font-headline-sm text-headline-sm text-primary font-bold">اليوم، 08:30 ص</div>
+<p class="font-caption text-caption text-on-surface-variant mt-1">
+            بواسطة المنسقة «نورهان كريم» — الحالة: نضارة تامة ومطابقة للمواصفات
+          </p>
+</div>
+</div>
+</div>
+<div class="flex justify-end mt-space-sm pt-2">
+<a class="inline-flex items-center gap-1 font-caption text-caption text-secondary hover:text-primary transition-colors font-medium" href="#">
+<span>سجل الفحص اليدوي اليومي وتعيين إرشادات الحفظ</span>
+<span class="material-symbols-outlined text-[14px] rotate-180">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Flower Stock Summary KPIs -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">إجمالي السيقان بالمشغل</span>
+<span class="p-2 rounded-xl bg-secondary-fixed text-on-secondary-fixed">
+<span class="material-symbols-outlined text-title-md">yard</span>
+</span>
+</div>
+<div class="mt-4">
+<span class="font-display text-display text-primary font-bold">1,420</span>
+<span class="font-caption text-caption text-on-surface-variant mr-1">ساق طبيعي</span>
+</div>
+<div class="mt-2 flex items-center gap-1 text-secondary font-caption text-caption font-medium">
+<span class="material-symbols-outlined text-[15px]">warehouse</span>
+<span>فرع المعادي • 5 أصناف رئيسية</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">محجوز لطلبات نشطة</span>
+<span class="p-2 rounded-xl bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-title-md">shopping_bag</span>
+</span>
+</div>
+<div class="mt-4">
+<span class="font-display text-display text-on-surface font-bold">340</span>
+<span class="font-caption text-caption text-on-surface-variant mr-1">ساق محجوز</span>
+</div>
+<div class="mt-2 flex items-center gap-1 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[15px]">pending_actions</span>
+<span>باقات ومزهريات قيد التجهيز الفوري</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">متاح للتنسيق الحر</span>
+<span class="p-2 rounded-xl bg-primary-fixed text-on-primary-fixed">
+<span class="material-symbols-outlined text-title-md">auto_awesome</span>
+</span>
+</div>
+<div class="mt-4">
+<span class="font-display text-display text-primary font-bold">1,080</span>
+<span class="font-caption text-caption text-on-surface-variant mr-1">ساق متاح</span>
+</div>
+<div class="mt-2 flex items-center gap-1 text-secondary font-caption text-caption font-medium">
+<span class="material-symbols-outlined text-[15px]">palette</span>
+<span>جاهز للباقات المخصصة في البوتيك</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-caption text-caption text-on-surface-variant">تنبيهات نقص المخزون</span>
+<span class="p-2 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-title-md">notification_important</span>
+</span>
+</div>
+<div class="mt-4">
+<span class="font-display text-display text-tertiary font-bold">2</span>
+<span class="font-caption text-caption text-on-surface-variant mr-1">أصناف تحتاج توريد عاجل</span>
+</div>
+<div class="mt-2 flex items-center gap-1 text-tertiary font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[15px]">priority_high</span>
+<span>بيوني وردي هولندي، استوما بيضاء</span>
+</div>
+</div>
+</section>
+<!-- Main Floral Stock Table Section -->
+<section class="bg-surface-container-lowest rounded-2xl shadow-[0_4px_20px_-2px_rgba(53,75,61,0.06)] overflow-hidden">
+<!-- Search & Filter Controls -->
+<div class="p-space-md bg-surface-container-lowest flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Search Input -->
+<div class="relative w-full lg:w-96">
+<span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-outline text-title-md">search</span>
+<input class="w-full h-11 pr-11 pl-4 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all" placeholder="بحث بنوع الزهرة (جوري، بيوني، أوركيد، يوكالبتوس)..." type="text"/>
+</div>
+<!-- Category Filter Pills -->
+<div class="flex flex-wrap items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+<button class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md" type="button">الكل (12 صنف)</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="button">ورود رئيسية (Roses &amp; Peonies)</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="button">أزهار مالئة (Fillers)</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="button">أوراق خضراء (Foliage)</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="button">خامات التغليف</button>
+</div>
+</div>
+<!-- Data Table Container -->
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<th class="py-3 px-4 font-semibold">الزهرة والمصدر</th>
+<th class="py-3 px-4 font-semibold">التصنيف الزهري</th>
+<th class="py-3 px-4 font-semibold text-center">الكمية الكلية</th>
+<th class="py-3 px-4 font-semibold text-center">المحجوز</th>
+<th class="py-3 px-4 font-semibold text-center">المتاح الفعلي</th>
+<th class="py-3 px-4 font-semibold">سعر التكلفة</th>
+<th class="py-3 px-4 font-semibold">حد الأمان</th>
+<th class="py-3 px-4 font-semibold">مؤشر النضارة</th>
+<th class="py-3 px-4 font-semibold text-center">إجراء فوري</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+<!-- Row 1: Dutch Roses -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-xl object-cover shadow-sm flex-shrink-0" data-alt="High-end Dutch Red Naomi roses freshly conditioned in a luxury florist workshop, deep velvet crimson petals, dew drops, warm ambient workshop lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDB4JLwsSHEoiqFTKFacqJsDrJ7icYNKYVDn8f4FLAr6baLlrp9M4Hv4w5yWuSRNeWhfpc1DtnEvnp0LCyustG2BZFJGaKJhTDarbLmNBvpwuOWQm7Nzvx9vWHwn3xJqXHtiWR6l2BcHOiueqpnSLoJq0DNamVedzb_A_U9nS5hmIfTycY_QmosMJWK0k8zbIC_2uVlfK4iC5oBP3_7Cq_kr5CETDRIgxFx_O9ACWTe"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">ورد جوري أحمر ملكي مستورد</span>
+<span class="font-caption text-caption text-on-surface-variant">هولندا • استيراد مباشر (Red Naomi)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
+                ورد رئيسي (Focal)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-center font-bold">450 ساق</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="font-semibold text-secondary">120 ساق</span>
+<span class="font-caption text-caption text-on-surface-variant">طلب #LF-94281</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="inline-flex px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">
+                330 ساق
+              </span>
+</td>
+<td class="py-3.5 px-4 font-bold text-primary">35 ج.م <span class="font-caption text-caption text-on-surface-variant font-normal">/ ساق</span></td>
+<td class="py-3.5 px-4 font-caption text-caption text-on-surface-variant">100 ساق</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px]">eco</span>
+<span class="font-label-md text-label-md font-semibold">6 أيام (ممتاز)</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-label-md text-label-md" onclick="openStockModal('ورد جوري أحمر ملكي مستورد')" type="button">
+                تعديل الكمية
+              </button>
+</td>
+</tr>
+<!-- Row 2: Sarah Bernhardt Peonies -->
+<tr class="bg-tertiary-fixed/15 hover:bg-tertiary-fixed/25 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-xl object-cover shadow-sm flex-shrink-0" data-alt="Tender Sarah Bernhardt pale pink Dutch peonies in a ceramic florist vase with delicate lush layered petals, bespoke atelier counter, morning daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbJb5f5esb7sJTUUw-NUlzp6r4iRc-TWmJ_42StOSrX_b352_lN6CX1JdD5b07OfAzPv5EytlRfEAX7X963WLIOQPWjKzWxuu71UGfvmGU2DI6EegVNaEbyHjPp5uaXTcIHKKyrOuxfUS7LiGHlpQfnq46eMHBuw0CEBkoPVnLL7nOEr7dtXKjtNMMJ5ymOT-gSExssLrLYtGdurkBr_zzp0e9g5AGAzH7FylMSkXT"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-tertiary font-bold">بيوني وردي هولندي نادر</span>
+<span class="font-caption text-caption text-on-surface-variant">هولندا • موسمي حصري (Sarah Bernhardt)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-semibold">
+                ورد رئيسي فاخر
+              </span>
+</td>
+<td class="py-3.5 px-4 text-center font-bold">65 ساق</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="font-semibold text-tertiary">45 ساق</span>
+<span class="font-caption text-caption text-tertiary">محجوز بالكامل تقريباً</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-error-container text-on-error-container font-bold">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+<span>20 ساق</span>
+</span>
+</td>
+<td class="py-3.5 px-4 font-bold text-primary">75 ج.م <span class="font-caption text-caption text-on-surface-variant font-normal">/ ساق</span></td>
+<td class="py-3.5 px-4 font-caption text-caption text-error font-bold">30 ساق</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">schedule</span>
+<span class="font-label-md text-label-md font-semibold">4 أيام نضارة</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary hover:bg-tertiary-container transition-colors font-label-md text-label-md shadow-sm" onclick="openStockModal('بيوني وردي هولندي نادر')" type="button">
+                تعديل فوري
+              </button>
+</td>
+</tr>
+<!-- Row 3: Phalaenopsis White Orchid -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-xl object-cover shadow-sm flex-shrink-0" data-alt="Pure white Phalaenopsis orchid stems arranged in an artistic high-end floral shop with clean white backdrop and natural leaf accents" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKBycpTq0-RQ9PxvZDseI2QOD_D_r_Mt7v-nFtzX3ZguobQoK4aZbiQmvODlUN3ymh34vESnhntt5_bBA-DOOUGz570zs5kBudaLGLcttAh-AX6xj4EOqxo5mbqEUKzXJj6pHC2hqv6lX1X-KJwM0_PfUDd0S4vNwNuZVkxOUHeG4A2AthkZrK6FjcwU-jBblEOVwzbUyChj1YoKywjOToGKcg3PuFlNIJQOxS3DVB"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">زهور الأوركيد البيضاء الملكية</span>
+<span class="font-caption text-caption text-on-surface-variant">تايلاند • مزارع خاصة (Phalaenopsis White)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
+                أزهار استوائية فاخرة
+              </span>
+</td>
+<td class="py-3.5 px-4 text-center font-bold">110 ساق</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="font-semibold text-secondary">25 ساق</span>
+<span class="font-caption text-caption text-on-surface-variant">حجوزات زفاف</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="inline-flex px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">
+                85 ساق
+              </span>
+</td>
+<td class="py-3.5 px-4 font-bold text-primary">90 ج.م <span class="font-caption text-caption text-on-surface-variant font-normal">/ ساق</span></td>
+<td class="py-3.5 px-4 font-caption text-caption text-on-surface-variant">20 ساق</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-md text-label-md font-semibold">10 أيام نضارة</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-label-md text-label-md" onclick="openStockModal('زهور الأوركيد البيضاء الملكية')" type="button">
+                تعديل الكمية
+              </button>
+</td>
+</tr>
+<!-- Row 4: Baby's Breath -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-xl object-cover shadow-sm flex-shrink-0" data-alt="Lush cloud of Gypsophila baby breath million stars white flowers displayed in a rustic natural bucket in an Egyptian Cairo flower studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAkYtxK43E5BivJOcMhfJqpJVqX1HJtzMzXkkim-64ayT5aAZLhjxFBQx0IpaNoiDK_fXGAgdmmuS-S4Uc0sLcTPaP-QMp7XBA8vWQxFVVLTY932bSVImE0pSocBx9Mo75qfB7PQ5jw2TZjsGno-3u6o74eRasld-dZDigIOsatr9JorO9kEI1qd9SgTFzpMvb0zdoAsodvS5dKXi20y6Pm4p5FHG6Xp0kXMb4I4tsT"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">بيبي بريث ناصع البياض</span>
+<span class="font-caption text-caption text-on-surface-variant">مزارع محلية ممتازة (Million Stars)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-caption text-caption font-semibold">
+                زهور مالئة (Filler)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-center font-bold">380 باقة</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="font-semibold text-secondary">90 فرع</span>
+<span class="font-caption text-caption text-on-surface-variant">باقات يومية</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="inline-flex px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">
+                290 فرع
+              </span>
+</td>
+<td class="py-3.5 px-4 font-bold text-primary">18 ج.م <span class="font-caption text-caption text-on-surface-variant font-normal">/ فرع</span></td>
+<td class="py-3.5 px-4 font-caption text-caption text-on-surface-variant">50 فرع</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px]">eco</span>
+<span class="font-label-md text-label-md font-semibold">7 أيام نضارة</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-label-md text-label-md" onclick="openStockModal('بيبي بريث ناصع البياض')" type="button">
+                تعديل الكمية
+              </button>
+</td>
+</tr>
+<!-- Row 5: Silver Dollar Eucalyptus -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-xl object-cover shadow-sm flex-shrink-0" data-alt="Fresh stems of fragrant Silver Dollar Eucalyptus leaves with powdery sage green hue on an artisan wooden floristry table" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd_LmNX0boVrJLUDEM47GdpmM94QQZsWzmpnD62_G7DWNaT_gQsZzBgIbUYnOF-7ekMWRrnvoqtdd4GhQZ2qGvam-wAWt_D8nVhnIhBtKSiH8KYDFf4HgYvBFKZ3xPTGGzDl118YUv348wsw4rdw-8pE2UHCFG4AGcSJXLpGOOYXV9vtAvGNHYvqKjfd0O7Kmq7ITlCbLSXQCE6Bm0AJAxNE3sINQSsWedX-1O3naW"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">أوراق اليوكالبتوس العطرية</span>
+<span class="font-caption text-caption text-on-surface-variant">محلي • قطف صباحي (Silver Dollar)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-caption text-caption font-semibold">
+                أوراق خضراء (Foliage)
+              </span>
+</td>
+<td class="py-3.5 px-4 text-center font-bold">415 فرع</td>
+<td class="py-3.5 px-4 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="font-semibold text-secondary">60 فرع</span>
+<span class="font-caption text-caption text-on-surface-variant">تنسيق مخصص</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="inline-flex px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">
+                355 فرع
+              </span>
+</td>
+<td class="py-3.5 px-4 font-bold text-primary">12 ج.م <span class="font-caption text-caption text-on-surface-variant font-normal">/ فرع</span></td>
+<td class="py-3.5 px-4 font-caption text-caption text-on-surface-variant">80 فرع</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-md text-label-md font-semibold">12 يوم نضارة</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-label-md text-label-md" onclick="openStockModal('أوراق اليوكالبتوس العطرية')" type="button">
+                تعديل الكمية
+              </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-3 text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-2">
+<span>عرض 5 من إجمالي 12 صنفاً حياً في مشغل المعادي</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<span class="px-3 py-1 rounded-lg bg-primary text-on-primary font-bold">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" type="button">2</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" type="button">3</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Stock Quick Adjustment Modal / Overlay -->
+<div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-4" id="stockModal">
+<div class="bg-surface-container-lowest rounded-3xl w-full max-w-lg p-space-lg shadow-2xl transition-all">
+<!-- Modal Header -->
+<div class="flex items-center justify-between pb-space-sm mb-space-md border-b-0">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md">inventory</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary font-bold">تسجيل حركة مخزون زهور سريعة</h3>
+<span class="font-caption text-caption text-on-surface-variant">تحديث فوري مباشر لقاعدة بيانات Supabase</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" onclick="closeStockModal()" type="button">
+<span class="material-symbols-outlined text-title-md">close</span>
+</button>
+</div>
+<!-- Selected Variety Display -->
+<div class="bg-surface-container-low p-space-md rounded-2xl mb-space-md">
+<div class="font-caption text-caption text-on-surface-variant">الصنف المختار للتحديث:</div>
+<div class="font-title-md text-title-md text-primary font-bold mt-0.5" id="modalItemTitle">بيوني وردي هولندي نادر</div>
+<div class="font-caption text-caption text-secondary mt-1">فرع المعادي الرئيسي • كود المخزن: #FLW-NL-482</div>
+</div>
+<!-- Action Type Selector -->
+<div class="mb-space-md">
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-2">نوع الحركة المخزنية:</label>
+<div class="grid grid-cols-2 gap-3">
+<label class="relative flex items-center gap-2.5 p-3 rounded-xl bg-surface-container cursor-pointer hover:bg-surface-container-high transition-colors">
+<input checked="" class="text-primary focus:ring-primary accent-primary" name="adjust_type" type="radio" value="inflow"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary font-bold">إضافة توريد جديد (+)</span>
+<span class="font-caption text-caption text-on-surface-variant">استلام شحنة مزاد أو مطار</span>
+</div>
+</label>
+<label class="relative flex items-center gap-2.5 p-3 rounded-xl bg-surface-container cursor-pointer hover:bg-surface-container-high transition-colors">
+<input class="text-error focus:ring-error accent-error" name="adjust_type" type="radio" value="outflow"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-error font-bold">إهلاك وتلف تنسيق (-)</span>
+<span class="font-caption text-caption text-on-surface-variant">هالك فحص، جفاف، أو تقليم</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Quantity Field -->
+<div class="mb-space-md">
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">الكمية المراد تسجيلها (بالساق):</label>
+<div class="relative">
+<input class="w-full h-12 pr-4 pl-12 rounded-xl bg-surface-container-low text-on-surface font-headline-sm text-headline-sm font-bold focus:outline-none focus:ring-1 focus:ring-primary transition-all" min="1" placeholder="أدخل عدد السيقان..." type="number" value="25"/>
+<span class="absolute left-4 top-1/2 -translate-y-1/2 font-label-md text-label-md text-on-surface-variant">ساق</span>
+</div>
+</div>
+<!-- Florist Notes / Reason -->
+<div class="mb-space-lg">
+<label class="block font-label-md text-label-md text-on-surface font-semibold mb-1.5">ملاحظة المنسق وسبب التعديل:</label>
+<textarea class="w-full p-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary transition-all resize-none" placeholder="مثال: استلام شحنة واردة من مطار القاهرة بحالة ممتازة، أو استبعاد سيقان مكسورة أثناء التجريد الأولي..." rows="3"></textarea>
+</div>
+<!-- Modal Actions -->
+<div class="flex items-center justify-end gap-3">
+<button class="px-5 py-2.5 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high transition-colors" onclick="closeStockModal()" type="button">
+          إلغاء
+        </button>
+<button class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all shadow-md flex items-center gap-2" onclick="confirmStockAdjustment()" type="button">
+<span class="material-symbols-outlined text-[18px]">done</span>
+<span>تأكيد الحفظ في Supabase</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function openStockModal(varietyName) {
+    const modal = document.getElementById('stockModal');
+    const title = document.getElementById('modalItemTitle');
+    if (modal && title) {
+      title.textContent = varietyName || 'بيوني وردي هولندي نادر';
+      modal.classList.remove('hidden');
+    }
+  }
+
+  function closeStockModal() {
+    const modal = document.getElementById('stockModal');
+    if (modal) {
+      modal.classList.add('hidden');
+    }
+  }
+
+  function confirmStockAdjustment() {
+    const modal = document.getElementById('stockModal');
+    if (modal) {
+      modal.classList.add('hidden');
+    }
+  }
+</script></main></div></body></html>

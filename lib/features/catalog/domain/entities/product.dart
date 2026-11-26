@@ -59,7 +59,9 @@ class ProductEntity extends Equatable {
   String categoryName(bool isArabic) =>
       isArabic ? categoryNameAr : categoryNameEn;
 
-  double get effectivePrice => price;
+  /// Current payable amount: variant sale price when a compare-at price
+  /// exists, otherwise the regular variant price.
+  double get effectivePrice => hasDiscount ? salePrice : price;
   bool get hasDiscount => salePrice > 0 && salePrice < price;
   int get discountPercent => hasDiscount
       ? (((price - salePrice) / price) * 100).round()

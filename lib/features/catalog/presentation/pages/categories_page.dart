@@ -16,8 +16,8 @@ class CategoriesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => di.sl<HomeCubit>()..load(),
+    return BlocProvider.value(
+      value: di.sl<HomeCubit>()..load(),
       child: const _CategoriesView(),
     );
   }

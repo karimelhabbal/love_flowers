@@ -6,10 +6,18 @@ import '../../app/theme/app_theme.dart';
 
 /// Hand-drawn brand mark: an elegant stem with a rose and two leaves.
 class FlowerMark extends StatelessWidget {
-  const FlowerMark({super.key, this.size = 64, this.showShadow = false});
+  const FlowerMark({
+    super.key,
+    this.size = 64,
+    this.showShadow = false,
+    this.onDark = false,
+  });
 
   final double size;
   final bool showShadow;
+
+  /// Uses the approved light-on-forest treatment for splash/dark surfaces.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +37,17 @@ class FlowerMark extends StatelessWidget {
                 ],
               )
             : const BoxDecoration(),
-        child: CustomPaint(painter: _FlowerMarkPainter()),
+        child: CustomPaint(painter: _FlowerMarkPainter(onDark: onDark)),
       ),
     );
   }
 }
 
 class _FlowerMarkPainter extends CustomPainter {
+  const _FlowerMarkPainter({required this.onDark});
+
+  final bool onDark;
+
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.shortestSide / 100;
@@ -44,7 +56,7 @@ class _FlowerMarkPainter extends CustomPainter {
     canvas.translate(50, 50);
 
     final stem = Paint()
-      ..color = AppColors.sage
+      ..color = onDark ? AppColors.white : AppColors.sage
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.4
       ..strokeCap = StrokeCap.round;
@@ -54,7 +66,8 @@ class _FlowerMarkPainter extends CustomPainter {
       ..cubicTo(-2, 12, 6, -6, 2, -24);
     canvas.drawPath(path, stem);
 
-    final leafPaint = Paint()..color = AppColors.sage;
+    final leafPaint = Paint()
+      ..color = onDark ? AppColors.goldLight : AppColors.sage;
     final leftLeaf = Path()
       ..moveTo(-1, 16)
       ..cubicTo(-20, 20, -30, 8, -30, -4)
@@ -64,9 +77,15 @@ class _FlowerMarkPainter extends CustomPainter {
       ..cubicTo(16, 6, 26, -4, 26, -16)
       ..cubicTo(12, -14, 2, -8, 0, 4);
     canvas.drawPath(leftLeaf, leafPaint);
-    canvas.drawPath(rightLeaf, leafPaint..color = AppColors.sage.withValues(alpha: 0.78));
+    canvas.drawPath(
+      rightLeaf,
+      leafPaint
+        ..color = (onDark ? AppColors.goldLight : AppColors.sage)
+            .withValues(alpha: 0.78),
+    );
 
-    final petalPaint = Paint()..color = AppColors.rose;
+    final petalPaint = Paint()
+      ..color = onDark ? AppColors.blush : AppColors.rose;
     for (var i = 0; i < 6; i++) {
       final angle = (i / 6) * 2 * pi;
       final center = Offset(cos(angle) * 11, -32 + sin(angle) * 9);
@@ -78,19 +97,20 @@ class _FlowerMarkPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(0, -32),
       7.5,
-      Paint()..color = AppColors.blush,
+      Paint()..color = onDark ? AppColors.gold : AppColors.blush,
     );
     canvas.drawCircle(
       Offset(0, -32),
       3,
-      Paint()..color = AppColors.rose,
+      Paint()..color = onDark ? AppColors.white : AppColors.rose,
     );
 
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _FlowerMarkPainter oldDelegate) =>
+      oldDelegate.onDark != onDark;
 }
 
 class BrandTitle extends StatelessWidget {

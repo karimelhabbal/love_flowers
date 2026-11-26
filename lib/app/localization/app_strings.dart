@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart' as intl;
 
 import 'locale_cubit.dart';
 
@@ -15,6 +16,9 @@ class AppStrings {
   static AppStrings of(BuildContext context) =>
       AppStrings(context.watch<LocaleCubit>().state);
 
+  static AppStrings read(BuildContext context) =>
+      AppStrings(context.read<LocaleCubit>().state);
+
   bool get isArabic => state.isArabic;
   TextDirection get direction => state.textDirection;
   Locale get locale => state.locale;
@@ -25,14 +29,34 @@ class AppStrings {
     return isArabic ? entry[0] : entry[1];
   }
 
+  /// Prices are approved as whole Egyptian pounds only. Server values may
+  /// carry decimals internally, but the customer never sees fractional EGP.
   String money(num value) {
-    final text = value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+    final text = intl.NumberFormat('#,##0').format(value.round());
     return isArabic ? '$text ج.م' : 'EGP $text';
   }
+
+  /// User-facing copy for stable backend/auth error codes.
+  String errorText(String? code) => switch (code) {
+    'email_not_confirmed' => t('authEmailNotConfirmed'),
+    'invalid_credentials' => t('invalidCredentials'),
+    'email_taken' => t('authEmailTaken'),
+    'weak_password' => t('authWeakPassword'),
+    'profile_missing' => t('authProfileMissing'),
+    'network' => t('networkError'),
+    'permission_denied' => t('permissionDenied'),
+    'not_found' => t('notFound'),
+    'configuration' => t('configurationError'),
+    _ => t('errorGeneric'),
+  };
 
   static const Map<String, List<String>> _copy = {
     'appName': ['زهور الحب', 'Love Flowers'],
     'tagline': ['كل زهرة تحكي حكاية', 'Every Flower Tells a Story'],
+    'freshCutBenefit': ['قطف طازج', 'Fresh cut'],
+    'chilledDeliveryBenefit': ['توصيل مبرد', 'Chilled delivery'],
+    'personalizedGiftBenefit': ['تنسيق يدوي', 'Handcrafted'],
+    'freshnessGuarantee': ['ضمان النضارة 7 أيام', '7-day freshness guarantee'],
     'arabic': ['العربية', 'Arabic'],
     'english': ['English', 'English'],
     'language': ['اللغة', 'Language'],
@@ -55,6 +79,7 @@ class AppStrings {
     'seeAll': ['شاهد الكل', 'See All'],
     'bestSellers': ['الأكثر مبيعاً', 'Best Sellers'],
     'newArrivals': ['وصل حديثاً', 'New Arrivals'],
+    'newCollection': ['تشكيلة جديدة حصرية', 'New exclusive collection'],
     'specialOccasions': ['مناسبات خاصة', 'Special Occasions'],
     'popularCategories': ['الأقسام الأكثر رواجاً', 'Popular Categories'],
     'sameDayTitle': ['توصيل في نفس اليوم!', 'Same Day Delivery!'],
@@ -115,6 +140,16 @@ class AppStrings {
     'deliveryDate': ['تاريخ التوصيل', 'Delivery date'],
     'deliveryTimeSlot': ['الفترة الزمنية', 'Time slot'],
     'customization': ['تخصيص الباقة', 'Bouquet customization'],
+    'bespokeBuilder': ['صمّم باقتك', 'Build your bouquet'],
+    'bespokeBuilderSubtitle': [
+      'اختر باقة قابلة للتخصيص ثم أضف الزهور والإضافات ورسالتك',
+      'Choose a bouquet to customize its flowers, extras, and gift message',
+    ],
+    'noCustomizableProducts': [
+      'لا توجد باقات قابلة للتخصيص حالياً',
+      'No customizable bouquets are available right now',
+    ],
+    'customizeBouquet': ['تخصيص الباقة', 'Customize bouquet'],
     'flowers': ['الزهور', 'Flowers'],
     'addons': ['إضافات', 'Add-ons'],
     'maxSelections': ['الحد الأقصى للاختيار', 'Maximum selections'],
@@ -140,8 +175,20 @@ class AppStrings {
     'editAddress': ['تعديل العنوان', 'Edit Address'],
     'defaultAddress': ['العنوان الافتراضي', 'Default address'],
     'city': ['المدينة', 'City'],
+    'district': ['الحي / المنطقة', 'District / area'],
     'street': ['الشارع', 'Street'],
     'building': ['المبنى / الشقة', 'Building / Apartment'],
+    'floor': ['الطابق', 'Floor'],
+    'apartment': ['رقم الشقة', 'Apartment'],
+    'recipientDetails': ['بيانات المستلم', 'Recipient details'],
+    'deliveryAddressDetails': [
+      'الموقع وتفاصيل عنوان التوصيل',
+      'Delivery location and address details',
+    ],
+    'setDefaultDeliveryAddress': [
+      'تعيين كعنوان رئيسي للتوصيل',
+      'Set as the default delivery address',
+    ],
     'label': ['اسم العنوان', 'Address label'],
     'homeAddress': ['المنزل', 'Home'],
     'workAddress': ['العمل', 'Work'],
@@ -162,6 +209,30 @@ class AppStrings {
     'fullName': ['الاسم الكامل', 'Full name'],
     'phone': ['رقم الهاتف', 'Phone number'],
     'resetPassword': ['إعادة تعيين كلمة المرور', 'Reset password'],
+    'newPassword': ['كلمة المرور الجديدة', 'New password'],
+    'confirmPassword': ['تأكيد كلمة المرور', 'Confirm password'],
+    'updatePassword': ['تحديث كلمة المرور', 'Update password'],
+    'passwordUpdated': [
+      'تم تحديث كلمة المرور',
+      'Your password has been updated',
+    ],
+    'passwordMismatch': [
+      'كلمتا المرور غير متطابقتين',
+      'Passwords do not match',
+    ],
+    'resetPasswordSubtitle': [
+      'أنشئ كلمة مرور جديدة لحسابك',
+      'Create a new password for your account',
+    ],
+    'forgotPasswordSubtitle': [
+      'أدخل بريدك المسجل وسنرسل لك رابط إعادة التعيين',
+      'Enter your registered email and we will send a reset link',
+    ],
+    'sendResetLink': ['إرسال رابط التعيين', 'Send reset link'],
+    'resetLinkSent': [
+      'أرسلنا رابط إعادة التعيين إلى بريدك الإلكتروني',
+      'We sent a password reset link to your email',
+    ],
     'showPassword': ['إظهار كلمة المرور', 'Show password'],
     'hidePassword': ['إخفاء كلمة المرور', 'Hide password'],
     'haveAccount': ['لديك حساب بالفعل؟', 'Already have an account?'],
@@ -258,6 +329,17 @@ class AppStrings {
       'Add a card and a personal message to every bouquet',
     ],
     'filters': ['الفلاتر', 'Filters'],
+    'filterResults': ['فلترة وترشيح النتائج', 'Filter results'],
+    'chooseCategory': ['اختر الفئة', 'Choose a category'],
+    'priceRange': ['نطاق السعر', 'Price range'],
+    'availability': ['التوفر', 'Availability'],
+    'inStockOnly': ['المتوفر في المخزون فقط', 'In-stock items only'],
+    'customizableOnly': [
+      'الباقات القابلة للتخصيص فقط',
+      'Customizable bouquets only',
+    ],
+    'searchResults': ['نتائج البحث', 'Search results'],
+    'clearFilters': ['مسح الفلاتر', 'Clear filters'],
     'apply': ['تطبيق', 'Apply'],
     'clear': ['مسح', 'Clear'],
     'sort': ['ترتيب', 'Sort'],
@@ -311,6 +393,18 @@ class AppStrings {
     'explore': ['اكتشف', 'Explore'],
     'flowerCare': ['العناية بالزهور', 'Flower care'],
     'contactUs': ['تواصل معنا', 'Contact us'],
+    'aboutBody': [
+      'زهور الحب — متجر زهور وهدايا. تتصفحون الآن نسخة اختبار تعرض بيانات تجريبية من Supabase.',
+      'Love Flowers — a flowers and gifts store. This test build shows staging data from Supabase.',
+    ],
+    'privacyBody': [
+      'تُستخدم بيانات حسابك وعناوينك وطلباتك لتقديم خدمة التوصيل فقط. لا تتم مشاركتها مع أطراف أخرى.',
+      'Your account, addresses and orders are used only to fulfil delivery. They are not shared with third parties.',
+    ],
+    'contactBody': [
+      'بيانات التواصل الرسمية غير مكوّنة في هذه النسخة التجريبية. يمكن تعديلها من إعدادات المتجر لاحقًا.',
+      'Official contact details are not configured in this staging build. They can be added in store settings later.',
+    ],
     'deliveryTime': ['مدة التوصيل', 'Delivery time'],
     'minutes': ['دقيقة', 'minutes'],
     'days': ['أيام', 'days'],
@@ -345,5 +439,82 @@ class AppStrings {
       'Notifications will appear here',
     ],
     'phoneHint': ['+20 100 000 0000', '+20 100 000 0000'],
+    'authEmailNotConfirmed': [
+      'يجب تأكيد بريدك الإلكتروني أولاً. افتح رابط التأكيد المرسل إلى بريدك.',
+      'Please confirm your email first. Open the confirmation link we sent you.',
+    ],
+    'authEmailTaken': [
+      'هذا البريد مستخدم بالفعل',
+      'This email is already registered',
+    ],
+    'authWeakPassword': ['كلمة المرور ضعيفة جداً', 'Password is too weak'],
+    'authProfileMissing': [
+      'حسابك غير مكتمل البيانات. تواصل مع الإدارة أو حاول مرة أخرى.',
+      'Your account profile is missing. Contact support or try again.',
+    ],
+    'authCheckEmail': ['تحقق من بريدك', 'Check your email'],
+    'authConfirmationSent': [
+      'أرسلنا رابط التأكيد إلى بريدك الإلكتروني',
+      'We sent a confirmation link to your email',
+    ],
+    'authResendConfirmation': [
+      'إعادة إرسال رابط التأكيد',
+      'Resend confirmation link',
+    ],
+    'verificationCode': ['تأكيد البريد الإلكتروني', 'Email verification'],
+    'verifyEmail': ['تحقق من هويتك', 'Verify your email'],
+    'confirmationWaiting': ['قيد الانتظار', 'Waiting'],
+    'confirmationComplete': ['تم التأكيد', 'Confirmed'],
+    'confirmationExpired': ['منتهي', 'Expired'],
+    'confirmationEmailMissing': [
+      'لم يتم تمرير البريد الإلكتروني. ارجع إلى التسجيل وحاول مرة أخرى.',
+      'No email address was provided. Return to registration and try again.',
+    ],
+    'confirmationNextStep': ['الخطوة القادمة', 'Next step'],
+    'confirmationNextStepBody': [
+      'افتح رسالة التأكيد واضغط على رابط تأكيد الحساب للمتابعة.',
+      'Open the confirmation email and follow its link to activate your account.',
+    ],
+    'confirmationIHaveConfirmed': [
+      'أكدت بريدي، متابعة لتسجيل الدخول',
+      'I have confirmed, continue to sign in',
+    ],
+    'confirmationChangeEmail': ['تغيير البريد الإلكتروني', 'Change email'],
+    'confirmationSpamHint': [
+      'لم تصلك الرسالة؟ تحقق من مجلد البريد غير المرغوب فيه (Spam).',
+      'No email yet? Check your spam or junk folder.',
+    ],
+    'authConfirmationResent': [
+      'أعدنا إرسال رابط التأكيد إلى بريدك',
+      'A new confirmation link was sent to your email',
+    ],
+    'secondsShort': ['ث', 's'],
+    'authAccountIssueTitle': [
+      'تعذر إكمال تسجيل الدخول',
+      'Unable to complete sign in',
+    ],
+    'authAccountIssueBody': [
+      'تم تسجيل الدخول لكن بيانات الملف الشخصي غير متوفرة. لا يمكن المتابعة بأمان حتى تتوفر البيانات.',
+      'You are signed in but your profile data is unavailable. We cannot continue safely until it exists.',
+    ],
+    'authRetry': ['إعادة المحاولة', 'Try again'],
+    'cashOnlyNotice': [
+      'الدفع عند الاستلام هو الطريقة المتاحة حالياً',
+      'Cash on delivery is the only available payment method',
+    ],
+    'feeAtCheckout': ['يُحسب عند إتمام الشراء', 'Calculated at checkout'],
+    'zoneUnsupported': [
+      'منطقة التوصيل غير مدعومة، اختر عنواناً آخر',
+      'Delivery zone is not supported, choose another address',
+    ],
+    'minimumOrder': ['الحد الأدنى للطلب', 'Minimum order'],
+    'orderSummary': ['ملخص الطلب', 'Order summary'],
+    'compareAtPrice': ['السعر قبل الخصم', 'Compare-at price'],
+    'imagePath': [
+      'مسار الصورة في product-images',
+      'Image path in product-images',
+    ],
+    'delivery': ['التوصيل', 'Delivery'],
+    'deliveryFee': ['رسوم التوصيل', 'Delivery fee'],
   };
 }

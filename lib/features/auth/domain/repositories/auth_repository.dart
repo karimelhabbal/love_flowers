@@ -31,4 +31,8 @@ abstract interface class AuthRepository {
   });
 
   Future<Result<void>> resetPassword(String email);
+
+  Future<Result<void>> updatePassword(String password);
+
+  Future<Result<void>> resendConfirmation(String email);
 }

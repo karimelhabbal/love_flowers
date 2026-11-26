@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../cart/presentation/cubit/cart_state.dart';
 import '../cubit/address_cubit.dart';
@@ -23,7 +23,6 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
   late final TextEditingController _instructions;
-  String _payment = 'cash_on_delivery';
   DateTime? _deliveryDate;
   String? _timeSlot;
 
@@ -34,16 +33,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
     '18:00-21:00',
   ];
 
-  double _deliveryFeeFor(double subtotal) =>
-      subtotal >= AppConstants.freeDeliveryThreshold
-          ? 0
-          : AppConstants.defaultDeliveryFee;
-
   @override
   void initState() {
     super.initState();
     _instructions = TextEditingController();
     di.sl<OrdersCubit>().startNewCheckoutAttempt();
+    di.sl<CartCubit>().load();
     di.sl<AddressCubit>().load();
   }
 
@@ -81,6 +76,33 @@ class _CheckoutPageState extends State<CheckoutPage> {
             builder: (context, cart) {
               return BlocBuilder<AddressCubit, AddressState>(
                 builder: (context, addresses) {
+                  if (addresses.status == AddressStatus.initial ||
+                      addresses.status == AddressStatus.loading ||
+                      cart.status == CartStatus.loading ||
+                      cart.status == CartStatus.initial) {
+                    return const LoadingView();
+                  }
+                  if (addresses.status == AddressStatus.failure) {
+                    return ErrorView(
+                      message: addresses.message ?? s.t('errorGeneric'),
+                      onRetry: () => di.sl<AddressCubit>().load(),
+                    );
+                  }
+                  if (cart.status == CartStatus.failure) {
+                    return ErrorView(
+                      message: cart.message ?? s.t('errorGeneric'),
+                      onRetry: () => di.sl<CartCubit>().load(),
+                    );
+                  }
+                  if (cart.items.isEmpty) {
+                    return EmptyView(
+                      title: s.t('emptyCart'),
+                      subtitle: s.t('emptyCartSubtitle'),
+                      icon: Icons.shopping_bag_outlined,
+                      actionLabel: s.t('continueShopping'),
+                      onAction: () => context.go('/shop'),
+                    );
+                  }
                   final address = addresses.defaultAddress;
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
@@ -107,6 +129,56 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   onPressed: () => context.go('/addresses'),
                                   child: Text(s.t('edit')),
                                 ),
+                              ),
+                      ),
+                      const SizedBox(height: 18),
+                      _Section(
+                        title: s.t('orderSummary'),
+                        child: cart.items.isEmpty
+                            ? Text(s.t('emptyCart'))
+                            : Column(
+                                children: [
+                                  for (final item in cart.items) ...[
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            '${item.name(s.isArabic)} × ${item.quantity}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium,
+                                          ),
+                                        ),
+                                        Text(
+                                          s.money(item.lineTotal),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium,
+                                        ),
+                                      ],
+                                    ),
+                                    if (item.selections.isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsetsDirectional
+                                            .only(start: 12, top: 4),
+                                        child: Text(
+                                          item.selections
+                                              .map((selection) =>
+                                                  '${selection.label(s.isArabic)} (${s.money(selection.amount)})')
+                                              .join(' · '),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: AppColors.muted,
+                                              ),
+                                        ),
+                                      ),
+                                    const SizedBox(height: 10),
+                                  ],
+                                ],
                               ),
                       ),
                       const SizedBox(height: 18),
@@ -201,24 +273,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       _Section(
                         title: s.t('paymentMethod'),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                _payment == 'cash_on_delivery'
-                                    ? Icons.radio_button_checked
-                                    : Icons.radio_button_unchecked,
-                                color: AppColors.sage,
-                              ),
+                              leading: const Icon(Icons.radio_button_checked,
+                                  color: AppColors.sage),
                               title: Text(s.t('cashOnDelivery')),
-                              onTap: () =>
-                                  setState(() => _payment = 'cash_on_delivery'),
                             ),
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              enabled: false,
-                              leading: const Icon(Icons.radio_button_unchecked),
-                              title: Text(s.t('cardPayment')),
+                            Text(
+                              s.t('cashOnlyNotice'),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.muted),
                             ),
                           ],
                         ),
@@ -238,6 +304,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
               return BlocBuilder<AddressCubit, AddressState>(
             builder: (context, addressState) {
               final address = addressState.defaultAddress;
+              final zone = addressState.zoneFor(address?.zoneId ?? '');
+              final deliveryFee = zone?.fee ?? 0;
+              final belowMinimum =
+                  zone != null && cart.subtotal < zone.minimumOrder;
               return Container(
                 padding: EdgeInsets.fromLTRB(
                   20,
@@ -271,9 +341,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         Text(s.t('shipping'), style: Theme.of(context).textTheme.bodyMedium),
                         const Spacer(),
                         Text(
-                          _deliveryFeeFor(cart.subtotal) == 0
-                              ? s.t('free')
-                              : s.money(_deliveryFeeFor(cart.subtotal)),
+                          zone == null
+                              ? s.t('feeAtCheckout')
+                              : (deliveryFee == 0
+                                  ? s.t('free')
+                                  : s.money(deliveryFee)),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -285,16 +357,37 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             style: Theme.of(context).textTheme.titleMedium),
                         const Spacer(),
                         Text(
-                          s.money(cart.subtotal + _deliveryFeeFor(cart.subtotal)),
+                          s.money(cart.subtotal + deliveryFee),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                               ),
                         ),
                       ],
                     ),
+                    if (address != null && zone == null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          s.t('zoneUnsupported'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.danger),
+                        ),
+                      ),
+                    if (belowMinimum)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          '${s.t('minimumOrder')}: ${s.money(zone.minimumOrder)}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.danger),
+                        ),
+                      ),
                     const SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: (address == null || cart.items.isEmpty)
+                      onPressed: (address == null ||
+                              cart.items.isEmpty ||
+                              zone == null ||
+                              belowMinimum)
                           ? null
                           : () {
                               if (_deliveryDate == null || _timeSlot == null) {

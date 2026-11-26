@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error-container": "#ffdad6", "on-primary-fixed": "#0a2014", "on-surface": "#1b1c19", "tertiary-fixed": "#fcdbd8", "background": "#fbf9f4", "primary-fixed": "#cfe9d6", "primary": "#1f3427", "surface-container-lowest": "#ffffff", "inverse-surface": "#30312e", "surface": "#fbf9f4", "on-secondary": "#ffffff", "surface-bright": "#fbf9f4", "on-primary-fixed-variant": "#364c3e", "on-tertiary-fixed": "#281716", "primary-fixed-dim": "#b4cdba", "tertiary-fixed-dim": "#dfbfbc", "on-secondary-fixed": "#0c1f13", "tertiary": "#3f2b29", "surface-container": "#f0eee9", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "surface-variant": "#e4e2dd", "surface-container-low": "#f5f3ee", "surface-container-high": "#eae8e3", "on-secondary-container": "#546959", "on-tertiary-container": "#ccaeab", "outline-variant": "#c2c8c1", "surface-tint": "#4d6455", "surface-container-highest": "#e4e2dd", "secondary": "#4e6354", "on-secondary-fixed-variant": "#374b3d", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#58413f", "secondary-container": "#d1e9d5", "primary-container": "#354b3d", "on-surface-variant": "#424843", "tertiary-container": "#57413f", "on-error": "#ffffff", "on-background": "#1b1c19", "inverse-primary": "#b4cdba", "secondary-fixed-dim": "#b5ccb9", "surface-dim": "#dbdad5", "secondary-fixed": "#d1e9d5", "inverse-on-surface": "#f2f1ec", "outline": "#737973", "on-primary-container": "#a2baa8", "error": "#ba1a1a" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-lg": "1.5rem", "margin": "1.25rem", "space-md": "1rem", "gutter": "1rem", "space-xs": "0.25rem", "space-xl": "2.25rem" }, fontFamily: { "caption": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"] }, fontSize: { "caption": ["11px", { "lineHeight": "15px", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(53,75,61,0.04)]"><div class="h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-sm min-w-0"><div class="w-9 h-9 rounded-full bg-secondary-container/70 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary text-[20px]">location_on</span></div><div class="flex flex-col text-right min-w-0"><span class="font-caption text-caption text-on-surface-variant truncate">التوصيل إلى</span><span class="font-label-md text-label-md text-primary font-semibold truncate">المعادي، القاهرة</span></div></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="تغيير اللغة" class="h-11 px-space-sm rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="font-label-md text-label-md font-semibold text-secondary">EN</span></button><button aria-label="الإشعارات" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors relative" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-28 bg-surface"><div class="flex flex-col w-full text-right" dir="rtl">
+<!-- Progress Header -->
+<div class="w-full mb-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-caption text-caption text-secondary">تصميم مخصص فائق العناية</span>
+<span class="font-label-md text-label-md text-primary font-semibold">الخطوة 2 من 4</span>
+</div>
+<div class="flex items-center justify-between mb-space-xs">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary font-bold">صمّم باقتك الخاصة</h1>
+<span class="font-caption text-caption text-on-surface-variant bg-secondary-container/50 px-2.5 py-1 rounded-full">استوديو الزهور</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-sm">اختر كل غصن وزهرة بعناية لنبتكر معاً تحفة نباتية حية تليق بمشاعرك.</p>
+<!-- Progress Indicator Bar -->
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden flex flex-row-reverse">
+<div class="bg-primary h-full rounded-full transition-all duration-500 ease-out" style="width: 50%;"></div>
+</div>
+<div class="flex justify-between items-center text-caption font-caption text-outline mt-1.5 px-0.5">
+<span class="text-primary font-semibold">اختيار الزهور والتنسيق</span>
+<span>بيانات الإهداء والتوصيل</span>
+</div>
+</div>
+<!-- Live Dynamic Price Banner (Sticky Elevation) -->
+<div class="w-full bg-surface-container-low rounded-xl p-space-md shadow-sm mb-space-lg relative overflow-hidden">
+<div class="absolute -left-6 -bottom-6 w-24 h-24 rounded-full bg-secondary-container/40 pointer-events-none"></div>
+<div class="flex items-center justify-between relative z-10">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">السعر التقديري المباشر</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-display text-headline-lg text-primary font-bold tracking-tight" id="live-total-price">2,420</span>
+<span class="font-label-md text-label-md text-primary font-semibold">ج.م</span>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<div class="inline-flex items-center gap-1.5 bg-secondary-container text-on-secondary-container px-3 py-1.5 rounded-full shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-caption text-caption font-semibold">الحد الأدنى (500 ج.م) محقق</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant mt-1">شامل التحضير والتغليف والضريبة</span>
+</div>
+</div>
+</div>
+<!-- Section 1: Arrangement Size & Base -->
+<section class="w-full mb-space-xl">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h2 class="font-title-md text-title-md text-primary font-bold">1. قاعدة التنسيق والحجم الأساسي</h2>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">إجباري</span>
+</div>
+<div class="flex flex-col gap-space-sm" id="base-options-container">
+<!-- Option 1: Classic (Selected) -->
+<label class="relative flex items-center justify-between p-space-md rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all duration-200" data-base-price="650">
+<input checked="" class="sr-only" name="bouquet_base" type="radio" value="classic"/>
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-secondary-container/60 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">eco</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold">حجم كلاسيكي أنيق</span>
+<span class="font-caption text-caption text-on-surface-variant">يتسع لـ 15-20 زهرة وساق خضراء</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-lg text-label-lg text-primary font-bold">650 ج.م</span>
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary radio-indicator">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</div>
+</label>
+<!-- Option 2: Royal Luxury -->
+<label class="relative flex items-center justify-between p-space-md rounded-xl bg-surface-container-low shadow-sm cursor-pointer transition-all duration-200" data-base-price="1150">
+<input class="sr-only" name="bouquet_base" type="radio" value="royal"/>
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">workspace_premium</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold">حجم ملكي فاخر</span>
+<span class="font-caption text-caption text-on-surface-variant">حجم ضخم مميز (30-40 زهرة)</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-lg text-label-lg text-primary font-bold">1,150 ج.م</span>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-transparent radio-indicator">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</div>
+</label>
+<!-- Option 3: Glass Vase -->
+<label class="relative flex items-center justify-between p-space-md rounded-xl bg-surface-container-low shadow-sm cursor-pointer transition-all duration-200" data-base-price="850">
+<input class="sr-only" name="bouquet_base" type="radio" value="vase"/>
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[22px]">water_drop</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold">فازة زجاجية منسقة</span>
+<span class="font-caption text-caption text-on-surface-variant">جاهزة للعرض المنزلي الفوري مع ماء مغذٍ</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-lg text-label-lg text-primary font-bold">850 ج.م</span>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-transparent radio-indicator">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</div>
+</label>
+</div>
+</section>
+<!-- Section 2: Flower Options & Stems -->
+<section class="w-full mb-space-xl">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h2 class="font-title-md text-title-md text-primary font-bold">2. خيارات الزهور والأغصان</h2>
+</div>
+<!-- Capacity limits indicator -->
+<div class="bg-secondary-container/60 px-3 py-1 rounded-full flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">local_florist</span>
+<span class="font-caption text-caption text-primary font-semibold" id="stems-counter">19 / 25 ساق</span>
+</div>
+</div>
+<p class="font-caption text-caption text-on-surface-variant mb-space-md">أضف سيقان الزهور الطازجة التي يتم قطفها فجر اليوم خصيصاً لطلبك</p>
+<div class="flex flex-col gap-space-sm" id="stem-items-container">
+<!-- Item 1: Royal Red Rose -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Close up exquisite velvety deep red royal roses with subtle dewdrops in soft daylight, artisanal boutique floral aesthetic, high end macro lens photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkR2wx3jutDri4uGIWQ92umE6omyAD9fpSJouMMqLwxSA5DK68UAkbnGOkcHyJZIYrFB_KHB2v47bO9_17Kjm7JFKYUjbvSUeBolJ61AiMyCdVY_bqVkLBdx63zpMeNjph39LPlcymWrv6zc6YICIDq9Sg1iiFcCwEmzQ3iQOejLElAjxbqqE1CdlPJrbmOrXB2ow_4la9lDoCNgs3RH6-1DWVCd3WhqJddGsTVJ_8"/>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-label-lg text-label-lg text-primary font-semibold truncate">جوري أحمر ملكي</h3>
+<span class="font-caption text-caption text-on-surface-variant">مستورد كيني • 65 ج.م / ساق</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 bg-surface-container-low px-2 py-1.5 rounded-full">
+<button class="stem-decrement w-7 h-7 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container transition-colors" data-price="65" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="stem-qty font-label-lg text-label-lg text-primary font-bold w-5 text-center" data-price="65">8</span>
+<button class="stem-increment w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center transition-colors" data-price="65" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Dutch Pink Peony -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Soft delicate blush pink Dutch peonies full bloom in atmospheric warm alabaster light, soft petals, luxury floristry styling, high resolution macro shot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmKsXMQkB980BNWItvwG12w9JOqAZU2cpWQP_uW6Tss-mVfkMEb2-H1RAe2nm5ZoZCj2MFT9Au2Zdqh9mxnIaT3xIKESj87nKG67TAQ4Ny1PH74c_PAmm2whMnd9WXSDXoCWO9Zs8HPu8_cU_w-O92CNPltqIBTi2X1q4IvXwJTWjZIJiGjQyjKjk61v6XdKMXsZOohN-QqjKmQm_w9e6_VBjaP98LIF-Adv2iilLS"/>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-label-lg text-label-lg text-primary font-semibold truncate">بيوني وردي هولندي</h3>
+<span class="font-caption text-caption text-on-surface-variant">موسمي فاخر • 95 ج.م / ساق</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 bg-surface-container-low px-2 py-1.5 rounded-full">
+<button class="stem-decrement w-7 h-7 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container transition-colors" data-price="95" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="stem-qty font-label-lg text-label-lg text-primary font-bold w-5 text-center" data-price="95">4</span>
+<button class="stem-increment w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center transition-colors" data-price="95" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- Item 3: Pure White Tulips -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Graceful pristine white Dutch tulips with pale green stems, morning crisp illumination, fine art botanical arrangement style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMDE17vJi8wDBoaabAtzCtzQpUVAXssaLmhTmlvqxckNFItRa--Zkeqk0ZEAkiEL7ab8VTNqUmVgRqVwBdmFjhYOuigarqlyK7jRY4RcjIfDItzntin8LTsAPjxglq_LGm4XXzwOuairPVgh84m043bjY8oLvMMrdDyC5i71Bd8HtTpncW9tVak0Oqj8unIXl7gKfeyxxE-Vw6BqUx6a3wV0T_4JRZ8e7Hx1OvStoK"/>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-label-lg text-label-lg text-primary font-semibold truncate">توليب أبيض نقي</h3>
+<span class="font-caption text-caption text-on-surface-variant">طبيعي هولندي • 55 ج.م / ساق</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 bg-surface-container-low px-2 py-1.5 rounded-full">
+<button class="stem-decrement w-7 h-7 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container transition-colors" data-price="55" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="stem-qty font-label-lg text-label-lg text-primary font-bold w-5 text-center" data-price="55">5</span>
+<button class="stem-increment w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center transition-colors" data-price="55" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- Item 4: Baby's Breath -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Airy cloud of fresh white gypsophila baby breath flowers, organic botanical presentation, ethereal lighting, subtle forest green background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqvfZDyQSdugjn4_9y0oFGDMr7XL4AWUSmNPHO7YygVqAasH9CwNz30_6hxXvv12xrpKFMq75y2eGCdSJxVIkBsS6PTFpPO-GSRCVC-MfwOq0fH6R7_0HBxmPbhfRMl3GMaosxU1Rqzl0VbMclFRNb-1zlAbBdRSh7YjjfZagZ6nsPSD8anbjNslG1Xl-aGPBKgrzf8csoiOohpF6DT-kz55kR_atyg0TNpQV2hqUy"/>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-label-lg text-label-lg text-primary font-semibold truncate">بيبي بريث ناعم</h3>
+<span class="font-caption text-caption text-on-surface-variant">حزم كثيفة • 35 ج.م / حزمة</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 bg-surface-container-low px-2 py-1.5 rounded-full">
+<button class="stem-decrement w-7 h-7 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container transition-colors" data-price="35" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="stem-qty font-label-lg text-label-lg text-primary font-bold w-5 text-center" data-price="35">2</span>
+<button class="stem-increment w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center transition-colors" data-price="35" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+<!-- Item 5: Eucalyptus -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Silvery sage green spiral eucalyptus leaves on slender branches, fragrant botanical texture, organic modern styling on warm paper surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMGOt4RmprpvaXYFqXEVzfWe00A7_kwlxPjtxoim9kse_Kz1WwqTYGEWpHg-M5xKrAHht1jIbbXNssWgHjgiesJpob1f3SvhWG-lY52HZTHIygwtvXk9IdJOcSStaWmOePo07T9G3GrDSF1cMYpEKllr4cNFTPD3vWLGI3vX1IKa-U22V8NJwXSEZSoRFmwvdA0VTd-Xy-2HyeYxv4E2tXUZkET97xNkrUaVk_VOuV"/>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="font-label-lg text-label-lg text-primary font-semibold truncate">أوكالبتوس أخضر</h3>
+<span class="font-caption text-caption text-on-surface-variant">عطري فضي • 25 ج.م / فرع</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 bg-surface-container-low px-2 py-1.5 rounded-full">
+<button class="stem-decrement w-7 h-7 rounded-full bg-surface-container-lowest text-primary flex items-center justify-center hover:bg-secondary-container transition-colors" data-price="25" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="stem-qty font-label-lg text-label-lg text-primary font-bold w-5 text-center" data-price="25">3</span>
+<button class="stem-increment w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center transition-colors" data-price="25" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Packaging & Ribbons -->
+<section class="w-full mb-space-xl">
+<div class="flex items-center gap-2 mb-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h2 class="font-title-md text-title-md text-primary font-bold">3. التغليف وأشرطة الحرير الطبيعي</h2>
+</div>
+<!-- Wrapping paper chips -->
+<span class="font-caption text-caption text-on-surface-variant block mb-space-xs font-semibold">نوع الغلاف الفاخر</span>
+<div class="grid grid-cols-1 gap-2 mb-space-md" id="wrapping-options">
+<!-- Wrapping 1 -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer" data-wrap-price="0">
+<input checked="" class="sr-only" name="wrap_type" type="radio" value="kraft"/>
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">ورق كرافت طبيعي عضوي</span>
+</div>
+<span class="font-caption text-caption text-secondary font-bold">مشمول بالأساس</span>
+</label>
+<!-- Wrapping 2 -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low shadow-sm cursor-pointer" data-wrap-price="60">
+<input class="sr-only" name="wrap_type" type="radio" value="velvet"/>
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">radio_button_unchecked</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">غلاف أسود مخملي فاخر</span>
+</div>
+<span class="font-caption text-caption text-primary font-semibold">+60 ج.م</span>
+</label>
+<!-- Wrapping 3 -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low shadow-sm cursor-pointer" data-wrap-price="45">
+<input class="sr-only" name="wrap_type" type="radio" value="pearl"/>
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[18px]">radio_button_unchecked</span>
+</div>
+<span class="font-label-md text-label-md text-primary font-semibold">غلاف عاجي مطفي لؤلؤي</span>
+</div>
+<span class="font-caption text-caption text-primary font-semibold">+45 ج.م</span>
+</label>
+</div>
+<!-- Silk Ribbon Selector -->
+<span class="font-caption text-caption text-on-surface-variant block mb-space-xs font-semibold">لون شريط الساتان والحرير</span>
+<div class="flex items-center gap-space-sm overflow-x-auto pb-1" id="ribbon-options">
+<!-- Ribbon 1 -->
+<button class="ribbon-btn px-3.5 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center gap-2 shrink-0 transition-transform active:scale-95" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-secondary-container"></span>
+<span>زيتي هادئ (Sage)</span>
+</button>
+<!-- Ribbon 2 -->
+<button class="ribbon-btn px-3.5 py-2 rounded-full bg-surface-container-low text-primary font-label-md text-label-md flex items-center gap-2 shrink-0 transition-transform active:scale-95" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-tertiary-fixed"></span>
+<span>وردي باودر (Blush)</span>
+</button>
+<!-- Ribbon 3 -->
+<button class="ribbon-btn px-3.5 py-2 rounded-full bg-surface-container-low text-primary font-label-md text-label-md flex items-center gap-2 shrink-0 transition-transform active:scale-95" type="button">
+<span class="w-3.5 h-3.5 rounded-full bg-surface-container-highest"></span>
+<span>كريمي ذهبي</span>
+</button>
+</div>
+</section>
+<!-- Section 4: Greeting Card & Handwritten Note -->
+<section class="w-full mb-space-xl">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h2 class="font-title-md text-title-md text-primary font-bold">4. بطاقة الإهداء والرسالة الخاصة</h2>
+</div>
+<span class="font-caption text-caption text-secondary font-semibold">كتابة يدوية مجاناً</span>
+</div>
+<!-- Card Occasion Type Tabs -->
+<div class="grid grid-cols-3 gap-2 mb-space-sm" id="card-type-tabs">
+<button class="card-type-btn p-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md text-center transition-colors" type="button">
+        حب ورومانسية
+      </button>
+<button class="card-type-btn p-2 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md text-center transition-colors" type="button">
+        تهنئة ومباركة
+      </button>
+<button class="card-type-btn p-2 rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md text-center transition-colors" type="button">
+        شكر وتقدير
+      </button>
+</div>
+<!-- Textarea message -->
+<div class="relative bg-surface-container-lowest rounded-xl p-3 shadow-sm">
+<div class="flex items-center gap-2 mb-2 text-secondary">
+<span class="material-symbols-outlined text-[18px]">draw</span>
+<span class="font-caption text-caption font-semibold">خطاطنا الماهر سيكتب بالحبر الفاخر</span>
+</div>
+<textarea class="w-full bg-transparent font-body-md text-body-md text-primary placeholder:text-outline focus:outline-none resize-none" id="gift-message" maxlength="250" placeholder="اكتب كلماتك الرقيقة هنا... لنوصل مشاعرك كما تحبها بالضبط." rows="3"></textarea>
+<div class="flex justify-between items-center mt-2 font-caption text-caption text-on-surface-variant">
+<span>مختومة بختم الشمع الفاخر</span>
+<span id="char-counter">0 / 250</span>
+</div>
+</div>
+</section>
+<!-- Section 5: Add-ons -->
+<section class="w-full mb-space-xl">
+<div class="flex items-center gap-2 mb-space-sm">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h2 class="font-title-md text-title-md text-primary font-bold">5. إضافات مرافقة للباقة (اختياري)</h2>
+</div>
+<div class="grid grid-cols-1 gap-space-sm" id="addons-container">
+<!-- Add-on 1: Mini Cake -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all">
+<input class="addon-checkbox sr-only" data-price="220" type="checkbox"/>
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Artisanal mini celebration bento cake with delicate vanilla buttercream and subtle edible floral garnishes, luxury bakery aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnTK5J7OhhgNQJ7aL3cUfL8sSASKV6ONlCdXj5aqZEO_UXGxnJp9hSqOSvnm1q2nmYrgbdZoKi3QcY2jlUkNK7zJWOt5PD9TlzUj_19PopFCU7HLTUkqnkBYgrliMTi2x2Dz446SrMgjSa_Vnb1GkPhkvGEilMgl9CUojH7CNl59jdwZGp2CA_uoW3olK6vGUlkMh57CKIV_Z3lnC8YGiCfO_tqmyQrYHM0rVDFyL8"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold">كيكة صغيرة احتفالية</span>
+<span class="font-caption text-caption text-on-surface-variant">فانيلا وتوت طازج لشخصين</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-primary font-bold">+220 ج.م</span>
+<div class="addon-check-box w-6 h-6 rounded-md bg-surface-container-highest flex items-center justify-center text-transparent">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</div>
+</label>
+<!-- Add-on 2: Patchi Chocolates -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest shadow-sm cursor-pointer transition-all">
+<input class="addon-checkbox sr-only" data-price="380" type="checkbox"/>
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Luxury wrapped Patchi chocolate gift box tied with silk ribbon in serene ambient light, elegant gifting presentation" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCSrF6zxYrF-nNlEStd-K2r1Bklmn-Yl73sGJelu-Dq6OCyJnwvDZQuiuucKLR1m3RoCwJUS5NTdny2E0s7tbbk3rsyfnKhzfuCwL9gtCFgu4GEsPuwSuv4CyeUKN-wY-oW88qd8S9A0BQADInGG-TtlvWpvPY2FzNK1WUHfVaGvXeyvtVXXNHK_qZaNdmrP60Q8tg2YPo5VOhWZW0TdtD1HOsgYcDdjOIQqvYM3Dm"/>
+</div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold">علبة شوكولاتة باتشي فاخرة</span>
+<span class="font-caption text-caption text-on-surface-variant">مختارات بلجيكية بحشوات مكسرات (250 غرام)</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-primary font-bold">+380 ج.م</span>
+<div class="addon-check-box w-6 h-6 rounded-md bg-surface-container-highest flex items-center justify-center text-transparent">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</div>
+</label>
+</div>
+</section>
+<!-- Bottom Floating / Sticky Conversion Bar -->
+<div class="sticky bottom-2 w-full mt-space-md z-40 bg-surface-container-lowest/95 backdrop-blur-md p-space-md rounded-2xl shadow-xl">
+<div class="flex items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface-variant">المجموع الكلي</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary font-bold" id="bottom-total-price">2,420</span>
+<span class="font-label-md text-label-md text-primary font-semibold">ج.م</span>
+</div>
+</div>
+<button class="flex-1 max-w-[210px] h-13 py-3 px-space-md rounded-full bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-95 transition-all" id="confirm-customizer-btn" type="button">
+<span>تأكيد وإضافة للسلة</span>
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+(function() {
+  // Bespoke Bouquet Calculator Engine
+  let currentBasePrice = 650;
+  let currentWrappingPrice = 0;
+  
+  const livePriceEl = document.getElementById('live-total-price');
+  const bottomPriceEl = document.getElementById('bottom-total-price');
+  const stemsCounterEl = document.getElementById('stems-counter');
+  const messageInput = document.getElementById('gift-message');
+  const charCounter = document.getElementById('char-counter');
+
+  function calculateTotal() {
+    let stemsTotal = 0;
+    let totalStemCount = 0;
+
+    // Stem totals
+    document.querySelectorAll('.stem-qty').forEach(el => {
+      const qty = parseInt(el.textContent, 10) || 0;
+      const price = parseInt(el.dataset.price, 10) || 0;
+      stemsTotal += qty * price;
+      totalStemCount += qty;
+    });
+
+    // Addons totals
+    let addonsTotal = 0;
+    document.querySelectorAll('.addon-checkbox:checked').forEach(cb => {
+      addonsTotal += parseInt(cb.dataset.price, 10) || 0;
+    });
+
+    const finalTotal = currentBasePrice + currentWrappingPrice + stemsTotal + addonsTotal;
+    
+    // Animate & update prices
+    if (livePriceEl) livePriceEl.textContent = finalTotal.toLocaleString('en-US');
+    if (bottomPriceEl) bottomPriceEl.textContent = finalTotal.toLocaleString('en-US');
+    if (stemsCounterEl) stemsCounterEl.textContent = `${totalStemCount} / 25 ساق`;
+  }
+
+  // Section 1: Base options
+  document.querySelectorAll('#base-options-container label').forEach(label => {
+    label.addEventListener('click', () => {
+      document.querySelectorAll('#base-options-container label').forEach(l => {
+        l.classList.remove('bg-surface-container-lowest');
+        l.classList.add('bg-surface-container-low');
+        const indicator = l.querySelector('.radio-indicator');
+        if (indicator) {
+          indicator.classList.remove('bg-primary', 'text-on-primary');
+          indicator.classList.add('bg-surface-container-highest', 'text-transparent');
+        }
+      });
+      label.classList.remove('bg-surface-container-low');
+      label.classList.add('bg-surface-container-lowest');
+      const activeIndicator = label.querySelector('.radio-indicator');
+      if (activeIndicator) {
+        activeIndicator.classList.remove('bg-surface-container-highest', 'text-transparent');
+        activeIndicator.classList.add('bg-primary', 'text-on-primary');
+      }
+      currentBasePrice = parseInt(label.dataset.basePrice, 10) || 650;
+      calculateTotal();
+    });
+  });
+
+  // Section 2: Stems Steppers
+  document.querySelectorAll('.stem-increment').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const parent = btn.parentElement;
+      const countEl = parent.querySelector('.stem-qty');
+      let count = parseInt(countEl.textContent, 10) || 0;
+      // calculate current total stems
+      let totalStems = 0;
+      document.querySelectorAll('.stem-qty').forEach(s => totalStems += parseInt(s.textContent, 10) || 0);
+      if (totalStems < 35) {
+        countEl.textContent = count + 1;
+        calculateTotal();
+      }
+    });
+  });
+
+  document.querySelectorAll('.stem-decrement').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const parent = btn.parentElement;
+      const countEl = parent.querySelector('.stem-qty');
+      let count = parseInt(countEl.textContent, 10) || 0;
+      if (count > 0) {
+        countEl.textContent = count - 1;
+        calculateTotal();
+      }
+    });
+  });
+
+  // Section 3: Wrapping selection
+  document.querySelectorAll('#wrapping-options label').forEach(label => {
+    label.addEventListener('click', () => {
+      document.querySelectorAll('#wrapping-options label').forEach(l => {
+        l.classList.remove('bg-surface-container-lowest');
+        l.classList.add('bg-surface-container-low');
+        const iconContainer = l.querySelector('.material-symbols-outlined');
+        if (iconContainer) iconContainer.textContent = 'radio_button_unchecked';
+      });
+      label.classList.remove('bg-surface-container-low');
+      label.classList.add('bg-surface-container-lowest');
+      const activeIcon = label.querySelector('.material-symbols-outlined');
+      if (activeIcon) activeIcon.textContent = 'verified';
+
+      currentWrappingPrice = parseInt(label.dataset.wrapPrice, 10) || 0;
+      calculateTotal();
+    });
+  });
+
+  // Section 3: Ribbon buttons
+  document.querySelectorAll('.ribbon-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ribbon-btn').forEach(b => {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('bg-surface-container-low', 'text-primary');
+      });
+      btn.classList.remove('bg-surface-container-low', 'text-primary');
+      btn.classList.add('bg-primary', 'text-on-primary');
+    });
+  });
+
+  // Section 4: Card Occasion Tabs
+  document.querySelectorAll('.card-type-btn').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.card-type-btn').forEach(t => {
+        t.classList.remove('bg-primary', 'text-on-primary');
+        t.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+      });
+      tab.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+      tab.classList.add('bg-primary', 'text-on-primary');
+    });
+  });
+
+  // Message character counter
+  if (messageInput && charCounter) {
+    messageInput.addEventListener('input', () => {
+      charCounter.textContent = `${messageInput.value.length} / 250`;
+    });
+  }
+
+  // Section 5: Add-ons
+  document.querySelectorAll('.addon-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const parentLabel = cb.closest('label');
+      const box = parentLabel.querySelector('.addon-check-box');
+      if (cb.checked) {
+        box.classList.remove('bg-surface-container-highest', 'text-transparent');
+        box.classList.add('bg-primary', 'text-on-primary');
+        parentLabel.classList.add('bg-secondary-container/20');
+      } else {
+        box.classList.remove('bg-primary', 'text-on-primary');
+        box.classList.add('bg-surface-container-highest', 'text-transparent');
+        parentLabel.classList.remove('bg-secondary-container/20');
+      }
+      calculateTotal();
+    });
+  });
+
+  // Confirmation feedback
+  const confirmBtn = document.getElementById('confirm-customizer-btn');
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', () => {
+      confirmBtn.innerHTML = `<span>تمت الإضافة بنجاح</span><span class="material-symbols-outlined text-[20px]">check</span>`;
+      confirmBtn.classList.remove('bg-primary');
+      confirmBtn.classList.add('bg-secondary');
+      setTimeout(() => {
+        confirmBtn.innerHTML = `<span>تأكيد وإضافة للسلة</span><span class="material-symbols-outlined text-[20px]">shopping_bag</span>`;
+        confirmBtn.classList.remove('bg-secondary');
+        confirmBtn.classList.add('bg-primary');
+      }, 2500);
+    });
+  }
+
+  // Initial Calculation on Mount
+  calculateTotal();
+})();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-8px_30px_rgba(53,75,61,0.06)]" data-active-classes="text-primary [&amp;&gt;div:first-child]:bg-secondary-container [&amp;&gt;div:first-child]:text-primary font-semibold"><div class="h-20 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="home" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">yard</span></div><span class="font-label-md text-caption">الرئيسية</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="categories" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">grid_view</span></div><span class="font-label-md text-caption">الأقسام</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs transition-colors group text-primary [&amp;&gt;div:first-child]:bg-secondary-container [&amp;&gt;div:first-child]:text-primary font-semibold" data-path="customizer" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">local_florist</span></div><span class="font-label-md text-caption">المخصصة</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group relative" data-path="cart" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5 relative"><span class="material-symbols-outlined text-[22px]">shopping_bag</span><span class="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary font-caption text-[10px] flex items-center justify-center leading-none">2</span></div><span class="font-label-md text-caption">السلة</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="profile" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">person</span></div><span class="font-label-md text-caption">حسابي</span></a></div></nav></body></html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "error-container": "#ffdad6", "on-primary-fixed": "#0a2014", "on-surface": "#1b1c19", "tertiary-fixed": "#fcdbd8", "background": "#fbf9f4", "primary-fixed": "#cfe9d6", "primary": "#1f3427", "surface-container-lowest": "#ffffff", "inverse-surface": "#30312e", "surface": "#fbf9f4", "on-secondary": "#ffffff", "surface-bright": "#fbf9f4", "on-primary-fixed-variant": "#364c3e", "on-tertiary-fixed": "#281716", "primary-fixed-dim": "#b4cdba", "tertiary-fixed-dim": "#dfbfbc", "on-secondary-fixed": "#0c1f13", "tertiary": "#3f2b29", "surface-container": "#f0eee9", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "surface-variant": "#e4e2dd", "surface-container-low": "#f5f3ee", "surface-container-high": "#eae8e3", "on-secondary-container": "#546959", "on-tertiary-container": "#ccaeab", "outline-variant": "#c2c8c1", "surface-tint": "#4d6455", "surface-container-highest": "#e4e2dd", "secondary": "#4e6354", "on-secondary-fixed-variant": "#374b3d", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#58413f", "secondary-container": "#d1e9d5", "primary-container": "#354b3d", "on-surface-variant": "#424843", "tertiary-container": "#57413f", "on-error": "#ffffff", "on-background": "#1b1c19", "inverse-primary": "#b4cdba", "secondary-fixed-dim": "#b5ccb9", "surface-dim": "#dbdad5", "secondary-fixed": "#d1e9d5", "inverse-on-surface": "#f2f1ec", "outline": "#737973", "on-primary-container": "#a2baa8", "error": "#ba1a1a" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-lg": "1.5rem", "margin": "1.25rem", "space-md": "1rem", "gutter": "1rem", "space-xs": "0.25rem", "space-xl": "2.25rem" }, fontFamily: { "caption": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"] }, fontSize: { "caption": ["11px", { "lineHeight": "15px", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_12px_rgba(53,75,61,0.04)]"><div class="h-16 px-margin flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-sm min-w-0"><div class="w-9 h-9 rounded-full bg-secondary-container/70 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-primary text-[20px]">location_on</span></div><div class="flex flex-col text-right min-w-0"><span class="font-caption text-caption text-on-surface-variant truncate">التوصيل إلى</span><span class="font-label-md text-label-md text-primary font-semibold truncate">المعادي، القاهرة</span></div></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="تغيير اللغة" class="h-11 px-space-sm rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="font-label-md text-label-md font-semibold text-secondary">EN</span></button><button aria-label="الإشعارات" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:text-primary transition-colors relative" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 left-2.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-16 pb-28 bg-surface"><div class="flex flex-col w-full pb-6 space-y-6">
+<!-- Search Shortcut & Instant Filter -->
+<div class="w-full pt-1">
+<div class="relative flex items-center w-full">
+<div class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-secondary">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full h-12 pr-10 pl-12 bg-surface-container-lowest text-on-surface rounded-full shadow-sm placeholder:text-on-surface-variant/70 font-body-md text-body-md focus:outline-none transition-shadow" placeholder="ابحث عن زهور، مناسبات، باقات فاخرة..." type="search">
+<button aria-label="تصفية النتائج" class="absolute inset-y-1.5 left-1.5 w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-primary active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Seasonal Curated Banner (Spring 2025 Highlight) -->
+<div class="relative w-full rounded-2xl overflow-hidden bg-primary-container text-on-primary p-5 shadow-sm">
+<div class="absolute inset-0 opacity-15 pointer-events-none">
+<svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<path d="M0,0 C30,40 70,20 100,60 L100,100 L0,100 Z" fill="currentColor"></path>
+</svg>
+</div>
+<div class="relative z-10 flex flex-col items-start space-y-2">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/30 text-on-primary font-caption text-caption backdrop-blur-md">
+<span class="material-symbols-outlined text-[14px]">local_florist</span>
+<span>تشكيلات الموسم الخاصة</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile font-bold tracking-tight">ربيع وفخامة ٢٠٢٥</h2>
+<span class="font-caption text-caption text-on-primary-container tracking-wider uppercase font-semibold">Bespoke Vernal Collection</span>
+</div>
+<p class="font-body-md text-body-md text-on-primary/85 pt-1 max-w-[280px]">
+        توليفات زهرية حصرية تجسد ألوان الربيع بلمسة شاعرية وأناقة مترفة لكل مناسباتكم الاستثنائية.
+      </p>
+<div class="pt-2 flex items-center gap-4">
+<a class="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm active:scale-95 transition-transform" href="#">
+<span>استكشف التشكيلة</span>
+<span class="material-symbols-outlined text-[16px] rotate-180">arrow_right_alt</span>
+</a>
+<div class="flex items-center gap-1.5 text-on-primary/90">
+<span class="font-caption text-caption">١٨ تنسيقاً محدوداً</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Occasions Horizontal Scroll Section -->
+<div class="flex flex-col space-y-3">
+<div class="flex items-baseline justify-between px-1">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary font-bold">تسوق حسب المناسبة</h3>
+<span class="font-caption text-caption text-on-surface-variant">Curated for meaningful moments</span>
+</div>
+<a class="font-label-md text-label-md text-secondary hover:text-primary transition-colors flex items-center gap-0.5" href="#">
+<span>عرض الكل</span>
+<span class="material-symbols-outlined text-[16px] rotate-180">chevron_right</span>
+</a>
+</div>
+<!-- Scrollable Pills Carousel -->
+<div class="flex gap-2.5 overflow-x-auto no-scrollbar py-1 -mx-margin px-margin">
+<!-- Romantic -->
+<button class="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface-container-lowest shadow-sm shrink-0 active:scale-95 transition-all text-right" type="button">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<div class="flex flex-col leading-tight pr-0.5">
+<span class="font-label-md text-label-md text-primary font-semibold">حب ورومانسية</span>
+<span class="font-caption text-[10px] text-on-surface-variant">Romantic Occasions</span>
+</div>
+</button>
+<!-- Birthdays -->
+<button class="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface-container-lowest shadow-sm shrink-0 active:scale-95 transition-all text-right" type="button">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">celebration</span>
+</div>
+<div class="flex flex-col leading-tight pr-0.5">
+<span class="font-label-md text-label-md text-primary font-semibold">أعياد ميلاد</span>
+<span class="font-caption text-[10px] text-on-surface-variant">Birthdays</span>
+</div>
+</button>
+<!-- Graduation & Congrats -->
+<button class="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface-container-lowest shadow-sm shrink-0 active:scale-95 transition-all text-right" type="button">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">school</span>
+</div>
+<div class="flex flex-col leading-tight pr-0.5">
+<span class="font-label-md text-label-md text-primary font-semibold">تهنئة وتخرج</span>
+<span class="font-caption text-[10px] text-on-surface-variant">Graduation &amp; Praise</span>
+</div>
+</button>
+<!-- Gratitude & Apology -->
+<button class="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface-container-lowest shadow-sm shrink-0 active:scale-95 transition-all text-right" type="button">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+</div>
+<div class="flex flex-col leading-tight pr-0.5">
+<span class="font-label-md text-label-md text-primary font-semibold">اعتذار وتقدير</span>
+<span class="font-caption text-[10px] text-on-surface-variant">Gratitude &amp; Warmth</span>
+</div>
+</button>
+<!-- New Baby -->
+<button class="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface-container-lowest shadow-sm shrink-0 active:scale-95 transition-all text-right" type="button">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed-dim/60 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]">child_care</span>
+</div>
+<div class="flex flex-col leading-tight pr-0.5">
+<span class="font-label-md text-label-md text-primary font-semibold">مولود جديد</span>
+<span class="font-caption text-[10px] text-on-surface-variant">Newborn Joy</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Main Categories Atelier Showcase -->
+<div class="flex flex-col space-y-3.5">
+<div class="flex flex-col px-1">
+<h3 class="font-headline-sm text-headline-sm text-primary font-bold">التصنيفات الرئيسية</h3>
+<span class="font-caption text-caption text-on-surface-variant">Boutique Floral Collections</span>
+</div>
+<!-- Category 1: Featured Wide Card (Fresh Bouquets) -->
+<a class="group relative w-full rounded-2xl overflow-hidden bg-surface-container-lowest shadow-sm active:scale-[0.99] transition-transform" href="#">
+<div class="relative w-full h-44 overflow-hidden">
+<img alt="باقات الورد الطبيعي الفاخرة" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrDUogG4oCKWGKiCIs8XcuZVMHRulW67x2vwtMNjduZbgumScT1j5tuO3HW0O9UpYIFBf2CoT0OCaYVaYrviLHzEqimP3oBVJAgTCHiZNetNnZ3pgIze0XFL093UCzWhxLmZmeUwv4b4xWGFHNmkEM9mhKm8IlzqCguGQDlGxX5NGqFcx2JF-mt8Z9QmniHydnlA1iTWMvECE7JzKkx2WQwf4NJQ73ZNqb28xX3rJ3RdOQ">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent"></div>
+<div class="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-full text-primary font-caption text-caption">
+          الأكثر طلباً
+        </div>
+<div class="absolute bottom-3 right-4 left-4 text-on-primary flex items-end justify-between">
+<div>
+<h4 class="font-headline-sm text-headline-sm font-bold leading-tight">باقات الورد الطبيعي</h4>
+<p class="font-caption text-caption text-on-primary/80">Fresh Bespoke Bouquets • زهور مقطوفة يومياً</p>
+</div>
+<span class="w-8 h-8 rounded-full bg-surface-container-lowest/90 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px] rotate-180">arrow_right_alt</span>
+</span>
+</div>
+</div>
+</a>
+<!-- 2-Column Grid for Subsequent Botanical Categories -->
+<div class="grid grid-cols-2 gap-3.5">
+<!-- Category 2: Velvet Flower Boxes -->
+<a class="group flex flex-col rounded-2xl overflow-hidden bg-surface-container-lowest shadow-sm active:scale-[0.98] transition-all" href="#">
+<div class="relative w-full aspect-square overflow-hidden bg-surface-container-low">
+<img alt="صناديق الورد المخملية الفاخرة" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrAa5qaUcbWLe2LdZtmnzNn9PmL5vhrlqGnPMFW1tHacF6V5rvCjTt6v0xCFhI6uNdC7A0FTIn0zbNgWHuXbuZusVKqbweZ7NCHafePBobhBg0CKS3X8Jc-ddb2p2AvCkbDJ2si1xMzT1PL94m0Klohj28Xmn2APqvmtNKIHZHpVXhMFewGH1eLFmz6xLYKqp2r414Pux-65JUKUnrLa9iKjzVcHYujvg68XC50sHF0ryQ">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold line-clamp-1">صناديق الورد المخملية</span>
+<span class="font-caption text-caption text-on-surface-variant truncate">Velvet Floral Boxes</span>
+<div class="mt-2 pt-2 flex items-center justify-between">
+<span class="font-caption text-caption text-secondary font-medium">٢٤ تنسيق ملكي</span>
+<span class="material-symbols-outlined text-secondary text-[16px] rotate-180">chevron_right</span>
+</div>
+</div>
+</a>
+<!-- Category 3: Vases & Orchids -->
+<a class="group flex flex-col rounded-2xl overflow-hidden bg-surface-container-lowest shadow-sm active:scale-[0.98] transition-all" href="#">
+<div class="relative w-full aspect-square overflow-hidden bg-surface-container-low">
+<img alt="فازات وتنسيقات الأوركيد النادرة" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrDy8P5vJNHc_xRunSFR0Nai4JrNSS5gFdC8kCTuq9X_kTrT5foMXctv4Smvn1JlxFzZT0-XeTidyD0f-lLvfPuH59eXDTQn0vQo3IloNByTfdKXb3ucw2s4CLCBRT3N16B_d6BgwGhpJWYPDfGgH43f-WKw_tu68MoqZKv5FVZlx34KeVNT25YA5lrP88QvTZ7JskxP58_5U7t_RBmkXcOzcLf-VYrgeonhp24IsDvX1Q">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold line-clamp-1">فازات وتنسيقات الأوركيد</span>
+<span class="font-caption text-caption text-on-surface-variant truncate">Artisan Vases &amp; Orchids</span>
+<div class="mt-2 pt-2 flex items-center justify-between">
+<span class="font-caption text-caption text-secondary font-medium">تصاميم معمارية</span>
+<span class="material-symbols-outlined text-secondary text-[16px] rotate-180">chevron_right</span>
+</div>
+</div>
+</a>
+<!-- Category 4: Peonies & Tulips -->
+<a class="group flex flex-col rounded-2xl overflow-hidden bg-surface-container-lowest shadow-sm active:scale-[0.98] transition-all" href="#">
+<div class="relative w-full aspect-square overflow-hidden bg-surface-container-low">
+<img alt="باقات التوليب والبيوني الهولندية" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/ALJJyrBRq9OoupRUWQR-vkMfnj2TKOZSfUPghJUOnzKtiRyJ80S3M9AzqN_iZWO_klv-Rn-Td5wyP0eF6ejQeHOj2K-ZlXNeQPqjz2IFZ_wH72PWW8o7MaH7NHuWLikjx9c0iELrqIK3bF54s0E6uMe2ES4rAaJGABhU41ohDQhtx_xHlnL7tUcwnoahIV_rIpI8DNC0kvC5SN9mUNYIVDEMCaLev0lZqX4dzRojOqhJk4wVSg">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold line-clamp-1">باقات التوليب والبيوني</span>
+<span class="font-caption text-caption text-on-surface-variant truncate">Dutch Tulips &amp; Peonies</span>
+<div class="mt-2 pt-2 flex items-center justify-between">
+<span class="font-caption text-caption text-secondary font-medium">موسمية حصرية</span>
+<span class="material-symbols-outlined text-secondary text-[16px] rotate-180">chevron_right</span>
+</div>
+</div>
+</a>
+<!-- Category 5: Single Stems & Greens -->
+<a class="group flex flex-col rounded-2xl overflow-hidden bg-surface-container-lowest shadow-sm active:scale-[0.98] transition-all" href="#">
+<div class="relative w-full aspect-square overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Minimalist collection of single botanical flower stems, eucalyptus sprigs, and olive branches arranged on an off-white linen cloth, gentle morning shadows, high-end botanical store photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0vVQ_ktUFafhXU4IAw0aAVRQMbd68FHtCkRlpzPTf90hZCLqSOnN1gwIh3aJW_5G8cx3Y-ONrpR5Dqq5JFRGsgYxnw6A-htCPks1JXsNWwd4G75tMUH7v0QdYLAfl62GrTXK0KWN6Wk5DbkRwJ1Uf7lBLBS6wZ38i6VPO2Iwx44SHMfopF-ovoplG_bt1zlP7Ph36E3G5cMgj5yaRuyr_1DqZXgGeiaQyuIVckqCw">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col">
+<span class="font-label-lg text-label-lg text-primary font-semibold line-clamp-1">زهور مفردة وسيقان</span>
+<span class="font-caption text-caption text-on-surface-variant truncate">Single Stems &amp; Foliage</span>
+<div class="mt-2 pt-2 flex items-center justify-between">
+<span class="font-caption text-caption text-secondary font-medium">تنسيق شخصي</span>
+<span class="material-symbols-outlined text-secondary text-[16px] rotate-180">chevron_right</span>
+</div>
+</div>
+</a>
+</div>
+<!-- Category 6: Full-width Accompaniments & Artisan Gifts -->
+<a class="group relative flex items-center justify-between p-4 rounded-2xl bg-surface-container-lowest shadow-sm active:scale-[0.99] transition-transform" href="#">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+<img class="w-full h-full object-cover" data-alt="Artisanal luxury box of Swiss chocolates, natural scented soy candle, and silk ribbon gift presentation, warm cream ambient lighting, soft focus aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoLE4jv7_Xm_n_mIpBLKWIGNvubm2uiBBYC1fduc2Y8OGpix_dLLElYwgJkh_cyJ3Hw7pX9kmXRrLpF-wXQRDZPhFJDY0arQcsq6VbRKdzsSZgs1huzI2apEZo038PVHD5j1Sha3G1-rKVoc4U7AmJ3PgXxd9-_YAx8ITwnguPf4-9nZCiIF3qPKp_ZfFpJPcBsUP7uQKXO6q3PhTD3LnYF-BuxpKTdfB2c65uAK3Z">
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-primary font-bold truncate">إضافات وهدايا مرافقة</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-caption text-[10px]">فاخر</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">Chocolates, Candles &amp; Artisanal Cards</span>
+<span class="font-caption text-caption text-secondary mt-0.5">شوكولاتة سويسرية، شموع معطرة، وبطاقات يدوية</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-primary shrink-0 mr-2">
+<span class="material-symbols-outlined text-[18px] rotate-180">chevron_right</span>
+</div>
+</a>
+</div>
+<!-- Interactive Customizer Workshop Banner -->
+<div class="relative w-full rounded-2xl p-5 bg-secondary-container/50 overflow-hidden shadow-sm">
+<div class="absolute -left-6 -bottom-6 w-32 h-32 rounded-full bg-secondary-container/80 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col space-y-3">
+<div class="flex items-center gap-2 text-primary">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[18px]">palette</span>
+</div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-secondary font-semibold">استوديو التصميم الحي</span>
+<h4 class="font-headline-sm text-headline-sm text-primary font-bold">ورشة صانع الباقات المخصصة</h4>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-sm">
+        صمم باقتك بيدك من الصفر مع منسقينا المهرة. اختر نوع السيقان، ورق التغليف الفاخر، وشريط الحرير ولون البطاقة.
+      </p>
+<div class="pt-1 flex items-center justify-between">
+<button class="h-11 px-5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg flex items-center gap-2 shadow-sm active:scale-95 transition-transform" id="open-customizer-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">brush</span>
+<span>ابدأ التخصيص الآن</span>
+</button>
+<div class="flex items-center gap-1 text-secondary font-caption text-caption">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>إرشاد منسق معتمد</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Gentle Atelier Philosophy Footnote -->
+<div class="py-4 px-2 flex flex-col items-center justify-center text-center space-y-1.5 opacity-80">
+<div class="w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[14px]">eco</span>
+</div>
+<p class="font-caption text-caption text-on-surface-variant max-w-xs leading-relaxed">
+      جميع الزهور يتم قطفها بعناية فجر كل يوم وتصلك مغلفة في درجات برودة مثالية لتدوم نضارتها أطول فترة ممكنة.
+    </p>
+</div>
+</div>
+<script>
+  (function() {
+    // Update bottom nav active state to highlight 'الأقسام' (Categories)
+    try {
+      const navLinks = document.querySelectorAll('nav a[data-path]');
+      navLinks.forEach(link => {
+        const path = link.getAttribute('data-path');
+        const iconContainer = link.querySelector('div:first-child');
+        const icon = link.querySelector('.material-symbols-outlined');
+        
+        if (path === 'categories') {
+          link.classList.remove('text-on-surface-variant');
+          link.classList.add('text-primary', 'font-semibold');
+          if (iconContainer) {
+            iconContainer.classList.add('bg-secondary-container', 'text-primary');
+          }
+          if (icon) {
+            icon.style.fontVariationSettings = "'FILL' 1";
+          }
+        } else {
+          link.classList.remove('text-primary', 'font-semibold');
+          link.classList.add('text-on-surface-variant');
+          if (iconContainer) {
+            iconContainer.classList.remove('bg-secondary-container', 'text-primary');
+          }
+          if (icon) {
+            icon.style.fontVariationSettings = "'FILL' 0";
+          }
+        }
+      });
+    } catch (e) {
+      console.warn('Navigation highlight adjustment:', e);
+    }
+
+    // Micro-interaction for Customizer button
+    const customizerBtn = document.getElementById('open-customizer-btn');
+    if (customizerBtn) {
+      customizerBtn.addEventListener('click', function() {
+        const targetNav = document.querySelector('nav a[data-path="customizer"]');
+        if (targetNav) {
+          targetNav.click();
+        }
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-8px_30px_rgba(53,75,61,0.06)]" data-active-classes="text-primary [&amp;&gt;div:first-child]:bg-secondary-container [&amp;&gt;div:first-child]:text-primary font-semibold"><div class="h-20 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="home" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">yard</span></div><span class="font-label-md text-caption">الرئيسية</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="categories" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">grid_view</span></div><span class="font-label-md text-caption">الأقسام</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="customizer" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">local_florist</span></div><span class="font-label-md text-caption">المخصصة</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group relative" data-path="cart" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5 relative"><span class="material-symbols-outlined text-[22px]">shopping_bag</span><span class="absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary font-caption text-[10px] flex items-center justify-center leading-none">2</span></div><span class="font-label-md text-caption">السلة</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-space-xs text-on-surface-variant transition-colors group" data-path="profile" href="#"><div class="h-8 px-3 rounded-full flex items-center justify-center transition-colors mb-0.5"><span class="material-symbols-outlined text-[22px]">person</span></div><span class="font-label-md text-caption">حسابي</span></a></div></nav>
+
+</body></html>

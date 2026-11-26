@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -13,6 +14,7 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_state.dart';
+import '../../domain/entities/product.dart';
 import '../cubit/product_details_cubit.dart';
 import '../cubit/product_details_state.dart';
 import '../../domain/entities/product_customization.dart';
@@ -26,10 +28,8 @@ class ProductDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => di.sl<ProductDetailsCubit>()..load(productId),
-        ),
-        BlocProvider(create: (_) => di.sl<FavoritesCubit>()..load()),
+        BlocProvider.value(value: di.sl<ProductDetailsCubit>()..load(productId)),
+        BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
       ],
       child: _ProductDetailsView(productId: productId),
     );
@@ -62,15 +62,103 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
     super.dispose();
   }
 
+  /// Same server-side formula as checkout_cart: variant price + option
+  /// deltas + flower prices + add-on prices, multiplied by quantity.
+  double _liveTotal(ProductCustomizationEntity customization, double base) {
+    var delta = 0.0;
+    for (final group in customization.groups) {
+      for (final option in group.options) {
+        if (_selectedOptionIds.contains(option.id)) {
+          delta += option.priceDeltaEgp;
+        }
+      }
+    }
+    for (final flower in customization.flowers) {
+      delta += flower.unitPriceEgp * (_flowerQuantities[flower.flowerTypeId] ?? 0);
+    }
+    for (final addon in customization.addons) {
+      delta += addon.priceEgp * (_addonQuantities[addon.addonVariantId] ?? 0);
+    }
+    return (base + delta) * (_quantity < 1 ? 1 : _quantity);
+  }
+
+  String _fallbackImage(ProductEntity product) {
+    final name = '${product.nameEn} ${product.nameAr}'.toLowerCase();
+    if (name.contains('orchid') || name.contains('أوركيد')) {
+      return AppConstants.orchidArrangementAsset;
+    }
+    if (name.contains('tulip') ||
+        name.contains('peony') ||
+        name.contains('توليب') ||
+        name.contains('بيوني')) {
+      return AppConstants.pastelBouquetAsset;
+    }
+    if (name.contains('velvet') ||
+        name.contains('red rose') ||
+        name.contains('أحمر') ||
+        name.contains('مخمل')) {
+      return AppConstants.redVelvetRosesAsset;
+    }
+    return AppConstants.whiteRoseBouquetAsset;
+  }
+
+  bool _validateChoices(
+    BuildContext context,
+    ProductCustomizationEntity customization,
+    int available,
+  ) {
+    final s = AppStrings.read(context);
+    if (available > 0 && _quantity > available) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${s.t('outOfStock')} ($available)')),
+      );
+      return false;
+    }
+    for (final group in customization.groups) {
+      final needed = group.minSelections > 0
+          ? group.minSelections
+          : (group.isRequired ? 1 : 0);
+      final selected = group.options
+          .where((option) => _selectedOptionIds.contains(option.id))
+          .length;
+      if (selected < needed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${s.t('validationError')}: ${group.name(s.isArabic)}',
+            ),
+          ),
+        );
+        return false;
+      }
+    }
+    for (final flower in customization.flowers) {
+      final quantity = _flowerQuantities[flower.flowerTypeId] ?? 0;
+      if (quantity < flower.minQuantity ||
+          (flower.maxQuantity > 0 && quantity > flower.maxQuantity)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${flower.name(s.isArabic)}: ${s.t('validationError')}',
+            ),
+          ),
+        );
+        return false;
+      }
+    }
+    return true;
+  }
+
   Future<void> _addToCart({bool goToCart = false}) async {
     final state = context.read<ProductDetailsCubit>().state;
     final product = state.product;
     if (product == null) return;
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     if (!context.read<AuthCubit>().state.isAuthenticated) {
       goToLogin(context);
       return;
     }
+    if (!_validateChoices(context, state.customization, product.stock)) return;
     final ok = await context.read<CartCubit>().add(
       productId: product.id,
       quantity: _quantity,
@@ -123,6 +211,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
               onAdd: () => _addToCart(),
               onBuy: () => _addToCart(goToCart: true),
               enabled: product.inStock,
+              total: _liveTotal(state.customization, product.effectivePrice),
             ),
             body: CustomScrollView(
               slivers: [
@@ -151,6 +240,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                             height: MediaQuery.sizeOf(context).width >= 700
                                 ? 320
                                 : 360,
+                            fallbackAsset: _fallbackImage(product),
                           ),
                         ),
                         Positioned(
@@ -243,15 +333,19 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                               ),
                             ),
                             const Spacer(),
-                            const Icon(
-                              Icons.star_rounded,
-                              size: 16,
-                              color: Color(0xFFE5A23C),
-                            ),
-                            Text(
-                              '${product.rating.toStringAsFixed(1)} (${product.reviewCount})',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
+                            // No ratings table exists in the backend contract.
+                            // Never show a synthetic 0.0 rating.
+                            if (product.reviewCount > 0) ...[
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 16,
+                                color: Color(0xFFE5A23C),
+                              ),
+                              Text(
+                                '${product.rating.toStringAsFixed(1)} (${product.reviewCount})',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -298,6 +392,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                             const Spacer(),
                             _QuantityStepper(
                               value: _quantity,
+                              max: product.stock > 0 ? product.stock : null,
                               onChange: (value) =>
                                   setState(() => _quantity = value),
                             ),
@@ -379,11 +474,13 @@ class _QuantityStepper extends StatelessWidget {
     required this.value,
     required this.onChange,
     this.min = 1,
+    this.max,
   });
 
   final int value;
   final ValueChanged<int> onChange;
   final int min;
+  final int? max;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +501,7 @@ class _QuantityStepper extends StatelessWidget {
           Text('$value', style: Theme.of(context).textTheme.titleMedium),
           IconButton(
             tooltip: s.t('increase'),
-            onPressed: () => onChange(value + 1),
+            onPressed: max == null || value < max! ? () => onChange(value + 1) : null,
             icon: const Icon(Icons.add_rounded, size: 18),
           ),
         ],
@@ -563,7 +660,8 @@ class _CustomizationSection extends StatelessWidget {
                     ),
                   ),
                   _QuantityStepper(
-                    min: 0,
+                    min: flower.minQuantity,
+                    max: flower.maxQuantity > 0 ? flower.maxQuantity : null,
                     value: flowerQuantities[flower.flowerTypeId] ?? 0,
                     onChange: (value) =>
                         onFlowerChanged(flower.flowerTypeId, value),
@@ -585,6 +683,7 @@ class _CustomizationSection extends StatelessWidget {
                   ),
                   _QuantityStepper(
                     min: 0,
+                    max: addon.maxQuantity,
                     value: addonQuantities[addon.addonVariantId] ?? 0,
                     onChange: (value) {
                       if (value > addon.maxQuantity) {
@@ -615,11 +714,13 @@ class _BottomBar extends StatelessWidget {
     required this.onAdd,
     required this.onBuy,
     required this.enabled,
+    required this.total,
   });
 
   final VoidCallback onAdd;
   final VoidCallback onBuy;
   final bool enabled;
+  final double total;
 
   @override
   Widget build(BuildContext context) {
@@ -641,20 +742,40 @@ class _BottomBar extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: enabled ? onAdd : null,
-              child: Text(s.t('addToCart')),
-            ),
+          Row(
+            children: [
+              Text(s.t('total'),
+                  style: Theme.of(context).textTheme.bodyMedium),
+              const Spacer(),
+              Text(
+                s.money(total),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.sage,
+                    ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton(
-              onPressed: enabled ? onBuy : null,
-              child: Text(s.t('buyNow')),
-            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: enabled ? onAdd : null,
+                  child: Text(s.t('addToCart')),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: enabled ? onBuy : null,
+                  child: Text(s.t('buyNow')),
+                ),
+              ),
+            ],
           ),
         ],
       ),

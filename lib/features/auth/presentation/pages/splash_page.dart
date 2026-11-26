@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/widgets/flower_mark.dart';
 import '../../../../app/di/injection_container.dart' as di;
 
 class SplashPage extends StatefulWidget {
@@ -52,43 +51,129 @@ class _SplashPageState extends State<SplashPage>
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.white, AppColors.cream, AppColors.blush],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      backgroundColor: AppColors.cream,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 0.9,
+                  colors: [AppColors.white, AppColors.cream],
+                ),
+              ),
+            ),
           ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ScaleTransition(
-                scale: _scale,
-                child: const FlowerMark(size: 130, showShadow: true),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ScaleTransition(
+                    scale: _scale,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Image.asset(
+                        AppConstants.officialAppIconAsset,
+                        width: 132,
+                        height: 132,
+                        fit: BoxFit.cover,
+                        semanticLabel: s.t('appName'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  Text(
+                    s.t('appName'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                          color: AppColors.forestDark,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'LOVE FLOWERS — BOTANICAL ATELIER',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: AppColors.sage,
+                          letterSpacing: 1.4,
+                        ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    s.t('tagline'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: AppColors.muted,
+                        ),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 18,
+                    runSpacing: 8,
+                    children: [
+                      _SplashBenefit(
+                        icon: Icons.eco_outlined,
+                        label: s.t('freshCutBenefit'),
+                      ),
+                      _SplashBenefit(
+                        icon: Icons.local_shipping_outlined,
+                        label: s.t('chilledDeliveryBenefit'),
+                      ),
+                      _SplashBenefit(
+                        icon: Icons.edit_note_rounded,
+                        label: s.t('personalizedGiftBenefit'),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 22),
-              Text(
-                s.t('appName'),
-                style: Theme.of(context).textTheme.displayMedium,
-              ),
-              const SizedBox(height: 18),
-              Text(
-                s.t('tagline'),
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.muted),
-              ),
-              const SizedBox(height: 46),
-              const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ],
+            ),
           ),
-        ),
+          Positioned(
+            left: 36,
+            right: 36,
+            bottom: 42,
+            child: Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: const LinearProgressIndicator(
+                    minHeight: 8,
+                    backgroundColor: AppColors.sand,
+                    color: AppColors.forestDark,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  s.t('loading'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _SplashBenefit extends StatelessWidget {
+  const _SplashBenefit({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: AppColors.sage),
+          const SizedBox(width: 5),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      );
 }

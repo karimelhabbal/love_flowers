@@ -47,12 +47,12 @@ class CartCubit extends Cubit<CartState> {
       flowers: flowers,
       addons: addons,
     );
-    return result.fold(
+    return result.fold<Future<bool>>(
       (_) async {
         await load();
-        return true;
+        return state.status == CartStatus.ready;
       },
-      (failure) {
+      (failure) async {
         emit(
           CartState(status: CartStatus.failure, message: failure.message),
         );
@@ -134,8 +134,13 @@ extension on CartItemEntity {
         id: id,
         productId: productId,
         quantity: quantity < 1 ? 1 : quantity,
-        giftMessage: giftMessage,
-        giftWrap: giftWrap,
-        product: product,
-      );
+      variantId: variantId,
+      variantNameAr: variantNameAr,
+      variantNameEn: variantNameEn,
+      basePrice: basePrice,
+      selections: selections,
+      giftMessage: giftMessage,
+      giftWrap: giftWrap,
+      product: product,
+    );
 }

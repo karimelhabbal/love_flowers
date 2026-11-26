@@ -5,11 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/network/storage_urls.dart';
 import '../../../core/widgets/app_image.dart';
+import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
+import '../../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../../features/catalog/domain/entities/category.dart';
+import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../cubit/admin_cubit.dart';
@@ -32,6 +36,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.receipt_long_outlined,
     Icons.people_outline_rounded,
     Icons.inventory_2_outlined,
+    Icons.delivery_dining_outlined,
   ];
 
   static const _labels = [
@@ -41,6 +46,7 @@ class _AdminPageState extends State<AdminPage> {
     'orders',
     'customers',
     'inventory',
+    'delivery',
   ];
 
   void _loadSection(int index) {
@@ -58,6 +64,8 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadCustomers();
       case 5:
         cubit.loadProducts();
+      case 6:
+        cubit.loadZones();
     }
   }
 
@@ -73,56 +81,68 @@ class _AdminPageState extends State<AdminPage> {
     final wide = MediaQuery.sizeOf(context).width >= 900;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${s.t('dashboard')} · Love Flowers'),
-        actions: [
-          IconButton(
-            onPressed: () => context.go('/home'),
-            icon: const Icon(Icons.storefront_outlined),
-            tooltip: s.t('shop'),
-          ),
-        ],
-      ),
+      appBar: wide
+          ? null
+          : AppBar(
+              title: Text('${s.t('dashboard')} · Love Flowers'),
+              actions: [
+                IconButton(
+                  onPressed: () => context.go('/home'),
+                  icon: const Icon(Icons.storefront_outlined),
+                  tooltip: s.t('shop'),
+                ),
+              ],
+            ),
       body: Row(
         children: [
           if (wide)
-            NavigationRail(
+            _AdminSidebar(
               selectedIndex: _index,
+              icons: _icons,
+              labels: _labels,
               onDestinationSelected: (value) {
                 setState(() => _index = value);
                 _loadSection(value);
               },
-              labelType: NavigationRailLabelType.all,
-              destinations: List.generate(
-                _icons.length,
-                (i) => NavigationRailDestination(
-                  icon: Icon(_icons[i]),
-                  label: Text(s.t(_labels[i])),
-                ),
-              ),
+              onSignOut: () => di.sl<AuthCubit>().signOut(),
             ),
           Expanded(
-            child: BlocBuilder<AdminCubit, AdminState>(
-              builder: (context, state) {
-                if (state.status == AdminStatus.loading ||
-                    state.status == AdminStatus.initial) {
-                  return const LoadingView();
-                }
-                if (state.status == AdminStatus.failure) {
-                  return ErrorView(
-                    message: state.message ?? s.t('errorGeneric'),
-                    onRetry: () => _loadSection(_index),
-                  );
-                }
-                return switch (_index) {
-                  0 => _DashboardView(stats: state.stats, orders: state.orders),
-                  1 => _ProductsView(products: state.products),
-                  2 => _CategoriesView(categories: state.categories),
-                  3 => _AdminOrdersView(orders: state.orders),
-                  4 => _CustomersView(customers: state.customers),
-                  _ => _InventoryView(products: state.products),
-                };
-              },
+            child: Column(
+              children: [
+                if (wide)
+                  _AdminTopBar(
+                    title: s.t(_labels[_index]),
+                    onOpenStore: () => context.go('/home'),
+                  ),
+                Expanded(
+                  child: BlocBuilder<AdminCubit, AdminState>(
+                    builder: (context, state) {
+                      if (state.status == AdminStatus.loading ||
+                          state.status == AdminStatus.initial) {
+                        return const LoadingView();
+                      }
+                      if (state.status == AdminStatus.failure) {
+                        return ErrorView(
+                          message: state.message ?? s.t('errorGeneric'),
+                          onRetry: () => _loadSection(_index),
+                        );
+                      }
+                      return switch (_index) {
+                        0 => _DashboardView(
+                          stats: state.stats,
+                          orders: state.orders,
+                        ),
+                        1 => _ProductsView(products: state.products),
+                        2 => _CategoriesView(categories: state.categories),
+                        3 => _AdminOrdersView(orders: state.orders),
+                        4 => _CustomersView(customers: state.customers),
+                        5 => _InventoryView(products: state.products),
+                        _ => _DeliveryView(zones: state.zones),
+                      };
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -143,6 +163,148 @@ class _AdminPageState extends State<AdminPage> {
                 ),
               ),
             ),
+    );
+  }
+}
+
+class _AdminSidebar extends StatelessWidget {
+  const _AdminSidebar({
+    required this.selectedIndex,
+    required this.icons,
+    required this.labels,
+    required this.onDestinationSelected,
+    required this.onSignOut,
+  });
+
+  final int selectedIndex;
+  final List<IconData> icons;
+  final List<String> labels;
+  final ValueChanged<int> onDestinationSelected;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Container(
+      width: 252,
+      decoration: BoxDecoration(
+        color: AppColors.sand.withValues(alpha: 0.28),
+        border: BorderDirectional(
+          end: BorderSide(color: AppColors.sand.withValues(alpha: 0.8)),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 22, 14, 24),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.forestDark,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.local_florist_outlined,
+                    color: AppColors.white,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    s.t('appName'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+            child: Text(
+              s.t('dashboard'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 12),
+              itemCount: labels.length,
+              itemBuilder: (context, index) {
+                final selected = selectedIndex == index;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: ListTile(
+                    selected: selected,
+                    selectedTileColor: AppColors.forestDark,
+                    selectedColor: AppColors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    leading: Icon(icons[index], size: 20),
+                    title: Text(
+                      s.t(labels[index]),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: selected ? AppColors.white : AppColors.ink,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                    onTap: () => onDestinationSelected(index),
+                  ),
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: OutlinedButton.icon(
+              onPressed: onSignOut,
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: Text(s.t('logout')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AdminTopBar extends StatelessWidget {
+  const _AdminTopBar({required this.title, required this.onOpenStore});
+
+  final String title;
+  final VoidCallback onOpenStore;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Container(
+      height: 72,
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 0),
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        border: Border(
+          bottom: BorderSide(color: AppColors.sand.withValues(alpha: 0.8)),
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          const Spacer(),
+          IconButton(
+            onPressed: onOpenStore,
+            icon: const Icon(Icons.storefront_outlined),
+            tooltip: s.t('shop'),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -253,11 +415,15 @@ class _ProductsView extends StatelessWidget {
   final List<ProductEntity> products;
 
   Future<void> _editor(BuildContext context, {ProductEntity? product}) async {
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     final nameAr = TextEditingController(text: product?.nameAr ?? '');
     final nameEn = TextEditingController(text: product?.nameEn ?? '');
-    final price = TextEditingController(text: '${product?.price ?? 0}');
-    final sale = TextEditingController(text: '${product?.salePrice ?? 0}');
+    final price = TextEditingController(
+      text: '${product?.effectivePrice ?? 0}',
+    );
+    final sale = TextEditingController(
+      text: '${product != null && product.hasDiscount ? product.price : 0}',
+    );
     final stock = TextEditingController(text: '${product?.stock ?? 0}');
     final image = TextEditingController(
       text: product?.imageUrls.isEmpty ?? true ? '' : product!.imageUrls.first,
@@ -298,7 +464,7 @@ class _ProductsView extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: AppTextField(
-                          label: s.t('discount'),
+                          label: s.t('compareAtPrice'),
                           controller: sale,
                           keyboardType: TextInputType.number,
                         ),
@@ -312,7 +478,7 @@ class _ProductsView extends StatelessWidget {
                     keyboardType: TextInputType.number,
                   ),
                   const SizedBox(height: 10),
-                  AppTextField(label: 'Image URL', controller: image),
+                  AppTextField(label: s.t('imagePath'), controller: image),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     value: active,
@@ -345,23 +511,37 @@ class _ProductsView extends StatelessWidget {
     );
 
     if (saved == true && nameAr.text.isNotEmpty && nameEn.text.isNotEmpty) {
-      final images = image.text.trim().isEmpty
-          ? <String>[]
-          : <String>[image.text.trim()];
-      await di.sl<AdminCubit>().saveProduct(
-        ProductEntity(
-          id: product?.id ?? '',
-          categoryId: product?.categoryId ?? '',
-          nameAr: nameAr.text.trim(),
-          nameEn: nameEn.text.trim(),
-          price: double.tryParse(price.text) ?? 0,
-          salePrice: double.tryParse(sale.text) ?? 0,
-          stock: int.tryParse(stock.text) ?? 0,
-          isActive: active,
-          isFeatured: featured,
-          imageUrls: images,
-        ),
-      );
+      final imagePath = image.text.trim();
+      if (imagePath.toLowerCase().startsWith('http')) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(s.t('imagePath'))));
+        }
+      } else {
+        final current = double.tryParse(price.text) ?? 0;
+        final compareAt = double.tryParse(sale.text) ?? 0;
+        final images = imagePath.isEmpty ? <String>[] : <String>[imagePath];
+        final ok = await di.sl<AdminCubit>().saveProduct(
+          ProductEntity(
+            id: product?.id ?? '',
+            categoryId: product?.categoryId ?? '',
+            nameAr: nameAr.text.trim(),
+            nameEn: nameEn.text.trim(),
+            // Admin form writes current price + optional compare-at price.
+            price: compareAt,
+            salePrice: current,
+            stock: int.tryParse(stock.text) ?? 0,
+            isActive: active,
+            isFeatured: featured,
+            imageUrls: images,
+          ),
+        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(s.t(ok ? 'success' : 'errorGeneric'))),
+          );
+        }
+      }
     }
     for (final controller in [nameAr, nameEn, price, sale, stock, image]) {
       controller.dispose();
@@ -434,10 +614,10 @@ class _CategoriesView extends StatelessWidget {
   final List<CategoryEntity> categories;
 
   Future<void> _editor(BuildContext context, {CategoryEntity? category}) async {
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     final ar = TextEditingController(text: category?.nameAr ?? '');
     final en = TextEditingController(text: category?.nameEn ?? '');
-    final image = TextEditingController(text: category?.imageUrl ?? '');
+    final image = TextEditingController(text: category?.imagePath ?? '');
     final sort = TextEditingController(text: '${category?.sortOrder ?? 0}');
     final saved = await showDialog<bool>(
       context: context,
@@ -452,7 +632,7 @@ class _CategoriesView extends StatelessWidget {
               const SizedBox(height: 10),
               AppTextField(label: '${s.t('name')} (EN)', controller: en),
               const SizedBox(height: 10),
-              AppTextField(label: 'Image URL', controller: image),
+              AppTextField(label: s.t('imagePath'), controller: image),
               const SizedBox(height: 10),
               AppTextField(
                 label: s.t('sort'),
@@ -480,7 +660,8 @@ class _CategoriesView extends StatelessWidget {
           id: category?.id ?? '',
           nameAr: ar.text.trim(),
           nameEn: en.text.trim(),
-          imageUrl: image.text.trim(),
+          imageUrl: StorageUrls.publicUrl(image.text.trim()) ?? '',
+          imagePath: image.text.trim(),
           sortOrder: int.tryParse(sort.text) ?? 0,
         ),
       );
@@ -508,10 +689,41 @@ class _CategoriesView extends StatelessWidget {
             child: ListTile(
               title: Text(category.name(s.isArabic)),
               subtitle: Text(category.name(!s.isArabic)),
-              trailing: IconButton(
-                onPressed: () => _editor(context, category: category),
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                tooltip: s.t('edit'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: () => _editor(context, category: category),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    tooltip: s.t('edit'),
+                  ),
+                  IconButton(
+                    onPressed: () async {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(s.t('delete')),
+                          content: Text('${category.name(s.isArabic)}؟'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: Text(s.t('cancel')),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text(s.t('delete')),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirm == true) {
+                        await di.sl<AdminCubit>().deleteCategory(category.id);
+                      }
+                    },
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    tooltip: s.t('delete'),
+                  ),
+                ],
               ),
             ),
           );
@@ -552,7 +764,7 @@ class _AdminOrdersView extends StatelessWidget {
             trailing: DropdownButton<OrderStatus>(
               value: order.status,
               underline: const SizedBox.shrink(),
-              items: OrderStatus.values
+              items: order.status.allowedNextStatuses
                   .map(
                     (status) => DropdownMenuItem<OrderStatus>(
                       value: status,
@@ -611,6 +823,185 @@ class _CustomersView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _DeliveryView extends StatelessWidget {
+  const _DeliveryView({required this.zones});
+
+  final List<DeliveryZoneEntity> zones;
+
+  Future<void> _editor(BuildContext context, {DeliveryZoneEntity? zone}) async {
+    final s = AppStrings.read(context);
+    final formKey = GlobalKey<FormState>();
+    final nameAr = TextEditingController(text: zone?.nameAr ?? '');
+    final nameEn = TextEditingController(text: zone?.nameEn ?? '');
+    final fee = TextEditingController(text: '${zone?.fee ?? 0}');
+    final minimum = TextEditingController(text: '${zone?.minimumOrder ?? 0}');
+    final minutes = TextEditingController(
+      text: '${zone?.estimatedMinutes ?? 120}',
+    );
+    bool active = zone?.isActive ?? true;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(zone == null ? s.t('addAddress') : s.t('editAddress')),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppTextField(
+                    label: '${s.t('name')} (AR)',
+                    controller: nameAr,
+                    validator: (value) => Validators.required(
+                      value,
+                      message: s.t('validationError'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  AppTextField(
+                    label: '${s.t('name')} (EN)',
+                    controller: nameEn,
+                    validator: (value) => Validators.required(
+                      value,
+                      message: s.t('validationError'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppTextField(
+                          label: s.t('deliveryFee'),
+                          controller: fee,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: AppTextField(
+                          label: s.t('minimumOrder'),
+                          controller: minimum,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  AppTextField(
+                    label: s.t('deliveryTime'),
+                    controller: minutes,
+                    keyboardType: TextInputType.number,
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: active,
+                    onChanged: (value) =>
+                        setDialogState(() => active = value ?? true),
+                    title: Text(s.t('active')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(s.t('cancel')),
+            ),
+            TextButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  Navigator.pop(context, true);
+                }
+              },
+              child: Text(s.t('save')),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved == true) {
+      final ok = await di.sl<AdminCubit>().saveZone(
+        DeliveryZoneEntity(
+          id: zone?.id ?? '',
+          branchId: zone?.branchId ?? '',
+          nameAr: nameAr.text.trim(),
+          nameEn: nameEn.text.trim(),
+          fee: double.tryParse(fee.text) ?? 0,
+          minimumOrder: double.tryParse(minimum.text) ?? 0,
+          estimatedMinutes: int.tryParse(minutes.text) ?? 0,
+          isActive: active,
+          sortOrder: zone?.sortOrder ?? 0,
+        ),
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.t(ok ? 'success' : 'errorGeneric'))),
+        );
+      }
+    }
+    for (final controller in [nameAr, nameEn, fee, minimum, minutes]) {
+      controller.dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _editor(context),
+        child: const Icon(Icons.add_rounded),
+      ),
+      body: zones.isEmpty
+          ? EmptyView(
+              title: s.t('deliveryZoneRequired'),
+              subtitle: s.t('addAddress'),
+              icon: Icons.delivery_dining_outlined,
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(20),
+              itemCount: zones.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final zone = zones[index];
+                return Card(
+                  child: ListTile(
+                    title: Text(zone.name(s.isArabic)),
+                    subtitle: Text(
+                      '${s.t('deliveryFee')}: ${s.money(zone.fee)} · '
+                      '${s.t('minimumOrder')}: ${s.money(zone.minimumOrder)}',
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: s.t('edit'),
+                          onPressed: () => _editor(context, zone: zone),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                        IconButton(
+                          tooltip: s.t('delete'),
+                          onPressed: () =>
+                              di.sl<AdminCubit>().deleteZone(zone.id),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

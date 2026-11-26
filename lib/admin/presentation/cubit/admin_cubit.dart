@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
+import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import 'admin_state.dart';
@@ -94,6 +95,51 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
+  Future<void> loadZones() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getZones();
+    result.fold(
+      (zones) => emit(state.copyWith(status: AdminStatus.ready, zones: zones)),
+      (failure) => emit(state.copyWith(
+        status: AdminStatus.failure,
+        message: failure.message,
+      )),
+    );
+  }
+
+  Future<bool> saveZone(DeliveryZoneEntity zone) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveZone(zone);
+    return result.fold(
+      (saved) {
+        final list = List<DeliveryZoneEntity>.from(state.zones);
+        final index = list.indexWhere((item) => item.id == saved.id);
+        if (index == -1) {
+          list.add(saved);
+        } else {
+          list[index] = saved;
+        }
+        emit(state.copyWith(status: AdminStatus.ready, zones: list));
+        return true;
+      },
+      (failure) {
+        emit(state.copyWith(
+          status: AdminStatus.failure,
+          message: failure.message,
+        ));
+        return false;
+      },
+    );
+  }
+
+  Future<void> deleteZone(String id) async {
+    final result = await _repository.deleteZone(id);
+    result.fold(
+      (_) => loadZones(),
+      (failure) => emit(state.copyWith(message: failure.message)),
+    );
+  }
+
   Future<bool> saveProduct(ProductEntity product) async {
     emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
     final result = await _repository.saveProduct(product);
@@ -146,6 +192,31 @@ class AdminCubit extends Cubit<AdminState> {
           list[index] = saved;
         }
         emit(state.copyWith(status: AdminStatus.ready, categories: list));
+        return true;
+      },
+      (failure) {
+        emit(state.copyWith(
+          status: AdminStatus.failure,
+          message: failure.message,
+        ));
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteCategory(String id) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.deleteCategory(id);
+    return result.fold(
+      (_) {
+        emit(
+          state.copyWith(
+            status: AdminStatus.ready,
+            categories: state.categories
+                .where((category) => category.id != id)
+                .toList(),
+          ),
+        );
         return true;
       },
       (failure) {

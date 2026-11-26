@@ -1,23 +1,47 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:love_flowers/app/localization/app_strings.dart';
+import 'package:love_flowers/app/localization/locale_cubit.dart';
 import 'package:love_flowers/app/theme/app_theme.dart';
 import 'package:love_flowers/core/constants/app_constants.dart';
 import 'package:love_flowers/core/network/storage_urls.dart';
 import 'package:love_flowers/core/utils/id_generator.dart';
 import 'package:love_flowers/features/auth/domain/entities/app_user.dart';
+import 'package:love_flowers/features/auth/presentation/cubit/auth_state.dart';
+import 'package:love_flowers/features/cart/domain/entities/cart_item.dart';
+import 'package:love_flowers/features/cart/presentation/cubit/cart_state.dart';
 import 'package:love_flowers/features/catalog/domain/entities/category.dart';
 import 'package:love_flowers/features/catalog/domain/entities/product.dart';
+import 'package:love_flowers/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:love_flowers/features/catalog/presentation/cubit/product_listing_cubit.dart';
+import 'package:love_flowers/core/error/result.dart';
 import 'package:love_flowers/features/orders/domain/entities/address.dart';
 import 'package:love_flowers/features/orders/domain/entities/order.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('design system uses the luxury botanical palette', () {
-    expect(AppColors.sage, const Color(0xFF5F6D54));
-    expect(AppColors.rose, const Color(0xFFD996A2));
-    expect(AppColors.cream, const Color(0xFFF7F3EC));
-    expect(AppColors.ink, const Color(0xFF48738B));
+  test('design system uses the approved botanical palette', () {
+    expect(AppColors.sage, const Color(0xFF354B3D));
+    expect(AppColors.rose, const Color(0xFFE8C8C5));
+    expect(AppColors.cream, const Color(0xFFFAF8F3));
+    expect(AppColors.ink, const Color(0xFF292D29));
+    expect(AppColors.muted, const Color(0xFF858780));
+    expect(AppColors.sand, const Color(0xFFEAE6DF));
+  });
+
+  test('prices are shown as whole grouped Egyptian pounds', () {
+    final arabic = AppStrings(
+      const LocaleState(Locale('ar'), TextDirection.rtl),
+    );
+    final english = AppStrings(
+      const LocaleState(Locale('en'), TextDirection.ltr),
+    );
+    expect(arabic.money(1450), '1,450 ج.م');
+    expect(arabic.money(259.5), '260 ج.م');
+    expect(english.money(1450), 'EGP 1,450');
   });
 
   test('product entity reads verified Supabase columns', () {
@@ -72,10 +96,7 @@ void main() {
   test('storage url helper rejects empty paths', () {
     expect(StorageUrls.publicUrl(null), isNull);
     expect(StorageUrls.publicUrl(' '), isNull);
-    expect(
-      StorageUrls.publicUrl('a b/صورة.jpg'),
-      contains('a%20b/'),
-    );
+    expect(StorageUrls.publicUrl('a b/صورة.jpg'), contains('a%20b/'));
   });
 
   test('profile role is read only and email comes from auth', () {
@@ -139,8 +160,16 @@ void main() {
         },
       ],
       'order_status_history': [
-        {'id': 'h1', 'new_status': 'confirmed', 'created_at': '2026-11-24T10:00:00Z'},
-        {'id': 'h2', 'new_status': 'out_for_delivery', 'created_at': '2026-11-24T14:00:00Z'},
+        {
+          'id': 'h1',
+          'new_status': 'confirmed',
+          'created_at': '2026-11-24T10:00:00Z',
+        },
+        {
+          'id': 'h2',
+          'new_status': 'out_for_delivery',
+          'created_at': '2026-11-24T14:00:00Z',
+        },
       ],
     });
 
@@ -156,6 +185,83 @@ void main() {
     expect(order.events.last.note, isEmpty);
   });
 
+  test('compare-at price yields a discount with the current price payable', () {
+    final product = ProductEntity.fromMap({
+      'id': 'p2',
+      'name_ar': 'باقة',
+      'name_en': 'Bouquet',
+      'price_egp': 300.0,
+      'sale_price': 250.0,
+      'stock': 3,
+    });
+    expect(product.hasDiscount, isTrue);
+    expect(product.effectivePrice, 250.0);
+    expect(product.discountPercent, 17);
+  });
+
+  test('cart line totals include flowers, options and add-ons', () {
+    final product = ProductEntity.fromMap({
+      'id': 'p1',
+      'name_en': 'Bouquet',
+      'price_egp': 100.0,
+      'stock': 5,
+    });
+    final item = CartItemEntity.fromMap({
+      'id': 'ci1',
+      'product_id': 'p1',
+      'quantity': 2,
+      'base_price': 100.0,
+      'selections': [
+        const CartSelection(
+          id: 'o1',
+          labelAr: 'تغليف',
+          labelEn: 'Wrap',
+          amount: 25,
+        ),
+        const CartSelection(
+          id: 'f1',
+          labelAr: 'ورد',
+          labelEn: 'Roses x3',
+          amount: 45,
+        ),
+        const CartSelection(
+          id: 'a1',
+          labelAr: 'شريط',
+          labelEn: 'Ribbon',
+          amount: 10,
+        ),
+      ],
+    }, product: product);
+    expect(item.unitPrice, 180.0);
+    expect(item.lineTotal, 360.0);
+    expect(CartState(items: [item]).subtotal, 360.0);
+  });
+
+  test('delivery fee and minimum are read from the active zone', () {
+    final zone = DeliveryZoneEntity.fromMap({
+      'id': 'z1',
+      'name_ar': 'القاهرة',
+      'name_en': 'Cairo',
+      'delivery_fee_egp': 30,
+      'minimum_order_egp': 100,
+      'estimated_delivery_minutes': 120,
+      'is_active': true,
+    });
+    expect(zone.fee, 30);
+    expect(zone.minimumOrder, 100);
+    expect(zone.name(false), 'Cairo');
+  });
+
+  test('a session without a profile cannot pass auth guards', () {
+    const state = AuthState(
+      status: AuthStatus.profileMissing,
+      user: AppUser(id: 'u1', email: 'customer@example.com'),
+    );
+    expect(state.isAuthenticated, isFalse);
+    expect(state.hasSession, isTrue);
+    expect(state.isAdmin, isFalse);
+  });
+
   test('checkout idempotency keys are unique UUID v4 strings', () {
     final first = IdGenerator.uuidV4();
     final second = IdGenerator.uuidV4();
@@ -166,4 +272,65 @@ void main() {
     expect(second, matches(pattern));
     expect(first, isNot(second));
   });
+
+  test('out-of-order product searches keep the latest results', () async {
+    final oldRequest = Completer<Result<List<ProductEntity>>>();
+    final newRequest = Completer<Result<List<ProductEntity>>>();
+    final repository = _PendingCatalogRepository({
+      'old query': oldRequest,
+      'new query': newRequest,
+    });
+    final cubit = ProductListingCubit(repository);
+
+    final oldSearch = cubit.setQuery('old query');
+    final newSearch = cubit.setQuery('new query');
+
+    newRequest.complete(
+      Ok([
+        const ProductEntity(
+          id: 'new',
+          categoryId: 'category',
+          nameAr: 'جديد',
+          nameEn: 'New',
+        ),
+      ]),
+    );
+    await newSearch;
+    oldRequest.complete(
+      Ok([
+        const ProductEntity(
+          id: 'old',
+          categoryId: 'category',
+          nameAr: 'قديم',
+          nameEn: 'Old',
+        ),
+      ]),
+    );
+    await oldSearch;
+
+    expect(cubit.state.query, 'new query');
+    expect(cubit.state.products.map((product) => product.id), ['new']);
+    await cubit.close();
+  });
+}
+
+class _PendingCatalogRepository implements CatalogRepository {
+  _PendingCatalogRepository(this.requests);
+
+  final Map<String, Completer<Result<List<ProductEntity>>>> requests;
+
+  @override
+  Future<Result<List<ProductEntity>>> getProducts({
+    String? categoryId,
+    String? query,
+    ProductSort sort = ProductSort.featured,
+    int limit = 60,
+    int offset = 0,
+    bool includeInactive = false,
+  }) {
+    return requests[query]!.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

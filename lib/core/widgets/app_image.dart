@@ -11,6 +11,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.borderRadius = 0,
+    this.fallbackAsset,
   });
 
   final String url;
@@ -18,22 +19,35 @@ class AppImage extends StatelessWidget {
   final double? width;
   final double? height;
   final double borderRadius;
+  final String? fallbackAsset;
+
+  Widget _placeholder() => const DecoratedBox(
+        decoration: BoxDecoration(gradient: AppColors.heroGradient),
+        child: Center(
+          child: Icon(
+            Icons.local_florist_outlined,
+            color: AppColors.sage,
+            size: 44,
+          ),
+        ),
+      );
+
+  Widget _fallback() {
+    final asset = fallbackAsset;
+    if (asset == null) return _placeholder();
+    return Image.asset(
+      asset,
+      fit: fit,
+      width: width,
+      height: height,
+      errorBuilder: (_, _, _) => _placeholder(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final child = url.isEmpty
-        ? const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: AppColors.heroGradient,
-            ),
-            child: Center(
-              child: Icon(
-                Icons.local_florist_outlined,
-                color: AppColors.sage,
-                size: 44,
-              ),
-            ),
-          )
+        ? _fallback()
         : CachedNetworkImage(
             imageUrl: url,
             fit: fit,
@@ -42,16 +56,7 @@ class AppImage extends StatelessWidget {
             placeholder: (_, _) => const Center(
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            errorWidget: (_, _, _) => const DecoratedBox(
-              decoration: BoxDecoration(gradient: AppColors.heroGradient),
-              child: Center(
-                child: Icon(
-                  Icons.local_florist_outlined,
-                  color: AppColors.sage,
-                  size: 44,
-                ),
-              ),
-            ),
+            errorWidget: (_, _, _) => _fallback(),
           );
 
     return ClipRRect(

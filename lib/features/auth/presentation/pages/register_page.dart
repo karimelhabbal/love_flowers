@@ -49,13 +49,26 @@ class _RegisterPageState extends State<RegisterPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final ok = await di.sl<AuthCubit>().signUp(
+    final cubit = di.sl<AuthCubit>();
+    final ok = await cubit.signUp(
       email: _email.text,
       password: _password.text,
       fullName: _name.text,
       phone: _phone.text,
     );
-    if (ok && mounted) context.go(_returnPath() ?? '/home');
+    if (!mounted) return;
+    if (ok && cubit.state.isAuthenticated) {
+      context.go(_returnPath() ?? '/home');
+      return;
+    }
+    if (cubit.state.status == AuthStatus.emailConfirmationRequired) {
+      final query = <String, String>{
+        'email': cubit.state.pendingEmail ?? _email.text.trim(),
+      };
+      final then = _returnPath();
+      if (then != null) query['then'] = then;
+      context.go('/otp-verify?${Uri(queryParameters: query).query}');
+    }
   }
 
   @override
@@ -64,9 +77,10 @@ class _RegisterPageState extends State<RegisterPage> {
     return BlocConsumer<AuthCubit, AuthState>(
       bloc: di.sl<AuthCubit>(),
       listener: (context, state) {
-        if (state.status == AuthStatus.failure && state.message != null) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(state.message!)));
+        if (state.status == AuthStatus.failure && state.errorCode != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(s.errorText(state.errorCode))),
+          );
         }
       },
       builder: (context, state) {

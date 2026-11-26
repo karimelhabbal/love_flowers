@@ -6,7 +6,6 @@ import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/widgets/flower_mark.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -18,12 +17,6 @@ class OnboardingPage extends StatefulWidget {
 class _OnboardingPageState extends State<OnboardingPage> {
   final _controller = PageController();
   int _page = 0;
-
-  static const _icons = [
-    Icons.local_florist_rounded,
-    Icons.delivery_dining_rounded,
-    Icons.card_giftcard_rounded,
-  ];
 
   static const _titleKeys = [
     'onboarding1Title',
@@ -37,20 +30,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
     'onboarding3Body',
   ];
 
-  Future<void> _finish() async {
-    await di.sl<SharedPreferences>().setBool(AppConstants.onboardingPrefKey, true);
-    if (mounted) context.go('/home');
+  static const _images = [
+    AppConstants.whiteRoseBouquetAsset,
+    AppConstants.orchidArrangementAsset,
+    AppConstants.pastelBouquetAsset,
+  ];
+
+  Future<void> _navigate(String location) async {
+    await di.sl<SharedPreferences>().setBool(
+      AppConstants.onboardingPrefKey,
+      true,
+    );
+    if (mounted) context.go(location);
   }
 
-  void _next() {
-    if (_page < AppConstants.onboardingPages - 1) {
-      _controller.nextPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOut,
-      );
-    } else {
-      _finish();
-    }
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -58,102 +55,240 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: TextButton(
-                onPressed: _finish,
-                child: Text(s.t('skip')),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: AppConstants.onboardingPages,
-                onPageChanged: (index) => setState(() => _page = index),
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 220,
-                          height: 220,
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.sand),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.sage.withValues(alpha: 0.1),
-                                blurRadius: 30,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: index == 0
-                              ? const FlowerMark(size: 150)
-                              : Icon(
-                                  _icons[index],
-                                  size: 96,
-                                  color: index == 1
-                                      ? AppColors.sage
-                                      : AppColors.rose,
-                                ),
-                        ),
-                        const SizedBox(height: 44),
-                        Text(
-                          s.t(_titleKeys[index]),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.displayMedium,
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          s.t(_bodyKeys[index]),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.muted,
-                                height: 1.7,
-                              ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(AppConstants.onboardingPages, (index) {
-                final active = index == _page;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: active ? 22 : 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: active ? AppColors.sage : AppColors.sand,
-                    borderRadius: BorderRadius.circular(6),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: s.t('myAccount'),
+                    onPressed: () => context.go('/login'),
+                    icon: const Icon(Icons.person_outline_rounded),
                   ),
-                );
-              }),
-            ),
-            const SizedBox(height: 28),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
-              child: ElevatedButton(
-                onPressed: _next,
-                child: Text(
-                  _page == AppConstants.onboardingPages - 1
-                      ? s.t('getStarted')
-                      : s.t('next'),
+                  const Spacer(),
+                  Image.asset(
+                    AppConstants.lightLogoAsset,
+                    width: 120,
+                    height: 64,
+                    fit: BoxFit.contain,
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => _navigate('/home'),
+                    child: Text(s.t('skip')),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: PageView.builder(
+                  controller: _controller,
+                  itemCount: AppConstants.onboardingPages,
+                  onPageChanged: (index) => setState(() => _page = index),
+                  itemBuilder: (context, index) => _OnboardingSlide(
+                    image: _images[index],
+                    title: s.t(_titleKeys[index]),
+                    body: s.t(_bodyKeys[index]),
+                  ),
                 ),
               ),
-            ),
-          ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(AppConstants.onboardingPages, (index) {
+                  final active = index == _page;
+                  return Semantics(
+                    button: true,
+                    selected: active,
+                    child: InkWell(
+                      onTap: () => _controller.animateToPage(
+                        index,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: active ? 28 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.forestDark : AppColors.sand,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 16),
+              _ValueProps(s: s),
+              const SizedBox(height: 18),
+              ElevatedButton.icon(
+                onPressed: () => _navigate('/login'),
+                icon: const Icon(Icons.login_rounded),
+                label: Text(s.t('login')),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.tonalIcon(
+                onPressed: () => _navigate('/register'),
+                icon: const Icon(Icons.person_add_alt_1_rounded),
+                label: Text(s.t('register')),
+              ),
+              TextButton.icon(
+                onPressed: () => _navigate('/home'),
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: Text(s.t('continueAsGuest')),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _OnboardingSlide extends StatelessWidget {
+  const _OnboardingSlide({
+    required this.image,
+    required this.title,
+    required this.body,
+  });
+
+  final String image;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 8),
+      child: Column(
+        children: [
+          Expanded(
+            flex: 5,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(image, fit: BoxFit.cover),
+                  Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Chip(
+                        avatar: const Icon(Icons.eco_outlined, size: 17),
+                        label: Text(s.t('freshCutBenefit')),
+                        backgroundColor: AppColors.cream.withValues(alpha: 0.94),
+                        side: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.bottomStart,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Chip(
+                        avatar: const Icon(
+                          Icons.local_florist_outlined,
+                          size: 17,
+                          color: AppColors.white,
+                        ),
+                        label: Text(
+                          s.t('appName'),
+                          style: const TextStyle(color: AppColors.white),
+                        ),
+                        backgroundColor:
+                            AppColors.forestDark.withValues(alpha: 0.88),
+                        side: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.displayMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: AppColors.muted,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ValueProps extends StatelessWidget {
+  const _ValueProps({required this.s});
+
+  final AppStrings s;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.sand.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        children: [
+          _ValueProp(
+            icon: Icons.verified_outlined,
+            label: s.t('freshnessGuarantee'),
+          ),
+          _ValueProp(
+            icon: Icons.payments_outlined,
+            label: s.t('cashOnDelivery'),
+          ),
+          _ValueProp(
+            icon: Icons.ac_unit_rounded,
+            label: s.t('chilledDeliveryBenefit'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ValueProp extends StatelessWidget {
+  const _ValueProp({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: AppColors.white,
+            child: Icon(icon, color: AppColors.forestDark, size: 22),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.ink,
+                ),
+          ),
+        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ class ProductListingCubit extends Cubit<ProductListingState> {
   ProductListingCubit(this._repository) : super(const ProductListingState());
 
   final CatalogRepository _repository;
+  int _loadVersion = 0;
 
   Future<void> load({
     String? categoryId,
@@ -14,6 +15,7 @@ class ProductListingCubit extends Cubit<ProductListingState> {
     ProductSort? sort,
     bool clearCategory = false,
   }) async {
+    final loadVersion = ++_loadVersion;
     final next = state.copyWith(
       categoryId: clearCategory ? null : (categoryId ?? state.categoryId),
       query: query ?? state.query,
@@ -28,19 +30,18 @@ class ProductListingCubit extends Cubit<ProductListingState> {
       query: next.query.trim().isEmpty ? null : next.query.trim(),
       sort: next.sort,
     );
+    if (isClosed || loadVersion != _loadVersion) return;
     result.fold(
-      (products) => emit(next.copyWith(
-        status: ListingStatus.ready,
-        products: products,
-      )),
-      (failure) => emit(next.copyWith(
-        status: ListingStatus.failure,
-        message: failure.message,
-      )),
+      (products) =>
+          emit(next.copyWith(status: ListingStatus.ready, products: products)),
+      (failure) => emit(
+        next.copyWith(status: ListingStatus.failure, message: failure.message),
+      ),
     );
   }
 
-  Future<void> setCategory(String? id) => load(categoryId: id, clearCategory: id == null);
+  Future<void> setCategory(String? id) =>
+      load(categoryId: id, clearCategory: id == null);
 
   Future<void> setQuery(String query) => load(query: query);
 

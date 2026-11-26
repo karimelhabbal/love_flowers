@@ -26,12 +26,9 @@ class ProductListingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) {
-          final cubit = di.sl<ProductListingCubit>();
-          cubit.load(categoryId: categoryId, query: initialQuery);
-          return cubit;
-        }),
-        BlocProvider(create: (_) => di.sl<FavoritesCubit>()..load()),
+        BlocProvider.value(value: di.sl<ProductListingCubit>()
+          ..load(categoryId: categoryId, query: initialQuery)),
+        BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
       ],
       child: const _ListingView(),
     );
@@ -42,7 +39,7 @@ class _ListingView extends StatelessWidget {
   const _ListingView();
 
   Future<void> _addToCart(BuildContext context, String id) async {
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     if (!context.read<AuthCubit>().state.isAuthenticated) {
       goToLogin(context);
       return;
@@ -63,7 +60,7 @@ class _ListingView extends StatelessWidget {
   }
 
   Future<void> _showFilters(BuildContext context) async {
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     final cubit = context.read<ProductListingCubit>();
     final selected = await showModalBottomSheet<ProductSort>(
       context: context,

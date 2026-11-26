@@ -5,6 +5,7 @@ import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/data/datasources/product_row_decorator.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 
 class AdminRemoteDataSource {
@@ -46,6 +47,9 @@ class AdminRemoteDataSource {
   Future<ProductEntity> saveProduct(ProductEntity product) async {
     await _ensureAdmin();
     final payload = product.toMap()..remove('id');
+    if ((payload['category_id'] as String?)?.isEmpty ?? true) {
+      payload.remove('category_id');
+    }
     final Map<String, dynamic> row;
     if (product.id.isEmpty) {
       row = Map<String, dynamic>.from(
@@ -62,19 +66,101 @@ class AdminRemoteDataSource {
       );
     }
 
-    if (product.price > 0) {
-      final productId = row['id'] as String;
-      final variant = await _db
+    final productId = row['id'] as String;
+    // Admin form writes EGP directly: salePrice is the current price and
+    // `price` is the optional compare-at (old) price.
+    final currentPrice = product.salePrice > 0 ? product.salePrice : product.price;
+    final compareAt = product.salePrice > 0 && product.price > product.salePrice
+        ? product.price
+        : 0.0;
+
+    if (currentPrice > 0) {
+      var variant = await _db
           .from('product_variants')
           .select('id')
           .eq('product_id', productId)
           .eq('is_default', true)
+          .order('created_at')
+          .limit(1)
           .maybeSingle();
-      if (variant != null) {
+      variant ??= Map<String, dynamic>.from(
+        await _db.from('product_variants').insert(<String, dynamic>{
+          'product_id': productId,
+          'name_ar': product.nameAr,
+          'name_en': product.nameEn,
+          'sku': 'LF-$productId',
+          'price_egp': currentPrice,
+          'is_default': true,
+          'is_active': true,
+        }).select('id').single(),
+      );
+      final variantId = variant['id'] as String;
+      await _db
+          .from('product_variants')
+          .update(<String, dynamic>{
+            'price_egp': currentPrice,
+            'compare_at_price_egp': compareAt > 0 ? compareAt : null,
+          })
+          .eq('id', variantId);
+
+      // Stock lives per branch, not on products.
+      final branch = await _db
+          .from('branches')
+          .select('id')
+          .eq('is_active', true)
+          .eq('is_default', true)
+          .limit(1)
+          .maybeSingle();
+      final branchId = branch?['id'] as String?;
+      if (branchId != null && product.stock >= 0) {
+        final stockRow = await _db
+            .from('inventory')
+            .select('id')
+            .eq('branch_id', branchId)
+            .eq('variant_id', variantId)
+            .maybeSingle();
+        if (stockRow == null) {
+          await _db.from('inventory').insert(<String, dynamic>{
+            'branch_id': branchId,
+            'variant_id': variantId,
+            'quantity': product.stock,
+            'reserved_quantity': 0,
+          });
+        } else {
+          await _db
+              .from('inventory')
+              .update(<String, dynamic>{'quantity': product.stock})
+              .eq('id', stockRow['id'] as String);
+        }
+      }
+    }
+
+    // Storage holds relative paths in product-images, never external URLs.
+    final imagePath = product.imageUrls.isEmpty
+        ? null
+        : product.imageUrls.first.trim();
+    if (imagePath != null &&
+        imagePath.isNotEmpty &&
+        !imagePath.toLowerCase().startsWith('http')) {
+      final existingImage = await _db
+          .from('product_images')
+          .select('id')
+          .eq('product_id', productId)
+          .eq('is_primary', true)
+          .limit(1)
+          .maybeSingle();
+      if (existingImage == null) {
+        await _db.from('product_images').insert(<String, dynamic>{
+          'product_id': productId,
+          'storage_path': imagePath,
+          'is_primary': true,
+          'sort_order': 0,
+        });
+      } else {
         await _db
-            .from('product_variants')
-            .update(<String, dynamic>{'price_egp': product.price})
-            .eq('id', variant['id'] as String);
+            .from('product_images')
+            .update(<String, dynamic>{'storage_path': imagePath})
+            .eq('id', existingImage['id'] as String);
       }
     }
 
@@ -167,6 +253,69 @@ class AdminRemoteDataSource {
     return rows
         .map((row) => AppUser.fromMap(Map<String, dynamic>.from(row)))
         .toList();
+  }
+
+  Future<List<DeliveryZoneEntity>> getZones() async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('delivery_zones')
+        .select('*')
+        .order('sort_order');
+    return rows
+        .map((row) =>
+            DeliveryZoneEntity.fromMap(Map<String, dynamic>.from(row)))
+        .toList();
+  }
+
+  Future<DeliveryZoneEntity> saveZone(DeliveryZoneEntity zone) async {
+    await _ensureAdmin();
+    final branchId = zone.branchId.isNotEmpty
+        ? zone.branchId
+        : (await _db
+                .from('branches')
+                .select('id')
+                .eq('is_active', true)
+                .eq('is_default', true)
+                .limit(1)
+                .maybeSingle())?['id'] as String?;
+    if (branchId == null) {
+      throw StateError('No active default branch exists');
+    }
+    final payload = <String, dynamic>{
+      'branch_id': branchId,
+      'name_ar': zone.nameAr.trim(),
+      'name_en': zone.nameEn.trim(),
+      'delivery_fee_egp': zone.fee < 0 ? 0 : zone.fee,
+      'minimum_order_egp': zone.minimumOrder < 0 ? 0 : zone.minimumOrder,
+      'estimated_delivery_minutes':
+          zone.estimatedMinutes > 0 ? zone.estimatedMinutes : null,
+      'is_active': zone.isActive,
+      'sort_order': zone.sortOrder,
+    };
+    final Map<String, dynamic> row;
+    if (zone.id.isEmpty) {
+      row = Map<String, dynamic>.from(
+        await _db.from('delivery_zones').insert(payload).select('*').single(),
+      );
+    } else {
+      row = Map<String, dynamic>.from(
+        await _db
+            .from('delivery_zones')
+            .update(payload)
+            .eq('id', zone.id)
+            .select('*')
+            .single(),
+      );
+    }
+    return DeliveryZoneEntity.fromMap(row);
+  }
+
+  Future<void> deleteZone(String id) async {
+    await _ensureAdmin();
+    await _db
+        .from('delivery_zones')
+        .update(<String, dynamic>{'is_active': false})
+        .eq('id', id);
   }
 
   Future<Map<String, num>> getDashboardStats() async {

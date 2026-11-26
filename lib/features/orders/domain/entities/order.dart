@@ -22,6 +22,16 @@ enum OrderStatus {
     );
   }
 
+  /// Matches private.validate_order_status_transition() in the Supabase backend.
+  List<OrderStatus> get allowedNextStatuses => switch (this) {
+        OrderStatus.pending => const [OrderStatus.confirmed, OrderStatus.cancelled],
+        OrderStatus.confirmed => const [OrderStatus.preparing, OrderStatus.cancelled],
+        OrderStatus.preparing => const [OrderStatus.ready],
+        OrderStatus.ready => const [OrderStatus.outForDelivery],
+        OrderStatus.outForDelivery => const [OrderStatus.delivered],
+        OrderStatus.delivered || OrderStatus.cancelled => const [],
+      };
+
   int get stepIndex => switch (this) {
         OrderStatus.pending => 0,
         OrderStatus.confirmed => 1,
@@ -197,19 +207,9 @@ class OrderEntity extends Equatable {
       }
     }
     final eventList = <OrderStatusEventEntity>[];
-    final rawEvents = map['order_status_history'];
+    final rawEvents = map['order_status_history'] ?? map['order_status_events'];
     if (rawEvents is List) {
       for (final event in rawEvents) {
-        if (event is Map) {
-          eventList.add(
-            OrderStatusEventEntity.fromMap(Map<String, dynamic>.from(event)),
-          );
-        }
-      }
-    } else if (rawEvents is List &&
-        map['order_status_events'] is List) {
-      // Backwards compatible with an already-loaded event list.
-      for (final event in map['order_status_events'] as List) {
         if (event is Map) {
           eventList.add(
             OrderStatusEventEntity.fromMap(Map<String, dynamic>.from(event)),
@@ -237,6 +237,13 @@ class OrderEntity extends Equatable {
       addressSnapshot: <String, dynamic>{
         'recipient_name': customerName,
         'recipient_phone': customerPhone,
+        'delivery_city': map['delivery_city'] as String? ?? '',
+        'delivery_district': map['delivery_district'] as String? ?? '',
+        'delivery_street': map['delivery_street'] as String? ?? '',
+        'delivery_building': map['delivery_building'] as String? ?? '',
+        'delivery_floor': map['delivery_floor'] as String? ?? '',
+        'delivery_apartment': map['delivery_apartment'] as String? ?? '',
+        'delivery_landmark': map['delivery_landmark'] as String? ?? '',
         'delivery_date': deliveryDate,
         'delivery_time_slot': deliveryTimeSlot,
       },

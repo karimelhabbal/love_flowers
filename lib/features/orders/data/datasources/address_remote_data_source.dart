@@ -34,6 +34,31 @@ class AddressRemoteDataSource {
         .toList();
   }
 
+  /// Only active zones belonging to active branches can be used by
+  /// checkout_cart. Clients must not guess fees or minimums.
+  Future<List<DeliveryZoneEntity>> getZones() async {
+    final branches = await _db
+        .from('branches')
+        .select('id')
+        .eq('is_active', true);
+    final branchIds = branches
+        .map((row) => (row as Map)['id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    if (branchIds.isEmpty) return const <DeliveryZoneEntity>[];
+    final rows = await _db
+        .from('delivery_zones')
+        .select('*')
+        .inFilter('branch_id', branchIds)
+        .eq('is_active', true)
+        .order('sort_order');
+    return rows
+        .map((row) =>
+            DeliveryZoneEntity.fromMap(Map<String, dynamic>.from(row)))
+        .toList();
+  }
+
   Future<AddressEntity> saveAddress(AddressEntity address) async {
     final payload = <String, dynamic>{
       ...address.toMap(),

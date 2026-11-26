@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../domain/entities/app_user.dart';
+import '../../domain/entities/auth_exceptions.dart';
 
 class AuthRemoteDataSource {
   AuthRemoteDataSource(this._client);
@@ -17,7 +18,9 @@ class AuthRemoteDataSource {
   }
 
   Stream<AppUser?> get authStateChanges {
-    return _db.auth.onAuthStateChange.map((data) {
+    final client = _client;
+    if (client == null) return const Stream<AppUser?>.empty();
+    return client.auth.onAuthStateChange.map((data) {
       final user = data.session?.user;
       if (user == null) return null;
       return _userFromAuth(user);
@@ -49,8 +52,9 @@ class AuthRemoteDataSource {
     required String fullName,
     String? phone,
   }) async {
+    final trimmedEmail = email.trim();
     final response = await _db.auth.signUp(
-      email: email.trim(),
+      email: trimmedEmail,
       password: password,
       data: <String, dynamic>{
         'full_name': fullName.trim(),
@@ -59,19 +63,26 @@ class AuthRemoteDataSource {
     );
     final user = response.user;
     if (user == null) throw StateError('Could not create account');
-    if (response.session == null) {
-      throw StateError(
-        'Account created. Confirm your email before signing in.',
-      );
-    }
 
-    // The profile row is created by the backend trigger on auth.users.
-    // Never write role or email from here.
+    // Supabase project requires email confirmation (mailer_autoconfirm = false).
+    // A missing session is the expected path, not an error to hide.
+    if (response.session == null) {
+      throw EmailConfirmationRequiredException(trimmedEmail);
+    }
     return _userFromAuth(user);
   }
 
+  /// Resends the existing sign-up confirmation email without creating another account.
+  Future<void> resendConfirmation(String email) =>
+      _db.auth.resend(
+        type: OtpType.signup,
+        email: email.trim(),
+      );
+
   Future<void> signOut() => _db.auth.signOut();
 
+  /// Reads the authoritative profile created by the database trigger.
+  /// The client never inserts or edits a profile here.
   Future<AppUser> getProfile() async {
     final authUser = _db.auth.currentUser;
     if (authUser == null) throw StateError('Not signed in');
@@ -81,18 +92,11 @@ class AuthRemoteDataSource {
         .eq('id', authUser.id)
         .maybeSingle();
 
-    if (row == null) {
-      final created = await _db.from('profiles').insert(<String, dynamic>{
-        'id': authUser.id,
-        'full_name': authUser.userMetadata?['full_name'] as String? ?? '',
-        'phone': authUser.userMetadata?['phone'] as String?,
-      }).select('id, full_name, phone, avatar_url, role, created_at').single();
-      return _withEmail(
-        Map<String, dynamic>.from(created),
-        authUser.email ?? '',
-      );
-    }
-    return _withEmail(Map<String, dynamic>.from(row), authUser.email ?? '');
+    if (row == null) throw const ProfileMissingException();
+    return _withEmail(
+      Map<String, dynamic>.from(row),
+      authUser.email ?? '',
+    );
   }
 
   Future<AppUser> updateProfile({
@@ -105,7 +109,7 @@ class AuthRemoteDataSource {
     final payload = <String, dynamic>{
       if (fullName != null) 'full_name': fullName.trim(),
       if (phone != null) 'phone': phone.trim(),
-      'avatar_url': ?avatarUrl,
+      if (avatarUrl != null) 'avatar_url': avatarUrl.trim(),
     };
     if (payload.isEmpty) return getProfile();
     final row = await _db
@@ -119,6 +123,10 @@ class AuthRemoteDataSource {
 
   Future<void> resetPassword(String email) =>
       _db.auth.resetPasswordForEmail(email.trim());
+
+  Future<void> updatePassword(String password) => _db.auth.updateUser(
+        UserAttributes(password: password),
+      );
 
   AppUser _userFromAuth(User user) => AppUser(
         id: user.id,

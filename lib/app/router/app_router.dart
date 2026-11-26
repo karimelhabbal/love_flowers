@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 import '../../admin/presentation/pages/admin_page.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../features/auth/presentation/cubit/auth_state.dart';
+import '../../features/auth/presentation/pages/account_issue_page.dart';
+import '../../features/auth/presentation/pages/email_confirmation_page.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/onboarding_page.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/catalog/presentation/pages/categories_page.dart';
+import '../../features/catalog/presentation/pages/bespoke_builder_page.dart';
 import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/product_details_page.dart';
 import '../../features/catalog/presentation/pages/product_listing_page.dart';
@@ -17,13 +22,52 @@ import '../../features/catalog/presentation/pages/search_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/favorites/presentation/pages/favorites_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../features/orders/domain/entities/address.dart';
 import '../../features/orders/presentation/pages/addresses_page.dart';
 import '../../features/orders/presentation/pages/checkout_page.dart';
 import '../../features/orders/presentation/pages/order_details_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../di/injection_container.dart';
+import '../../core/widgets/state_views.dart';
 import '../localization/app_strings.dart';
+import '../pages/info_page.dart';
 import '../navigation/main_shell.dart';
+
+/// Route contracts from the approved Flutter Widgets Mapping. Existing paths
+/// are kept as aliases so deep links from the previous build keep working.
+abstract final class AppRoutes {
+  static const splash = '/';
+  static const welcome = '/welcome';
+  static const onboarding = '/onboarding';
+  static const signIn = '/sign-in';
+  static const emailConfirmation = '/otp-verify';
+  static const login = '/login';
+  static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
+
+  static const home = '/home';
+  static const categories = '/categories';
+  static const shop = '/shop';
+  static const search = '/search';
+  static const wishlist = '/wishlist';
+  static const favorites = '/favorites';
+  static const profile = '/profile';
+
+  static const productDetails = '/product/:id';
+  static const bespokeBuilder = '/bespoke-builder';
+  static const cart = '/cart';
+  static const checkout = '/checkout';
+  static const orderHistory = '/orders';
+  static const orderDetails = '/order/:orderId';
+  static const legacyOrderDetails = '/orders/:id';
+  static const orderConfirmation = '/order-confirmation/:orderId';
+  static const addresses = '/addresses';
+  static const addressForm = '/address-form';
+  static const notifications = '/notifications';
+
+  static const admin = '/admin';
+}
 
 class AppRouter {
   AppRouter() {
@@ -35,44 +79,51 @@ class AppRouter {
         final s = AppStrings.of(context);
         return Scaffold(
           appBar: AppBar(),
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline_rounded, size: 48),
-                const SizedBox(height: 12),
-                Text(
-                  s.t('notFound'),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 36),
-                  child: Text(
-                    s.t('errorGeneric'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => context.go('/home'),
-                  child: Text(s.t('home')),
-                ),
-              ],
-            ),
+          body: ErrorView(
+            message: s.t('notFound'),
+            onRetry: () => context.go(AppRoutes.home),
           ),
         );
       },
       routes: [
-        GoRoute(path: '/', builder: (context, state) => const SplashPage()),
         GoRoute(
-          path: '/onboarding',
+          path: AppRoutes.splash,
+          builder: (context, state) => const SplashPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.welcome,
           builder: (context, state) => const OnboardingPage(),
         ),
-        GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
         GoRoute(
-          path: '/register',
+          path: AppRoutes.onboarding,
+          builder: (context, state) => const OnboardingPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.signIn,
+          builder: (context, state) => const LoginPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.login,
+          builder: (context, state) => const LoginPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.forgotPassword,
+          builder: (context, state) => const ForgotPasswordPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.emailConfirmation,
+          builder: (context, state) => const EmailConfirmationPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.resetPassword,
+          builder: (context, state) => const ResetPasswordPage(),
+        ),
+        GoRoute(
+          path: '/account-issue',
+          builder: (context, state) => const AccountIssuePage(),
+        ),
+        GoRoute(
+          path: AppRoutes.register,
           builder: (context, state) => const RegisterPage(),
         ),
         ShellRoute(
@@ -80,66 +131,110 @@ class AppRouter {
               MainShell(currentPath: state.uri.path, child: child),
           routes: [
             GoRoute(
-              path: '/home',
+              path: AppRoutes.home,
               builder: (context, state) => const HomePage(),
             ),
             GoRoute(
-              path: '/categories',
+              path: AppRoutes.categories,
               builder: (context, state) => const CategoriesPage(),
             ),
             GoRoute(
-              path: '/shop',
+              path: AppRoutes.shop,
               builder: (context, state) => ProductListingPage(
                 categoryId: state.uri.queryParameters['category'],
               ),
             ),
             GoRoute(
-              path: '/search',
+              path: AppRoutes.search,
               builder: (context, state) => const SearchPage(),
             ),
             GoRoute(
-              path: '/cart',
+              path: AppRoutes.cart,
               builder: (context, state) => const CartPage(),
             ),
             GoRoute(
-              path: '/favorites',
+              path: AppRoutes.bespokeBuilder,
+              builder: (context, state) => const BespokeBuilderPage(),
+            ),
+            GoRoute(
+              path: AppRoutes.favorites,
               builder: (context, state) => const FavoritesPage(),
             ),
             GoRoute(
-              path: '/profile',
+              path: AppRoutes.wishlist,
+              builder: (context, state) => const FavoritesPage(),
+            ),
+            GoRoute(
+              path: AppRoutes.profile,
               builder: (context, state) => const ProfilePage(),
             ),
           ],
         ),
         GoRoute(
-          path: '/product/:id',
+          path: AppRoutes.productDetails,
           builder: (context, state) =>
               ProductDetailsPage(productId: state.pathParameters['id'] ?? ''),
         ),
         GoRoute(
-          path: '/checkout',
+          path: AppRoutes.checkout,
           builder: (context, state) => const CheckoutPage(),
         ),
         GoRoute(
-          path: '/addresses',
+          path: AppRoutes.addresses,
           builder: (context, state) => const AddressesPage(),
         ),
         GoRoute(
-          path: '/orders',
+          path: AppRoutes.addressForm,
+          builder: (context, state) => AddressFormPage(
+            address: state.extra is AddressEntity
+                ? state.extra! as AddressEntity
+                : null,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.orderHistory,
           builder: (context, state) => const OrdersPage(),
         ),
         GoRoute(
-          path: '/orders/:id',
+          path: AppRoutes.orderDetails,
+          builder: (context, state) => OrderDetailsPage(
+            orderId: state.pathParameters['orderId'] ?? '',
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.legacyOrderDetails,
           builder: (context, state) => OrderDetailsPage(
             orderId: state.pathParameters['id'] ?? '',
             placed: state.uri.queryParameters['placed'] == 'true',
           ),
         ),
         GoRoute(
-          path: '/notifications',
+          path: AppRoutes.orderConfirmation,
+          builder: (context, state) => OrderDetailsPage(
+            orderId: state.pathParameters['orderId'] ?? '',
+            placed: true,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.notifications,
           builder: (context, state) => const NotificationsPage(),
         ),
-        GoRoute(path: '/admin', builder: (context, state) => const AdminPage()),
+        GoRoute(
+          path: '/about',
+          builder: (context, state) => const InfoPage(kind: 'about'),
+        ),
+        GoRoute(
+          path: '/privacy',
+          builder: (context, state) => const InfoPage(kind: 'privacy'),
+        ),
+        GoRoute(
+          path: '/contact',
+          builder: (context, state) => const InfoPage(kind: 'contact'),
+        ),
+        GoRoute(
+          path: AppRoutes.admin,
+          builder: (context, state) => const AdminPage(),
+        ),
       ],
     );
   }
@@ -151,27 +246,45 @@ class AppRouter {
     final path = state.uri.path;
     final auth = sl<AuthCubit>().state;
     final requiresLogin =
-        path.startsWith('/checkout') ||
-        path.startsWith('/addresses') ||
-        path.startsWith('/orders') ||
-        path.startsWith('/favorites') ||
-        path.startsWith('/notifications') ||
-        path.startsWith('/admin');
+        path.startsWith(AppRoutes.checkout) ||
+        path.startsWith(AppRoutes.addresses) ||
+        path.startsWith(AppRoutes.addressForm) ||
+        path.startsWith(AppRoutes.orderHistory) ||
+        path.startsWith('/order/') ||
+        path.startsWith('/order-confirmation') ||
+        path.startsWith(AppRoutes.favorites) ||
+        path.startsWith(AppRoutes.wishlist) ||
+        path.startsWith(AppRoutes.notifications) ||
+        path.startsWith(AppRoutes.admin);
 
     String? safeReturn(String? value) =>
         value != null && value.startsWith('/') && !value.startsWith('//')
         ? value
         : null;
 
+    // A session without a profile has no trustworthy role: stop safely.
+    if (auth.status == AuthStatus.profileMissing &&
+        path != '/account-issue') {
+      return '/account-issue';
+    }
+    if (path == '/account-issue' &&
+        auth.status != AuthStatus.profileMissing) {
+      return AppRoutes.home;
+    }
     if (requiresLogin && auth.status == AuthStatus.unauthenticated) {
       final then = Uri.encodeComponent(state.uri.toString());
-      return '/login?then=$then';
+      return '${AppRoutes.login}?then=$then';
     }
-    if (path.startsWith('/admin') && auth.isAuthenticated && !auth.isAdmin) {
-      return '/home';
+    if (path.startsWith(AppRoutes.admin) &&
+        auth.isAuthenticated &&
+        !auth.isAdmin) {
+      return AppRoutes.home;
     }
-    if ((path == '/login' || path == '/register') && auth.isAuthenticated) {
-      return safeReturn(state.uri.queryParameters['then']) ?? '/home';
+    if ((path == AppRoutes.login ||
+            path == AppRoutes.signIn ||
+            path == AppRoutes.register) &&
+        auth.isAuthenticated) {
+      return safeReturn(state.uri.queryParameters['then']) ?? AppRoutes.home;
     }
     return null;
   }

@@ -11,12 +11,23 @@ class AddressCubit extends Cubit<AddressState> {
 
   Future<void> load() async {
     emit(state.copyWith(status: AddressStatus.loading, clearMessage: true));
-    final result = await _repository.getAddresses();
-    result.fold(
-      (addresses) =>
-          emit(AddressState(status: AddressStatus.ready, addresses: addresses)),
-      (failure) => emit(
-        AddressState(status: AddressStatus.failure, message: failure.message),
+    final addressResult = await _repository.getAddresses();
+    final zoneResult = await _repository.getZones();
+    if (addressResult.isFailure) {
+      emit(
+        AddressState(
+          status: AddressStatus.failure,
+          message: addressResult.errorOrNull?.message,
+        ),
+      );
+      return;
+    }
+    emit(
+      AddressState(
+        status: AddressStatus.ready,
+        addresses: addressResult.valueOrNull ?? const [],
+        zones: zoneResult.valueOrNull ?? const [],
+        message: zoneResult.errorOrNull?.message,
       ),
     );
   }

@@ -108,6 +108,30 @@ void main() {
     expect(bucketBody, contains('Bucket not found'));
   });
 
+  test('email confirmation is required by the real Auth settings', () async {
+    final (status, body) = await request('GET', '/auth/v1/settings');
+    expect(status, 200, reason: body);
+    final settings = jsonDecode(body) as Map<String, dynamic>;
+    expect(settings['disable_signup'], isFalse);
+    expect(settings['mailer_autoconfirm'], isFalse);
+  });
+
+  test('admin_update_order_status exists but is not executable anonymously',
+      () async {
+    final payload = jsonEncode({
+      'p_order_id': null,
+      'p_new_status': 'confirmed',
+      'p_note': null,
+    });
+    final (status, body) = await request(
+      'POST',
+      '/rest/v1/rpc/admin_update_order_status',
+      body: payload,
+    );
+    expect(status, 401, reason: body);
+    expect(body, contains('admin_update_order_status'));
+  });
+
   test('client points at the approved Supabase project', () {
     expect(AppConstants.supabaseUrl, contains('kdkgkkoscqexgegrukez'));
     expect(AppConstants.productImagesBucket, 'product-images');

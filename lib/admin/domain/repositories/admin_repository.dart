@@ -2,6 +2,7 @@ import '../../../core/error/result.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 
 abstract interface class AdminRepository {
@@ -24,4 +25,10 @@ abstract interface class AdminRepository {
   Future<Result<List<AppUser>>> getCustomers();
 
   Future<Result<Map<String, num>>> getDashboardStats();
+
+  Future<Result<List<DeliveryZoneEntity>>> getZones();
+
+  Future<Result<DeliveryZoneEntity>> saveZone(DeliveryZoneEntity zone);
+
+  Future<Result<void>> deleteZone(String id);
 }

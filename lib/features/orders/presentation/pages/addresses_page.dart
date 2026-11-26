@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
@@ -7,7 +8,6 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/state_views.dart';
-import '../../../catalog/domain/repositories/catalog_repository.dart';
 import '../../domain/entities/address.dart';
 import '../cubit/address_cubit.dart';
 import '../cubit/address_state.dart';
@@ -27,208 +27,7 @@ class _AddressesPageState extends State<AddressesPage> {
   }
 
   Future<void> _showEditor({AddressEntity? address}) async {
-    final s = AppStrings.of(context);
-    final formKey = GlobalKey<FormState>();
-    final label = TextEditingController(
-      text: address?.label ?? s.t('homeAddress'),
-    );
-    final name = TextEditingController(text: address?.fullName ?? '');
-    final phone = TextEditingController(text: address?.phone ?? '');
-    final city = TextEditingController(
-      text: address?.city ?? (s.isArabic ? 'القاهرة' : 'Cairo'),
-    );
-    final street = TextEditingController(text: address?.street ?? '');
-    final building = TextEditingController(text: address?.building ?? '');
-    final notes = TextEditingController(text: address?.notes ?? '');
-    bool isDefault = address?.isDefault ?? false;
-
-    // checkout_cart requires an address whose zone belongs to the cart branch.
-    String? zoneId = address?.zoneId.trim().isEmpty ?? true
-        ? null
-        : address!.zoneId;
-    final branchResult = await di.sl<CatalogRepository>().getBranches();
-    final branches = branchResult.valueOrNull ?? const [];
-    List<Map<String, dynamic>> zones = const [];
-    if (branches.isNotEmpty) {
-      final zoneResult = await di.sl<CatalogRepository>().getDeliveryZones(
-        branches.first['id'] as String,
-      );
-      zones = zoneResult.valueOrNull ?? const [];
-    }
-    if (zoneId == null && zones.isNotEmpty) {
-      zoneId = zones.first['id'] as String;
-    }
-    if (!mounted) {
-      for (final controller in [
-        label,
-        name,
-        phone,
-        city,
-        street,
-        building,
-        notes,
-      ]) {
-        controller.dispose();
-      }
-      return;
-    }
-
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(address == null ? s.t('addAddress') : s.t('editAddress')),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppTextField(
-                    label: s.t('label'),
-                    controller: label,
-                    validator: (value) => Validators.required(
-                      value,
-                      message: s.t('validationError'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    label: s.t('fullName'),
-                    controller: name,
-                    validator: (value) => Validators.required(
-                      value,
-                      message: s.t('validationError'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    label: s.t('phone'),
-                    controller: phone,
-                    keyboardType: TextInputType.phone,
-                    validator: (value) => Validators.phone(
-                      value,
-                      message: s.t('validationError'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: zoneId,
-                    decoration: InputDecoration(labelText: s.t('deliveryZone')),
-                    validator: (_) =>
-                        zoneId == null ? s.t('deliveryZoneRequired') : null,
-                    items: [
-                      for (final zone in zones)
-                        DropdownMenuItem<String>(
-                          value: zone['id'] as String,
-                          child: Text(
-                            s.isArabic
-                                ? (zone['name_ar'] as String? ?? '')
-                                : (zone['name_en'] as String? ?? ''),
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) => setDialogState(() => zoneId = value),
-                  ),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    label: s.t('city'),
-                    controller: city,
-                    validator: (value) => Validators.required(
-                      value,
-                      message: s.t('validationError'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    label: s.t('street'),
-                    controller: street,
-                    validator: (value) => Validators.required(
-                      value,
-                      message: s.t('validationError'),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  AppTextField(label: s.t('building'), controller: building),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    label: s.t('deliveryInstructions'),
-                    controller: notes,
-                  ),
-                  const SizedBox(height: 6),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: isDefault,
-                    onChanged: (value) =>
-                        setDialogState(() => isDefault = value ?? false),
-                    title: Text(s.t('defaultAddress')),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(s.t('cancel')),
-            ),
-            TextButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Navigator.pop(context, true);
-                }
-              },
-              child: Text(s.t('save')),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (saved == true && zoneId == null && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(s.t('deliveryZoneRequired'))));
-      for (final controller in [
-        label,
-        name,
-        phone,
-        city,
-        street,
-        building,
-        notes,
-      ]) {
-        controller.dispose();
-      }
-      return;
-    }
-    if (saved == true) {
-      await di.sl<AddressCubit>().save(
-        AddressEntity(
-          id: address?.id ?? '',
-          label: label.text.trim(),
-          fullName: name.text.trim(),
-          phone: phone.text.trim(),
-          city: city.text.trim(),
-          street: street.text.trim(),
-          building: building.text.trim(),
-          notes: notes.text.trim(),
-          isDefault: isDefault,
-          zoneId: zoneId ?? '',
-        ),
-      );
-    }
-
-    for (final controller in [
-      label,
-      name,
-      phone,
-      city,
-      street,
-      building,
-      notes,
-    ]) {
-      controller.dispose();
-    }
+    await context.push('/address-form', extra: address);
   }
 
   @override
@@ -336,6 +135,336 @@ class _AddressesPageState extends State<AddressesPage> {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class AddressFormPage extends StatefulWidget {
+  const AddressFormPage({super.key, this.address});
+
+  final AddressEntity? address;
+
+  @override
+  State<AddressFormPage> createState() => _AddressFormPageState();
+}
+
+class _AddressFormPageState extends State<AddressFormPage> {
+  final _formKey = GlobalKey<FormState>();
+  bool _initialized = false;
+  bool _isDefault = false;
+  String? _zoneId;
+  late TextEditingController _label;
+  late TextEditingController _name;
+  late TextEditingController _phone;
+  late TextEditingController _city;
+  late TextEditingController _district;
+  late TextEditingController _street;
+  late TextEditingController _building;
+  late TextEditingController _floor;
+  late TextEditingController _apartment;
+  late TextEditingController _notes;
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = di.sl<AddressCubit>();
+    if (cubit.state.status == AddressStatus.initial) cubit.load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final s = AppStrings.read(context);
+    final address = widget.address;
+    _label = TextEditingController(
+      text: address?.label ?? s.t('homeAddress'),
+    );
+    _name = TextEditingController(text: address?.fullName ?? '');
+    _phone = TextEditingController(text: address?.phone ?? '');
+    _city = TextEditingController(
+      text: address?.city ?? (s.isArabic ? 'القاهرة' : 'Cairo'),
+    );
+    _district = TextEditingController(text: address?.district ?? '');
+    _street = TextEditingController(text: address?.street ?? '');
+    _building = TextEditingController(text: address?.building ?? '');
+    _floor = TextEditingController(text: address?.floor ?? '');
+    _apartment = TextEditingController(text: address?.apartment ?? '');
+    _notes = TextEditingController(text: address?.notes ?? '');
+    _isDefault = address?.isDefault ?? false;
+    _zoneId = address?.zoneId.isEmpty ?? true ? null : address!.zoneId;
+  }
+
+  @override
+  void dispose() {
+    _label.dispose();
+    _name.dispose();
+    _phone.dispose();
+    _city.dispose();
+    _district.dispose();
+    _street.dispose();
+    _building.dispose();
+    _floor.dispose();
+    _apartment.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(AddressState state) async {
+    final s = AppStrings.read(context);
+    if (!_formKey.currentState!.validate()) return;
+    final zoneId = state.zones.any((zone) => zone.id == _zoneId)
+        ? _zoneId
+        : state.zones.isEmpty
+        ? null
+        : state.zones.first.id;
+    if (zoneId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(state.message ?? s.t('deliveryZoneRequired')),
+        ),
+      );
+      return;
+    }
+
+    final cubit = di.sl<AddressCubit>();
+    final saved = await cubit.save(
+      AddressEntity(
+        id: widget.address?.id ?? '',
+        label: _label.text.trim(),
+        fullName: _name.text.trim(),
+        phone: _phone.text.trim(),
+        city: _city.text.trim(),
+        district: _district.text.trim(),
+        street: _street.text.trim(),
+        building: _building.text.trim(),
+        floor: _floor.text.trim(),
+        apartment: _apartment.text.trim(),
+        notes: _notes.text.trim(),
+        isDefault: _isDefault,
+        zoneId: zoneId,
+      ),
+    );
+    if (!mounted) return;
+    if (saved == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(cubit.state.message ?? s.t('errorGeneric'))),
+      );
+      return;
+    }
+    await cubit.load();
+    if (mounted) context.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          s.t(widget.address == null ? 'addAddress' : 'editAddress'),
+        ),
+      ),
+      body: BlocBuilder<AddressCubit, AddressState>(
+        bloc: di.sl<AddressCubit>(),
+        builder: (context, state) {
+          if (state.status == AddressStatus.initial ||
+              state.status == AddressStatus.loading) {
+            return const LoadingView();
+          }
+          if (state.status == AddressStatus.failure) {
+            return ErrorView(
+              message: state.message ?? s.t('errorGeneric'),
+              onRetry: () => di.sl<AddressCubit>().load(),
+            );
+          }
+          final selectedZoneId = state.zones.any(
+            (zone) => zone.id == _zoneId,
+          )
+              ? _zoneId
+              : state.zones.isEmpty
+              ? null
+              : state.zones.first.id;
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                  children: [
+                    Text(
+                      s.t('recipientDetails'),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            AppTextField(
+                              label: s.t('label'),
+                              controller: _label,
+                              validator: (value) => Validators.required(
+                                value,
+                                message: s.t('validationError'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: s.t('fullName'),
+                              controller: _name,
+                              validator: (value) => Validators.required(
+                                value,
+                                message: s.t('validationError'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: s.t('phone'),
+                              controller: _phone,
+                              keyboardType: TextInputType.phone,
+                              validator: (value) => Validators.phone(
+                                value,
+                                message: s.t('validationError'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      s.t('deliveryAddressDetails'),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            AppTextField(
+                              label: s.t('city'),
+                              controller: _city,
+                              validator: (value) => Validators.required(
+                                value,
+                                message: s.t('validationError'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              initialValue: selectedZoneId,
+                              decoration: InputDecoration(
+                                labelText: s.t('deliveryZone'),
+                              ),
+                              validator: (_) => state.zones.isEmpty
+                                  ? s.t('deliveryZoneRequired')
+                                  : null,
+                              items: [
+                                for (final zone in state.zones)
+                                  DropdownMenuItem(
+                                    value: zone.id,
+                                    child: Text(zone.name(s.isArabic)),
+                                  ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _zoneId = value),
+                            ),
+                            if (state.message != null) ...[
+                              const SizedBox(height: 8),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  state.message!,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: s.t('district'),
+                              controller: _district,
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: s.t('street'),
+                              controller: _street,
+                              validator: (value) => Validators.required(
+                                value,
+                                message: s.t('validationError'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: s.t('building'),
+                              controller: _building,
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppTextField(
+                                    label: s.t('floor'),
+                                    controller: _floor,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AppTextField(
+                                    label: s.t('apartment'),
+                                    controller: _apartment,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            AppTextField(
+                              label: s.t('deliveryInstructions'),
+                              controller: _notes,
+                              maxLines: 3,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: SwitchListTile(
+                        value: _isDefault,
+                        onChanged: (value) =>
+                            setState(() => _isDefault = value),
+                        title: Text(s.t('setDefaultDeliveryAddress')),
+                        secondary: const Icon(
+                          Icons.push_pin_outlined,
+                          color: AppColors.sage,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: BlocBuilder<AddressCubit, AddressState>(
+        bloc: di.sl<AddressCubit>(),
+        builder: (context, state) => SafeArea(
+          minimum: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: state.status == AddressStatus.loading ||
+                    state.status == AddressStatus.failure
+                ? null
+                : () => _save(state),
+            child: Text(s.t('save')),
+          ),
+        ),
       ),
     );
   }

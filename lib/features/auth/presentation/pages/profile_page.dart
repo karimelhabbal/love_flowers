@@ -121,6 +121,21 @@ class ProfilePage extends StatelessWidget {
                       label: s.t('notificationsTitle'),
                       onTap: () => context.go('/notifications'),
                     ),
+                    _Tile(
+                      icon: Icons.info_outline,
+                      label: s.t('aboutUs'),
+                      onTap: () => context.go('/about'),
+                    ),
+                    _Tile(
+                      icon: Icons.privacy_tip_outlined,
+                      label: s.t('privacy'),
+                      onTap: () => context.go('/privacy'),
+                    ),
+                    _Tile(
+                      icon: Icons.mail_outline,
+                      label: s.t('contactUs'),
+                      onTap: () => context.go('/contact'),
+                    ),
                     if (auth.isAdmin)
                       _Tile(
                         icon: Icons.admin_panel_settings_outlined,
@@ -157,7 +172,7 @@ class ProfilePage extends StatelessWidget {
     String fullName,
     String phone,
   ) async {
-    final s = AppStrings.of(context);
+    final s = AppStrings.read(context);
     final name = TextEditingController(text: fullName);
     final mobile = TextEditingController(text: phone);
     final saved = await showDialog<bool>(

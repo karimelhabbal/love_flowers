@@ -3,6 +3,7 @@ import '../../../core/utils/repository_guard.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
@@ -48,4 +49,15 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Result<Map<String, num>>> getDashboardStats() =>
       runSafe(_remote.getDashboardStats);
+
+  @override
+  Future<Result<List<DeliveryZoneEntity>>> getZones() => runSafe(_remote.getZones);
+
+  @override
+  Future<Result<DeliveryZoneEntity>> saveZone(DeliveryZoneEntity zone) =>
+      runSafe(() => _remote.saveZone(zone));
+
+  @override
+  Future<Result<void>> deleteZone(String id) =>
+      runSafe(() => _remote.deleteZone(id));
 }

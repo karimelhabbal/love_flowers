@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../app/localization/app_strings.dart';
 import '../../app/theme/app_theme.dart';
 import '../../features/catalog/domain/entities/product.dart';
@@ -41,8 +42,9 @@ class ProductCard extends StatelessWidget {
                   AppImage(
                     url: product.coverImage ?? '',
                     width: double.infinity,
-                    height: 150,
+                    height: 166,
                     borderRadius: 18,
+                    fallbackAsset: _fallbackAsset(),
                   ),
                   Positioned(
                     top: 8,
@@ -83,7 +85,7 @@ class ProductCard extends StatelessWidget {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -93,42 +95,68 @@ class ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 4),
+                    if (product.categoryName(s.isArabic).isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        product.categoryName(s.isArabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                    const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 14,
-                          color: AppColors.star,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${product.rating.toStringAsFixed(1)} (${product.reviewCount})',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const Spacer(),
-                        Text(
-                          s.money(product.effectivePrice),
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.money(product.effectivePrice),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                    ),
                               ),
+                              if (product.hasDiscount)
+                                Text(
+                                  s.money(product.price),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        decoration:
+                                            TextDecoration.lineThrough,
+                                      ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Tooltip(
+                          message: s.t(
+                            product.inStock ? 'addToCart' : 'outOfStock',
+                          ),
+                          child: IconButton.filled(
+                            onPressed: product.inStock ? onAdd : null,
+                            icon: const Icon(
+                              Icons.add_rounded,
+                              color: AppColors.white,
+                            ),
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppColors.forestDark,
+                              disabledBackgroundColor: AppColors.muted,
+                              minimumSize: const Size(42, 42),
+                              maximumSize: const Size(42, 42),
+                            ),
+                          ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: OutlinedButton.icon(
-                        onPressed: product.inStock ? onAdd : null,
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: Text(
-                          product.inStock
-                              ? s.t('addToCart')
-                              : s.t('outOfStock'),
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -138,6 +166,26 @@ class ProductCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _fallbackAsset() {
+    final name = '${product.nameEn} ${product.nameAr}'.toLowerCase();
+    if (name.contains('orchid') || name.contains('أوركيد')) {
+      return AppConstants.orchidArrangementAsset;
+    }
+    if (name.contains('tulip') ||
+        name.contains('peony') ||
+        name.contains('توليب') ||
+        name.contains('بيوني')) {
+      return AppConstants.pastelBouquetAsset;
+    }
+    if (name.contains('velvet') ||
+        name.contains('red rose') ||
+        name.contains('أحمر') ||
+        name.contains('مخمل')) {
+      return AppConstants.redVelvetRosesAsset;
+    }
+    return AppConstants.whiteRoseBouquetAsset;
   }
 }
 

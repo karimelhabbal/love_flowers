@@ -24,6 +24,16 @@ class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
+  bool _prefilled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prefilled) return;
+    _prefilled = true;
+    final email = GoRouterState.of(context).uri.queryParameters['email'];
+    if (email != null && email.isNotEmpty) _email.text = email;
+  }
 
   @override
   void dispose() {
@@ -46,47 +56,28 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final ok = await di.sl<AuthCubit>().signIn(
+    final cubit = di.sl<AuthCubit>();
+    final ok = await cubit.signIn(
       email: _email.text,
       password: _password.text,
     );
-    if (ok && mounted) context.go(_returnPath() ?? '/home');
+    // Never navigate on a session that has no resolved profile/role.
+    if (ok && mounted && cubit.state.isAuthenticated) {
+      context.go(_returnPath() ?? '/home');
+    }
   }
 
-  Future<void> _showResetDialog() async {
-    final s = AppStrings.of(context);
-    final controller = TextEditingController();
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(s.t('resetPassword')),
-        content: AppTextField(
-          label: s.t('email'),
-          hint: 'name@example.com',
-          keyboardType: TextInputType.emailAddress,
-          controller: controller,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(s.t('cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(s.t('confirm')),
-          ),
-        ],
+  Future<void> _resendConfirmation() async {
+    final s = AppStrings.read(context);
+    final email = _email.text.trim();
+    if (email.isEmpty) return;
+    final ok = await di.sl<AuthCubit>().resendConfirmation(email);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(s.t(ok ? 'authConfirmationSent' : 'errorGeneric')),
       ),
     );
-    if (result == true && controller.text.trim().isNotEmpty) {
-      final ok = await di.sl<AuthCubit>().resetPassword(controller.text.trim());
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(s.t(ok ? 'success' : 'errorGeneric'))),
-        );
-      }
-    }
-    controller.dispose();
   }
 
   @override
@@ -95,9 +86,18 @@ class _LoginPageState extends State<LoginPage> {
     return BlocConsumer<AuthCubit, AuthState>(
       bloc: di.sl<AuthCubit>(),
       listener: (context, state) {
-        if (state.status == AuthStatus.failure && state.message != null) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(state.message!)));
+        if (state.status == AuthStatus.failure && state.errorCode != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(s.errorText(state.errorCode))),
+          );
+        } else if (state.status == AuthStatus.emailConfirmationRequired) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(s.t('authEmailNotConfirmed'))),
+          );
+        } else if (state.status == AuthStatus.profileMissing) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(s.t('authProfileMissing'))),
+          );
         }
       },
       builder: (context, state) {
@@ -132,6 +132,44 @@ class _LoginPageState extends State<LoginPage> {
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: AppColors.muted),
                     ),
+                    if (state.status == AuthStatus.emailConfirmationRequired ||
+                        GoRouterState.of(context)
+                                .uri
+                                .queryParameters['confirm'] ==
+                            '1') ...[
+                      const SizedBox(height: 22),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.blush,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.t('authCheckEmail'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(color: AppColors.ink),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              s.t('authEmailNotConfirmed'),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                onPressed: _resendConfirmation,
+                                child: Text(s.t('authResendConfirmation')),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 36),
                     AppTextField(
                       label: s.t('email'),
@@ -171,7 +209,7 @@ class _LoginPageState extends State<LoginPage> {
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton(
-                        onPressed: _showResetDialog,
+                        onPressed: () => context.go('/forgot-password'),
                         child: Text(s.t('resetPassword')),
                       ),
                     ),

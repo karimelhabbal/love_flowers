@@ -1,5 +1,62 @@
 import 'package:equatable/equatable.dart';
 
+/// Active delivery zone from public.delivery_zones. Fees and minimums are
+/// authoritative on the server and are validated again by checkout_cart.
+class DeliveryZoneEntity extends Equatable {
+  const DeliveryZoneEntity({
+    required this.id,
+    required this.nameAr,
+    required this.nameEn,
+    required this.fee,
+    required this.minimumOrder,
+    this.estimatedMinutes = 0,
+    this.branchId = '',
+    this.isActive = true,
+    this.sortOrder = 0,
+  });
+
+  final String id;
+  final String branchId;
+  final String nameAr;
+  final String nameEn;
+  final double fee;
+  final double minimumOrder;
+  final int estimatedMinutes;
+  final bool isActive;
+  final int sortOrder;
+
+  String name(bool isArabic) => isArabic ? nameAr : nameEn;
+
+  factory DeliveryZoneEntity.fromMap(Map<String, dynamic> map) {
+    return DeliveryZoneEntity(
+      id: map['id'] as String? ?? '',
+      nameAr: map['name_ar'] as String? ?? '',
+      nameEn: map['name_en'] as String? ?? '',
+      fee: (map['delivery_fee_egp'] as num?)?.toDouble() ?? 0,
+      minimumOrder: (map['minimum_order_egp'] as num?)?.toDouble() ?? 0,
+      estimatedMinutes:
+          (map['estimated_delivery_minutes'] as num?)?.toInt() ?? 0,
+      branchId: map['branch_id'] as String? ?? '',
+      isActive: map['is_active'] as bool? ?? true,
+      sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  List<Object?> get props =>
+      [
+    id,
+    nameAr,
+    nameEn,
+    fee,
+    minimumOrder,
+    estimatedMinutes,
+    branchId,
+    isActive,
+    sortOrder,
+  ];
+}
+
 class AddressEntity extends Equatable {
   const AddressEntity({
     required this.id,

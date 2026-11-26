@@ -63,4 +63,12 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Result<void>> resetPassword(String email) =>
       runSafe(() => _remote.resetPassword(email));
+
+  @override
+  Future<Result<void>> updatePassword(String password) =>
+      runSafe(() => _remote.updatePassword(password));
+
+  @override
+  Future<Result<void>> resendConfirmation(String email) =>
+      runSafe(() => _remote.resendConfirmation(email));
 }

@@ -53,13 +53,16 @@ class ProductRowDecorator {
     final variants = _rows(results[0]);
     final images = _rows(results[1]);
 
+    // product_variants uses `id` as its primary key (there is no
+    // `variant_id` column). Reading the wrong key made every stock lookup
+    // miss and rendered all products as out of stock.
     final variantIds = variants
-        .map((row) => row['variant_id'] as String? ?? '')
+        .map((row) => row['id'] as String? ?? '')
         .where((id) => id.isNotEmpty)
         .toSet()
         .toList();
 
-    final inventory = variantIds.isEmpty
+    var inventoryRows = variantIds.isEmpty
         ? const <Map<String, dynamic>>[]
         : _rows(
             await _db
@@ -68,6 +71,22 @@ class ProductRowDecorator {
                 .inFilter('variant_id', variantIds),
           );
 
+    // Stock is per branch. Prefer the store's default branch instead of
+    // summing unrelated branches, which would overstate availability.
+    final defaultBranch = await _db
+        .from('branches')
+        .select('id')
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .limit(1)
+        .maybeSingle();
+    final defaultBranchId = defaultBranch?['id'] as String?;
+    if (defaultBranchId != null) {
+      inventoryRows = inventoryRows
+          .where((row) => row['branch_id'] == defaultBranchId)
+          .toList();
+    }
+
     final variantByProduct = <String, Map<String, dynamic>>{};
     for (final row in variants) {
       final productId = row['product_id'] as String? ?? '';
@@ -75,11 +94,14 @@ class ProductRowDecorator {
       variantByProduct[productId] = <String, dynamic>{
         'variant_id': row['id'],
         'price_egp': row['price_egp'],
+        'compare_at_price_egp': row['compare_at_price_egp'],
+        'variant_name_ar': row['name_ar'],
+        'variant_name_en': row['name_en'],
       };
     }
 
     final availableByVariant = <String, int>{};
-    for (final row in inventory) {
+    for (final row in inventoryRows) {
       final variantId = row['variant_id'] as String? ?? '';
       if (variantId.isEmpty) continue;
       final total = (row['quantity'] as num?)?.toInt() ?? 0;
@@ -120,8 +142,16 @@ class ProductRowDecorator {
       final categoryId = row['category_id'] as String? ?? '';
       final category = categoryById[categoryId];
       final decorated = Map<String, dynamic>.from(row);
+      final currentPrice = (variant?['price_egp'] as num?)?.toDouble() ?? 0;
+      final compareAt =
+          (variant?['compare_at_price_egp'] as num?)?.toDouble() ?? 0;
+      final hasDiscount = compareAt > currentPrice;
       decorated['variant_id'] = variantId;
-      decorated['price_egp'] = variant?['price_egp'] ?? 0;
+      decorated['variant_name_ar'] = variant?['variant_name_ar'] ?? '';
+      decorated['variant_name_en'] = variant?['variant_name_en'] ?? '';
+      // compare_at_price_egp is the old price; price_egp is the current one.
+      decorated['price_egp'] = hasDiscount ? compareAt : currentPrice;
+      decorated['sale_price'] = hasDiscount ? currentPrice : 0;
       decorated['stock'] = availableByVariant[variantId] ?? 0;
       decorated['image_urls'] = (imagePathsByProduct[productId] ?? const [])
           .map((path) => StorageUrls.publicUrl(path))

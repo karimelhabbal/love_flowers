@@ -72,6 +72,13 @@ flutter:
 
   assets:
     - assets/fonts/
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/love_flowers_logo_light_version/'
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/love_flowers_logo_dark_version/'
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/love_flowers_official_app_icon/'
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/luxury_bespoke_boutique_florist_bouquet_with_white_garden_roses_peonies/'
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/minimalist_glass_vase_arrangement_with_exotic_white_orchids_and_fresh_greenery/'
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/exquisite_deep_red_velvet_roses_arrangement_in_matte_black_box_with_emerald/'
+    - 'design_handoff/stitch_love_flowers_e_commerce_platform _screens/stitch_love_flowers_e_commerce_platform/elegant_pastel_pink_tulip_and_peony_bouquet_in_cream_wrap_luxury_florist/'
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

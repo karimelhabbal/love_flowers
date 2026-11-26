@@ -17,8 +17,8 @@ class OrderDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => di.sl<OrderDetailsCubit>()..load(orderId),
+    return BlocProvider.value(
+      value: di.sl<OrderDetailsCubit>()..load(orderId),
       child: _OrderDetailsView(placed: placed, orderId: orderId),
     );
   }
@@ -80,11 +80,23 @@ class _OrderDetailsView extends StatelessWidget {
                         if (order.events.isNotEmpty)
                           Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              order.events.last.note.isEmpty
-                                  ? s.t(order.events.last.status.labelKey)
-                                  : order.events.last.note,
-                              style: Theme.of(context).textTheme.bodySmall,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: order.events.map((event) {
+                                final label = event.note.isEmpty
+                                    ? s.t(event.status.labelKey)
+                                    : event.note;
+                                final when = event.createdAt == null
+                                    ? ''
+                                    : ' · ${event.createdAt!.toLocal().toString().substring(0, 16)}';
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(
+                                    '$label$when',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                );
+                              }).toList(),
                             ),
                           ),
                       ],
@@ -161,14 +173,25 @@ class _OrderDetailsView extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           [
-                            order.addressSnapshot['full_name'],
-                            order.addressSnapshot['street'],
-                            order.addressSnapshot['building'],
-                            order.addressSnapshot['city'],
-                            order.addressSnapshot['phone'],
+                            order.addressSnapshot['recipient_name'],
+                            order.addressSnapshot['recipient_phone'],
+                            order.addressSnapshot['delivery_city'],
+                            order.addressSnapshot['delivery_district'],
+                            order.addressSnapshot['delivery_street'],
+                            order.addressSnapshot['delivery_building'],
+                            order.addressSnapshot['delivery_floor'],
+                            order.addressSnapshot['delivery_apartment'],
+                            order.addressSnapshot['delivery_landmark'],
                           ].where((value) => value != null && value.toString().isNotEmpty).join('، '),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
+                        if (order.deliveryDate.isNotEmpty || order.deliveryTimeSlot.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '${s.t('deliveryDate')}: ${order.deliveryDate} · ${s.t('deliveryTimeSlot')}: ${order.deliveryTimeSlot}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
                         if (order.deliveryInstructions.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(order.deliveryInstructions,

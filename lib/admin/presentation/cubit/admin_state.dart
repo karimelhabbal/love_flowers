@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 
 enum AdminStatus { initial, loading, ready, failure, saving }
@@ -14,6 +15,7 @@ class AdminState extends Equatable {
     this.categories = const [],
     this.orders = const [],
     this.customers = const [],
+    this.zones = const [],
     this.stats = const {},
     this.message,
   });
@@ -23,6 +25,7 @@ class AdminState extends Equatable {
   final List<CategoryEntity> categories;
   final List<OrderEntity> orders;
   final List<AppUser> customers;
+  final List<DeliveryZoneEntity> zones;
   final Map<String, num> stats;
   final String? message;
 
@@ -35,6 +38,7 @@ class AdminState extends Equatable {
     List<CategoryEntity>? categories,
     List<OrderEntity>? orders,
     List<AppUser>? customers,
+    List<DeliveryZoneEntity>? zones,
     Map<String, num>? stats,
     String? message,
     bool clearMessage = false,
@@ -45,6 +49,7 @@ class AdminState extends Equatable {
       categories: categories ?? this.categories,
       orders: orders ?? this.orders,
       customers: customers ?? this.customers,
+      zones: zones ?? this.zones,
       stats: stats ?? this.stats,
       message: clearMessage ? null : (message ?? this.message),
     );
@@ -57,6 +62,7 @@ class AdminState extends Equatable {
         categories,
         orders,
         customers,
+        zones,
         stats,
         message,
       ];

@@ -4,25 +4,37 @@ import 'package:flutter/material.dart';
 /// Text/action shades are darkened variants that meet WCAG AA on cream/white;
 /// the lighter rose remains available for decorative fills only.
 abstract final class AppColors {
-  static const Color cream = Color(0xFFF7F3EC);
-  static const Color rose = Color(0xFFD996A2);
-  static const Color roseInk = Color(0xFF9E5564);
-  static const Color sage = Color(0xFF5F6D54);
-  static const Color ink = Color(0xFF48738B);
+  // Approved Botanical Atelier tokens (see design_handoff/DESIGN.md).
+  static const Color cream = Color(0xFFFAF8F3);
+  static const Color rose = Color(0xFFE8C8C5);
+  static const Color roseInk = Color(0xFF3F2B29);
+  static const Color sage = Color(0xFF354B3D);
+  static const Color ink = Color(0xFF292D29);
   static const Color white = Color(0xFFFFFFFF);
-  static const Color blush = Color(0xFFF3E4E1);
-  static const Color sand = Color(0xFFEDE3D6);
-  static const Color muted = Color(0xFF6E6E63);
-  static const Color star = Color(0xFF8D5A00);
-  static const Color danger = Color(0xFFB3261E);
-  static const Color success = Color(0xFF2E7D32);
+  static const Color blush = Color(0xFFE8C8C5);
+  static const Color sand = Color(0xFFEAE6DF);
+  static const Color muted = Color(0xFF858780);
+  static const Color star = Color(0xFFD9822B);
+  static const Color danger = Color(0xFFB84236);
+  static const Color success = Color(0xFF4B7A58);
+
+  // Extended approved tokens.
+  static const Color forest = Color(0xFF354B3D);
+  static const Color forestDark = Color(0xFF1B3024);
+  static const Color forestDeep = Color(0xFF0F1C15);
+  static const Color sageFoliage = Color(0xFF718776);
+  static const Color gold = Color(0xFFD4AF37);
+  static const Color goldLight = Color(0xFFFCEFD2);
+  static const Color tertiary = Color(0xFF3F2B29);
+  static const Color primaryContainer = Color(0xFF354B3D);
+  static const Color secondaryContainer = Color(0xFFD1E9D5);
 
   static const Color darkCanvas = Color(0xFF171B18);
   static const Color darkSurface = Color(0xFF232A24);
   static const Color darkOutline = Color(0xFF3A443A);
   static const Color darkText = Color(0xFFF2EFE8);
   static const Color darkMuted = Color(0xFFB8BDB3);
-  static const Color darkSage = Color(0xFFA8B99C);
+  static const Color darkSage = Color(0xFFB4CDBA);
 
   static const LinearGradient heroGradient = LinearGradient(
     colors: [Color(0xFFFFFFFF), cream],
@@ -34,22 +46,35 @@ abstract final class AppColors {
 class AppTheme {
   const AppTheme._();
 
-  static TextStyle get _body => const TextStyle(fontFamily: 'IBMPlexSansArabic');
-  static TextStyle get _display => const TextStyle(fontFamily: 'PlayfairDisplay');
+  static const TextStyle _body = TextStyle(
+    fontFamily: 'IBMPlexSansArabic',
+    fontFamilyFallback: <String>['Plus Jakarta Sans'],
+  );
+  static const TextStyle _display = TextStyle(
+    fontFamily: 'IBMPlexSansArabic',
+    fontFamilyFallback: <String>['Plus Jakarta Sans'],
+  );
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.sage,
+      seedColor: AppColors.forest,
       brightness: Brightness.light,
     ).copyWith(
-      primary: AppColors.sage,
+      primary: AppColors.forest,
       onPrimary: AppColors.white,
-      secondary: AppColors.roseInk,
+      primaryContainer: AppColors.primaryContainer,
+      onPrimaryContainer: const Color(0xFFA2BAA8),
+      secondary: AppColors.sageFoliage,
       onSecondary: AppColors.white,
-      tertiary: AppColors.ink,
+      secondaryContainer: AppColors.secondaryContainer,
+      onSecondaryContainer: const Color(0xFF0C1F13),
+      tertiary: AppColors.tertiary,
+      onTertiary: AppColors.white,
       surface: AppColors.cream,
       onSurface: AppColors.ink,
-      surfaceTint: AppColors.sage,
+      surfaceTint: AppColors.sageFoliage,
+      outline: AppColors.muted,
+      outlineVariant: AppColors.sand,
       error: AppColors.danger,
     );
 
@@ -60,38 +85,49 @@ class AppTheme {
       fontFamily: _body.fontFamily,
       textTheme: TextTheme(
         displayLarge: _display.copyWith(
-          fontSize: 42,
-          height: 1.1,
+          fontSize: 32,
+          height: 1.25,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
         ),
         displayMedium: _display.copyWith(
-          fontSize: 34,
-          height: 1.15,
+          fontSize: 26,
+          height: 1.31,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
         ),
         headlineMedium: _display.copyWith(
-          fontSize: 26,
-          height: 1.2,
+          fontSize: 20,
+          height: 1.4,
           fontWeight: FontWeight.w600,
           color: AppColors.ink,
         ),
         titleLarge: _display.copyWith(
-          fontSize: 21,
+          fontSize: 18,
+          height: 1.44,
           fontWeight: FontWeight.w600,
           color: AppColors.ink,
         ),
         titleMedium: _body.copyWith(
           fontSize: 16,
+          height: 1.5,
           fontWeight: FontWeight.w600,
           color: AppColors.ink,
         ),
-        bodyLarge: _body.copyWith(fontSize: 16, color: AppColors.ink),
-        bodyMedium: _body.copyWith(fontSize: 14, color: AppColors.ink),
+        bodyLarge: _body.copyWith(
+          fontSize: 16,
+          height: 1.625,
+          color: AppColors.ink,
+        ),
+        bodyMedium: _body.copyWith(
+          fontSize: 14,
+          height: 1.57,
+          color: AppColors.ink,
+        ),
         bodySmall: _body.copyWith(fontSize: 12, color: AppColors.muted),
         labelLarge: _body.copyWith(
-          fontSize: 15,
+          fontSize: 14,
+          height: 1.43,
           fontWeight: FontWeight.w600,
           color: scheme.onPrimary,
         ),
@@ -104,7 +140,7 @@ class AppTheme {
         centerTitle: true,
         iconTheme: const IconThemeData(color: AppColors.ink),
         titleTextStyle: _display.copyWith(
-          fontSize: 22,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.ink,
         ),
@@ -120,65 +156,67 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.sage,
+          backgroundColor: AppColors.forest,
           foregroundColor: AppColors.white,
           minimumSize: const Size.fromHeight(52),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: const StadiumBorder(),
           textStyle: _body.copyWith(
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.sage,
+          backgroundColor: AppColors.forest,
           foregroundColor: AppColors.white,
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.sage,
-          side: const BorderSide(color: AppColors.sage),
+          foregroundColor: AppColors.forest,
+          side: const BorderSide(color: AppColors.sageFoliage, width: 1.5),
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         hintStyle: _body.copyWith(color: AppColors.muted, fontSize: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.sand),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.sand),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.sage, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.sageFoliage, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.danger),
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.white,
-        selectedItemColor: AppColors.sage,
+        selectedItemColor: AppColors.forest,
         unselectedItemColor: AppColors.muted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
@@ -192,9 +230,9 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.white,
-        selectedColor: AppColors.sage,
+        selectedColor: AppColors.forest,
         side: const BorderSide(color: AppColors.sand),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: const StadiumBorder(),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.sand,
@@ -206,19 +244,19 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.sage,
+        color: AppColors.gold,
       ),
     );
   }
 
   static ThemeData get dark {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.sage,
+      seedColor: AppColors.forest,
       brightness: Brightness.dark,
     ).copyWith(
       primary: AppColors.darkSage,
       onPrimary: AppColors.darkCanvas,
-      secondary: const Color(0xFFE3A7B2),
+      secondary: AppColors.blush,
       onSecondary: AppColors.darkCanvas,
       tertiary: const Color(0xFF9CC3DA),
       surface: AppColors.darkSurface,
@@ -233,15 +271,53 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.darkCanvas,
       fontFamily: _body.fontFamily,
       textTheme: TextTheme(
-        displayLarge: _display.copyWith(fontSize: 42, height: 1.1, color: AppColors.darkText),
-        displayMedium: _display.copyWith(fontSize: 34, height: 1.15, color: AppColors.darkText),
-        headlineMedium: _display.copyWith(fontSize: 26, height: 1.2, color: AppColors.darkText),
-        titleLarge: _display.copyWith(fontSize: 21, fontWeight: FontWeight.w600, color: AppColors.darkText),
-        titleMedium: _body.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.darkText),
-        bodyLarge: _body.copyWith(fontSize: 16, color: AppColors.darkText),
-        bodyMedium: _body.copyWith(fontSize: 14, color: AppColors.darkText),
+        displayLarge: _display.copyWith(
+          fontSize: 32,
+          height: 1.25,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkText,
+        ),
+        displayMedium: _display.copyWith(
+          fontSize: 26,
+          height: 1.31,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkText,
+        ),
+        headlineMedium: _display.copyWith(
+          fontSize: 20,
+          height: 1.4,
+          fontWeight: FontWeight.w600,
+          color: AppColors.darkText,
+        ),
+        titleLarge: _display.copyWith(
+          fontSize: 18,
+          height: 1.44,
+          fontWeight: FontWeight.w600,
+          color: AppColors.darkText,
+        ),
+        titleMedium: _body.copyWith(
+          fontSize: 16,
+          height: 1.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.darkText,
+        ),
+        bodyLarge: _body.copyWith(
+          fontSize: 16,
+          height: 1.625,
+          color: AppColors.darkText,
+        ),
+        bodyMedium: _body.copyWith(
+          fontSize: 14,
+          height: 1.57,
+          color: AppColors.darkText,
+        ),
         bodySmall: _body.copyWith(fontSize: 12, color: AppColors.darkMuted),
-        labelLarge: _body.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: scheme.onPrimary),
+        labelLarge: _body.copyWith(
+          fontSize: 14,
+          height: 1.43,
+          fontWeight: FontWeight.w600,
+          color: scheme.onPrimary,
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.darkCanvas,
@@ -251,7 +327,7 @@ class AppTheme {
         centerTitle: true,
         iconTheme: const IconThemeData(color: AppColors.darkText),
         titleTextStyle: _display.copyWith(
-          fontSize: 22,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.darkText,
         ),
@@ -272,8 +348,8 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: _body.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -281,36 +357,38 @@ class AppTheme {
           backgroundColor: AppColors.darkSage,
           foregroundColor: AppColors.darkCanvas,
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkSage,
-          side: const BorderSide(color: AppColors.darkSage),
+          side: const BorderSide(color: AppColors.darkSage, width: 1.5),
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         hintStyle: _body.copyWith(color: AppColors.darkMuted, fontSize: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.darkOutline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.darkOutline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.darkSage, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFFFB4AB)),
         ),
       ),
@@ -332,7 +410,7 @@ class AppTheme {
         backgroundColor: AppColors.darkSurface,
         selectedColor: AppColors.darkSage,
         side: const BorderSide(color: AppColors.darkOutline),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: const StadiumBorder(),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.darkOutline,
@@ -344,7 +422,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.darkSage,
+        color: AppColors.gold,
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_state.dart';
@@ -15,6 +16,7 @@ class AuthCubit extends Cubit<AuthState> {
   StreamSubscription<AppUser?>? _subscription;
   bool _started = false;
 
+  /// Restores the session and the authoritative role on cold start.
   Future<void> start() async {
     if (_started) return;
     _started = true;
@@ -22,12 +24,18 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void _onAuthChanged(AppUser? user) {
+    if (isClosed) return;
     if (user == null) {
       emit(const AuthState(status: AuthStatus.unauthenticated));
-    } else {
-      emit(AuthState(status: AuthStatus.authenticated, user: user));
-      refreshProfile();
+      return;
     }
+    // Supabase also emits on token refresh. Do not replace a resolved profile
+    // with metadata-only user data (which would briefly drop admin role).
+    if (state.status == AuthStatus.authenticated &&
+        state.user?.id == user.id) {
+      return;
+    }
+    unawaited(refreshProfile());
   }
 
   Future<void> refreshProfile() async {
@@ -35,33 +43,38 @@ class AuthCubit extends Cubit<AuthState> {
       emit(const AuthState(status: AuthStatus.unauthenticated));
       return;
     }
-    emit(state.copyWith(status: AuthStatus.loading, clearMessage: true));
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
     final result = await _repository.getProfile();
-    result.fold(
-      (user) => emit(
-        AuthState(status: AuthStatus.authenticated, user: user),
-      ),
-      (failure) => emit(
-        state.copyWith(status: AuthStatus.failure, message: failure.message),
-      ),
+    if (isClosed) return;
+    result.fold<void>(
+      (user) => emit(AuthState(status: AuthStatus.authenticated, user: user)),
+      (failure) => _emitFailure(failure, fallbackUser: _repository.currentUser),
     );
   }
 
-  Future<bool> signIn({required String email, required String password}) async {
-    emit(state.copyWith(status: AuthStatus.loading, clearMessage: true));
+  Future<bool> signIn({
+    required String email,
+    required String password,
+  }) async {
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
     final result = await _repository.signIn(email: email, password: password);
-    return result.fold(
-      (user) {
-        emit(AuthState(status: AuthStatus.authenticated, user: user));
-        return true;
-      },
-      (failure) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            message: failure.message,
-          ),
-        );
+    if (isClosed) return false;
+    return result.fold<Future<bool>>(
+      (authUser) => _finishSignIn(authUser),
+      (failure) async {
+        _emitFailure(failure);
         return false;
       },
     );
@@ -73,37 +86,90 @@ class AuthCubit extends Cubit<AuthState> {
     required String fullName,
     String? phone,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, clearMessage: true));
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
     final result = await _repository.signUp(
       email: email,
       password: password,
       fullName: fullName,
       phone: phone,
     );
-    return result.fold(
-      (user) {
+    if (isClosed) return false;
+    return result.fold<Future<bool>>(
+      (authUser) => _finishSignIn(authUser),
+      (failure) async {
+        if (failure.code == 'email_not_confirmed') {
+          emit(
+            AuthState(
+              status: AuthStatus.emailConfirmationRequired,
+              pendingEmail: failure.message,
+              errorCode: failure.code,
+            ),
+          );
+        } else {
+          _emitFailure(failure);
+        }
+        return false;
+      },
+    );
+  }
+
+  Future<bool> resendConfirmation(String email) async {
+    final result = await _repository.resendConfirmation(email);
+    return result.isSuccess;
+  }
+
+  Future<bool> _finishSignIn(AppUser authUser) async {
+    final profile = await _repository.getProfile();
+    if (isClosed) return false;
+    return profile.fold<Future<bool>>(
+      (user) async {
         emit(AuthState(status: AuthStatus.authenticated, user: user));
         return true;
       },
-      (failure) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            message: failure.message,
-          ),
-        );
+      (failure) async {
+        _emitFailure(failure, fallbackUser: authUser);
         return false;
       },
+    );
+  }
+
+  void _emitFailure(Failure failure, {AppUser? fallbackUser}) {
+    if (failure.code == 'profile_missing') {
+      emit(
+        AuthState(
+          status: AuthStatus.profileMissing,
+          user: fallbackUser ?? _repository.currentUser,
+          errorCode: failure.code,
+          message: failure.message,
+        ),
+      );
+      return;
+    }
+    emit(
+      AuthState(
+        status: AuthStatus.failure,
+        errorCode: failure.code,
+        message: failure.message,
+      ),
     );
   }
 
   Future<void> signOut() async {
     emit(state.copyWith(status: AuthStatus.loading));
     final result = await _repository.signOut();
-    result.fold(
-      (_) => emit(const AuthState(status: AuthStatus.unauthenticated)),
-      (failure) => emit(
-        state.copyWith(status: AuthStatus.failure, message: failure.message),
+    if (isClosed) return;
+    // Local session is cleared even if the network call fails.
+    emit(
+      AuthState(
+        status: AuthStatus.unauthenticated,
+        errorCode: result.errorOrNull?.code,
+        message: result.errorOrNull?.message,
       ),
     );
   }
@@ -113,50 +179,87 @@ class AuthCubit extends Cubit<AuthState> {
     String? phone,
     String? avatarUrl,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, clearMessage: true));
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
     final result = await _repository.updateProfile(
       fullName: fullName,
       phone: phone,
       avatarUrl: avatarUrl,
     );
-    return result.fold(
-      (user) {
+    if (isClosed) return false;
+    return result.fold<Future<bool>>(
+      (user) async {
         emit(AuthState(status: AuthStatus.authenticated, user: user));
         return true;
       },
-      (failure) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            message: failure.message,
-          ),
-        );
+      (failure) async {
+        _emitFailure(failure, fallbackUser: state.user);
         return false;
       },
     );
   }
 
   Future<bool> resetPassword(String email) async {
-    emit(state.copyWith(status: AuthStatus.loading, clearMessage: true));
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
     final result = await _repository.resetPassword(email);
-    return result.fold(
-      (_) {
-        emit(state.copyWith(status: AuthStatus.initial, clearMessage: true));
-        return true;
-      },
-      (failure) {
+    if (isClosed) return false;
+    return result.fold<Future<bool>>(
+      (_) async {
         emit(
           state.copyWith(
-            status: AuthStatus.failure,
-            message: failure.message,
+            status: AuthStatus.unauthenticated,
+            clearMessage: true,
+            clearErrorCode: true,
           ),
         );
+        return true;
+      },
+      (failure) async {
+        _emitFailure(failure);
         return false;
       },
     );
   }
 
-  void clearMessage() => emit(state.copyWith(clearMessage: true));
+  Future<bool> updatePassword(String password) async {
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
+    final result = await _repository.updatePassword(password);
+    if (isClosed) return false;
+    return result.fold<Future<bool>>(
+      (_) async {
+        if (_repository.currentUser == null) {
+          emit(const AuthState(status: AuthStatus.unauthenticated));
+        } else {
+          await refreshProfile();
+        }
+        return true;
+      },
+      (failure) async {
+        _emitFailure(failure);
+        return false;
+      },
+    );
+  }
+
+  void clearMessage() =>
+      emit(state.copyWith(clearMessage: true, clearErrorCode: true));
 
   @override
   Future<void> close() {
