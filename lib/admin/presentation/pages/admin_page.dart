@@ -1616,45 +1616,164 @@ class _DeliveryView extends StatelessWidget {
   }
 }
 
-class _InventoryView extends StatelessWidget {
+class _InventoryView extends StatefulWidget {
   const _InventoryView({required this.products});
 
   final List<ProductEntity> products;
 
   @override
+  State<_InventoryView> createState() => _InventoryViewState();
+}
+
+class _InventoryViewState extends State<_InventoryView> {
+  final _searchController = TextEditingController();
+  bool _lowStockOnly = false;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    if (products.isEmpty) {
-      return EmptyView(title: s.t('noInventory'), subtitle: s.t('addProduct'));
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(20),
-      itemCount: products.length,
-      itemBuilder: (context, index) {
-        final product = products[index];
-        final low = product.stock <= 5;
-        return Card(
-          child: ListTile(
-            title: Text(product.name(s.isArabic)),
-            subtitle: Text(product.categoryName(s.isArabic)),
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: low
-                    ? AppColors.danger.withValues(alpha: 0.1)
-                    : AppColors.sage.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
+    final lowStockCount = widget.products
+        .where((product) => product.stock <= 5)
+        .length;
+    final outOfStockCount = widget.products
+        .where((product) => product.stock <= 0)
+        .length;
+    final query = _searchController.text.trim().toLowerCase();
+    final filteredProducts = widget.products.where((product) {
+      if (_lowStockOnly && product.stock > 5) return false;
+      if (query.isEmpty) return true;
+      return [
+        product.id,
+        product.nameAr,
+        product.nameEn,
+        product.categoryNameAr,
+        product.categoryNameEn,
+      ].join(' ').toLowerCase().contains(query);
+    }).toList()..sort((a, b) => a.stock.compareTo(b.stock));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.t('inventory'),
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-              child: Text(
-                '${product.stock}',
-                style: TextStyle(
-                  color: low ? AppColors.danger : AppColors.sage,
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _ProductMetric(
+                    label: s.t('totalProducts'),
+                    value: '${widget.products.length}',
+                    icon: Icons.inventory_2_outlined,
+                  ),
+                  _ProductMetric(
+                    label: s.t('lowStock'),
+                    value: '$lowStockCount',
+                    icon: Icons.warning_amber_rounded,
+                    alert: lowStockCount > 0,
+                  ),
+                  _ProductMetric(
+                    label: s.t('outOfStock'),
+                    value: '$outOfStockCount',
+                    icon: Icons.remove_shopping_cart_outlined,
+                    alert: outOfStockCount > 0,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: s.t('searchInventory'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _searchController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: s.t('clear'),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(height: 10),
+              FilterChip(
+                label: Text(s.t('showLowStockOnly')),
+                selected: _lowStockOnly,
+                onSelected: (value) => setState(() => _lowStockOnly = value),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+        Expanded(
+          child: filteredProducts.isEmpty
+              ? EmptyView(
+                  title: widget.products.isEmpty
+                      ? s.t('noInventory')
+                      : s.t('noInventoryMatches'),
+                  subtitle: widget.products.isEmpty
+                      ? s.t('addProduct')
+                      : s.t('clearFilters'),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+                  itemCount: filteredProducts.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final product = filteredProducts[index];
+                    return Card(
+                      child: ListTile(
+                        onTap: () => context.push(
+                          '/admin/products/form',
+                          extra: product,
+                        ),
+                        leading: AppImage(
+                          url: product.coverImage ?? '',
+                          width: 52,
+                          height: 52,
+                          borderRadius: 10,
+                        ),
+                        title: Text(product.name(s.isArabic)),
+                        subtitle: Text(
+                          '${product.categoryName(s.isArabic)} · '
+                          '${s.t('availableStock')}: ${product.stock}',
+                        ),
+                        trailing: IconButton(
+                          tooltip: s.t('adjustStock'),
+                          onPressed: () => context.push(
+                            '/admin/products/form',
+                            extra: product,
+                          ),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
