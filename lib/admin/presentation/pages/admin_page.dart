@@ -134,7 +134,10 @@ class _AdminPageState extends State<AdminPage> {
                         ),
                         1 => _ProductsView(products: state.products),
                         2 => _CategoriesView(categories: state.categories),
-                        3 => _AdminOrdersView(orders: state.orders),
+                        3 => _AdminOrdersView(
+                          orders: state.orders,
+                          isSaving: state.status == AdminStatus.saving,
+                        ),
                         4 => _CustomersView(customers: state.customers),
                         5 => _InventoryView(products: state.products),
                         _ => _DeliveryView(zones: state.zones),
@@ -733,54 +736,609 @@ class _CategoriesView extends StatelessWidget {
   }
 }
 
-class _AdminOrdersView extends StatelessWidget {
-  const _AdminOrdersView({required this.orders});
+class _AdminOrdersView extends StatefulWidget {
+  const _AdminOrdersView({required this.orders, required this.isSaving});
 
   final List<OrderEntity> orders;
+  final bool isSaving;
+
+  @override
+  State<_AdminOrdersView> createState() => _AdminOrdersViewState();
+}
+
+class _AdminOrdersViewState extends State<_AdminOrdersView> {
+  final _searchController = TextEditingController();
+  OrderStatus? _statusFilter;
+  String? _selectedOrderId;
+
+  @override
+  void didUpdateWidget(covariant _AdminOrdersView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_selectedOrderId != null &&
+        !widget.orders.any((order) => order.id == _selectedOrderId)) {
+      _selectedOrderId = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<OrderEntity> _filteredOrders() {
+    final query = _searchController.text.trim().toLowerCase();
+    return widget.orders.where((order) {
+      if (_statusFilter != null && order.status != _statusFilter) return false;
+      if (query.isEmpty) return true;
+      final searchable = [
+        order.id,
+        order.orderNumber,
+        order.customerName,
+        order.customerPhone,
+        ...order.items.expand(
+          (item) => [item.productNameAr, item.productNameEn],
+        ),
+      ].join(' ').toLowerCase();
+      return searchable.contains(query);
+    }).toList();
+  }
+
+  void _openOrderDetails(BuildContext context, OrderEntity order, bool wide) {
+    if (wide) {
+      setState(() => _selectedOrderId = order.id);
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.92,
+        child: _AdminOrderDetailsPanel(
+          order: order,
+          isSaving: widget.isSaving,
+          onUpdateStatus: (status) {
+            di.sl<AdminCubit>().setOrderStatus(order.id, status);
+            Navigator.pop(sheetContext);
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    if (orders.isEmpty) {
-      return EmptyView(
-        title: s.t('noOrders'),
-        subtitle: s.t('noOrdersSubtitle'),
-      );
+    final wide = MediaQuery.sizeOf(context).width >= 1100;
+    final filtered = _filteredOrders();
+    OrderEntity? selectedOrder;
+    for (final order in filtered) {
+      if (order.id == _selectedOrderId) {
+        selectedOrder = order;
+        break;
+      }
     }
-    return ListView.separated(
+    selectedOrder ??= filtered.isEmpty ? null : filtered.first;
+
+    return Padding(
       padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.t('orders'),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              Text(
+                '${filtered.length} / ${widget.orders.length}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _searchController,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: s.t('searchOrders'),
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: s.t('clear'),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: Text('${s.t('all')} (${widget.orders.length})'),
+                  selected: _statusFilter == null,
+                  onSelected: (_) => setState(() => _statusFilter = null),
+                ),
+                const SizedBox(width: 8),
+                ...OrderStatus.values.map((status) {
+                  final count = widget.orders
+                      .where((order) => order.status == status)
+                      .length;
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text('${s.t(status.labelKey)} ($count)'),
+                      selected: _statusFilter == status,
+                      onSelected: (_) => setState(() => _statusFilter = status),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: filtered.isEmpty
+                ? EmptyView(
+                    title: widget.orders.isEmpty
+                        ? s.t('noOrders')
+                        : s.t('noMatchingOrders'),
+                    subtitle: s.t('noOrdersSubtitle'),
+                    icon: Icons.receipt_long_outlined,
+                  )
+                : wide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: _OrderList(
+                          orders: filtered,
+                          selectedOrderId: selectedOrder?.id,
+                          onSelect: (order) =>
+                              _openOrderDetails(context, order, true),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        flex: 4,
+                        child: selectedOrder == null
+                            ? const SizedBox.shrink()
+                            : _AdminOrderDetailsPanel(
+                                order: selectedOrder,
+                                isSaving: widget.isSaving,
+                                onUpdateStatus: (status) => di
+                                    .sl<AdminCubit>()
+                                    .setOrderStatus(selectedOrder!.id, status),
+                              ),
+                      ),
+                    ],
+                  )
+                : _OrderList(
+                    orders: filtered,
+                    selectedOrderId: null,
+                    onSelect: (order) =>
+                        _openOrderDetails(context, order, false),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OrderList extends StatelessWidget {
+  const _OrderList({
+    required this.orders,
+    required this.selectedOrderId,
+    required this.onSelect,
+  });
+
+  final List<OrderEntity> orders;
+  final String? selectedOrderId;
+  final ValueChanged<OrderEntity> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return ListView.separated(
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
       itemCount: orders.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final order = orders[index];
+        final orderNumber = order.orderNumber.isNotEmpty
+            ? order.orderNumber
+            : order.id.substring(0, order.id.length.clamp(0, 8));
         return Card(
-          child: ListTile(
-            title: Text(
-              '#${order.id.substring(0, order.id.length.clamp(0, 8))}',
-            ),
-            subtitle: Text(
-              '${order.customerName} · ${order.items.length} ${s.t('items')}',
-            ),
-            trailing: DropdownButton<OrderStatus>(
-              value: order.status,
-              underline: const SizedBox.shrink(),
-              items: order.status.allowedNextStatuses
-                  .map(
-                    (status) => DropdownMenuItem<OrderStatus>(
-                      value: status,
-                      child: Text(s.t(status.labelKey)),
+          color: order.id == selectedOrderId
+              ? AppColors.secondaryContainer
+              : null,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => onSelect(order),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '#$orderNumber',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          order.customerName.isEmpty
+                              ? order.customerPhone
+                              : order.customerName,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '${order.items.length} ${s.t('items')} · ${s.t(order.status.labelKey)}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                  )
-                  .toList(),
-              onChanged: (status) {
-                if (status != null) {
-                  di.sl<AdminCubit>().setOrderStatus(order.id, status);
-                }
-              },
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    s.money(order.total),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _AdminOrderDetailsPanel extends StatefulWidget {
+  const _AdminOrderDetailsPanel({
+    required this.order,
+    required this.isSaving,
+    required this.onUpdateStatus,
+  });
+
+  final OrderEntity order;
+  final bool isSaving;
+  final ValueChanged<OrderStatus> onUpdateStatus;
+
+  @override
+  State<_AdminOrderDetailsPanel> createState() =>
+      _AdminOrderDetailsPanelState();
+}
+
+class _AdminOrderDetailsPanelState extends State<_AdminOrderDetailsPanel> {
+  late OrderStatus _nextStatus;
+
+  @override
+  void initState() {
+    super.initState();
+    _nextStatus = widget.order.status;
+  }
+
+  @override
+  void didUpdateWidget(covariant _AdminOrderDetailsPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.order.status != widget.order.status) {
+      _nextStatus = widget.order.status;
+    }
+  }
+
+  String _addressValue(String key) {
+    final value = widget.order.addressSnapshot[key];
+    return value is String ? value.trim() : '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final order = widget.order;
+    final orderNumber = order.orderNumber.isNotEmpty
+        ? order.orderNumber
+        : order.id.substring(0, order.id.length.clamp(0, 8));
+    final addressParts = [
+      _addressValue('delivery_city'),
+      _addressValue('delivery_district'),
+      _addressValue('delivery_street'),
+      _addressValue('delivery_building'),
+      _addressValue('delivery_floor'),
+      _addressValue('delivery_apartment'),
+      _addressValue('delivery_landmark'),
+    ].where((part) => part.isNotEmpty).toList();
+    final giftMessage = order.giftSnapshot['gift_message'];
+    final allowedStatuses = [order.status, ...order.status.allowedNextStatuses];
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${s.t('orderNumber')} #$orderNumber',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                Chip(label: Text(s.t(order.status.labelKey))),
+              ],
+            ),
+            const Divider(height: 24),
+            _OrderDetailSection(
+              title: s.t('recipientDetails'),
+              icon: Icons.person_outline_rounded,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    order.customerName.isEmpty
+                        ? s.t('customer')
+                        : order.customerName,
+                  ),
+                  if (order.customerPhone.isNotEmpty) Text(order.customerPhone),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _OrderDetailSection(
+              title: s.t('deliveryAddressDetails'),
+              icon: Icons.location_on_outlined,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (addressParts.isEmpty)
+                    Text(s.t('noDeliveryAddress'))
+                  else
+                    ...addressParts.map(
+                      (part) => Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(part),
+                      ),
+                    ),
+                  if (order.deliveryDate.isNotEmpty ||
+                      order.deliveryTimeSlot.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        [
+                          order.deliveryDate,
+                          order.deliveryTimeSlot,
+                        ].where((value) => value.isNotEmpty).join(' · '),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _OrderDetailSection(
+              title: s.t('orderItems'),
+              icon: Icons.local_florist_outlined,
+              child: order.items.isEmpty
+                  ? Text(s.t('noProducts'))
+                  : Column(
+                      children: order.items.map((item) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${item.name(s.isArabic)} × ${item.quantity}',
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(s.money(item.computedLineTotal)),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+            ),
+            if (giftMessage is String && giftMessage.trim().isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _OrderDetailSection(
+                title: s.t('giftMessage'),
+                icon: Icons.mail_outline_rounded,
+                child: Text(giftMessage),
+              ),
+            ],
+            if (order.deliveryInstructions.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _OrderDetailSection(
+                title: s.t('deliveryInstructions'),
+                icon: Icons.notes_rounded,
+                child: Text(order.deliveryInstructions),
+              ),
+            ],
+            const SizedBox(height: 16),
+            _OrderDetailSection(
+              title: s.t('paymentMethod'),
+              icon: Icons.payments_outlined,
+              child: Text(
+                order.paymentMethod == 'cash_on_delivery'
+                    ? s.t('cashOnDelivery')
+                    : order.paymentMethod,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _OrderDetailSection(
+              title: s.t('total'),
+              icon: Icons.receipt_long_outlined,
+              child: Column(
+                children: [
+                  _OrderAmountRow(
+                    label: s.t('subtotal'),
+                    amount: order.subtotal,
+                  ),
+                  _OrderAmountRow(
+                    label: s.t('deliveryFee'),
+                    amount: order.deliveryFee,
+                  ),
+                  if (order.discount > 0)
+                    _OrderAmountRow(
+                      label: s.t('discount'),
+                      amount: -order.discount,
+                    ),
+                  const Divider(height: 18),
+                  _OrderAmountRow(
+                    label: s.t('grandTotal'),
+                    amount: order.total,
+                    emphasize: true,
+                  ),
+                ],
+              ),
+            ),
+            if (order.events.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _OrderDetailSection(
+                title: s.t('orderStatus'),
+                icon: Icons.history_rounded,
+                child: Column(
+                  children: order.events.map((event) {
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: const Icon(
+                        Icons.circle,
+                        size: 10,
+                        color: AppColors.sage,
+                      ),
+                      title: Text(s.t(event.status.labelKey)),
+                      subtitle: event.note.isEmpty ? null : Text(event.note),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+            if (order.status.allowedNextStatuses.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              DropdownButtonFormField<OrderStatus>(
+                initialValue: _nextStatus,
+                decoration: InputDecoration(
+                  labelText: s.t('updateStatus'),
+                  border: const OutlineInputBorder(),
+                ),
+                items: allowedStatuses
+                    .map(
+                      (status) => DropdownMenuItem(
+                        value: status,
+                        child: Text(s.t(status.labelKey)),
+                      ),
+                    )
+                    .toList(),
+                onChanged: widget.isSaving
+                    ? null
+                    : (status) {
+                        if (status != null) {
+                          setState(() => _nextStatus = status);
+                        }
+                      },
+              ),
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: widget.isSaving || _nextStatus == order.status
+                    ? null
+                    : () => widget.onUpdateStatus(_nextStatus),
+                icon: widget.isSaving
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check_circle_outline_rounded),
+                label: Text(s.t('updateStatus')),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OrderDetailSection extends StatelessWidget {
+  const _OrderDetailSection({
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
+
+  final String title;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.forest),
+            const SizedBox(width: 8),
+            Text(title, style: Theme.of(context).textTheme.titleSmall),
+          ],
+        ),
+        const SizedBox(height: 8),
+        child,
+      ],
+    );
+  }
+}
+
+class _OrderAmountRow extends StatelessWidget {
+  const _OrderAmountRow({
+    required this.label,
+    required this.amount,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final double amount;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = emphasize
+        ? Theme.of(context).textTheme.titleMedium
+        : Theme.of(context).textTheme.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(AppStrings.of(context).money(amount), style: style),
+        ],
+      ),
     );
   }
 }
