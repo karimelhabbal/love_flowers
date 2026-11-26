@@ -27,26 +27,35 @@ class AdminCubit extends Cubit<AdminState> {
       return;
     }
 
-    emit(state.copyWith(
-      status: AdminStatus.ready,
-      stats: stats.valueOrNull ?? const {},
-      orders: orders.valueOrNull ?? const [],
-      products: products.valueOrNull ?? const [],
-    ));
+    emit(
+      state.copyWith(
+        status: AdminStatus.ready,
+        stats: stats.valueOrNull ?? const {},
+        orders: orders.valueOrNull ?? const [],
+        products: products.valueOrNull ?? const [],
+      ),
+    );
   }
 
   Future<void> loadProducts() async {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
-    final result = await _repository.getProducts();
-    result.fold(
-      (products) => emit(state.copyWith(
+    final products = await _repository.getProducts();
+    final categories = await _repository.getCategories();
+
+    String? error;
+    products.fold((_) {}, (failure) => error = failure.message);
+    categories.fold((_) {}, (failure) => error ??= failure.message);
+    if (error != null) {
+      emit(state.copyWith(status: AdminStatus.failure, message: error));
+      return;
+    }
+
+    emit(
+      state.copyWith(
         status: AdminStatus.ready,
-        products: products,
-      )),
-      (failure) => emit(state.copyWith(
-        status: AdminStatus.failure,
-        message: failure.message,
-      )),
+        products: products.valueOrNull ?? const [],
+        categories: categories.valueOrNull ?? const [],
+      ),
     );
   }
 
@@ -54,14 +63,12 @@ class AdminCubit extends Cubit<AdminState> {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await _repository.getCategories();
     result.fold(
-      (categories) => emit(state.copyWith(
-        status: AdminStatus.ready,
-        categories: categories,
-      )),
-      (failure) => emit(state.copyWith(
-        status: AdminStatus.failure,
-        message: failure.message,
-      )),
+      (categories) => emit(
+        state.copyWith(status: AdminStatus.ready, categories: categories),
+      ),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
     );
   }
 
@@ -69,14 +76,11 @@ class AdminCubit extends Cubit<AdminState> {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await _repository.getOrders();
     result.fold(
-      (orders) => emit(state.copyWith(
-        status: AdminStatus.ready,
-        orders: orders,
-      )),
-      (failure) => emit(state.copyWith(
-        status: AdminStatus.failure,
-        message: failure.message,
-      )),
+      (orders) =>
+          emit(state.copyWith(status: AdminStatus.ready, orders: orders)),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
     );
   }
 
@@ -84,14 +88,11 @@ class AdminCubit extends Cubit<AdminState> {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await _repository.getCustomers();
     result.fold(
-      (customers) => emit(state.copyWith(
-        status: AdminStatus.ready,
-        customers: customers,
-      )),
-      (failure) => emit(state.copyWith(
-        status: AdminStatus.failure,
-        message: failure.message,
-      )),
+      (customers) =>
+          emit(state.copyWith(status: AdminStatus.ready, customers: customers)),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
     );
   }
 
@@ -100,10 +101,9 @@ class AdminCubit extends Cubit<AdminState> {
     final result = await _repository.getZones();
     result.fold(
       (zones) => emit(state.copyWith(status: AdminStatus.ready, zones: zones)),
-      (failure) => emit(state.copyWith(
-        status: AdminStatus.failure,
-        message: failure.message,
-      )),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
     );
   }
 
@@ -123,10 +123,9 @@ class AdminCubit extends Cubit<AdminState> {
         return true;
       },
       (failure) {
-        emit(state.copyWith(
-          status: AdminStatus.failure,
-          message: failure.message,
-        ));
+        emit(
+          state.copyWith(status: AdminStatus.failure, message: failure.message),
+        );
         return false;
       },
     );
@@ -156,10 +155,9 @@ class AdminCubit extends Cubit<AdminState> {
         return true;
       },
       (failure) {
-        emit(state.copyWith(
-          status: AdminStatus.failure,
-          message: failure.message,
-        ));
+        emit(
+          state.copyWith(status: AdminStatus.failure, message: failure.message),
+        );
         return false;
       },
     );
@@ -168,13 +166,17 @@ class AdminCubit extends Cubit<AdminState> {
   Future<void> deleteProduct(String id) async {
     final result = await _repository.deleteProduct(id);
     result.fold(
-      (_) => emit(state.copyWith(
-        products: state.products
-            .map((product) => product.id == id
-                ? product.copyWith(isActive: false)
-                : product)
-            .toList(),
-      )),
+      (_) => emit(
+        state.copyWith(
+          products: state.products
+              .map(
+                (product) => product.id == id
+                    ? product.copyWith(isActive: false)
+                    : product,
+              )
+              .toList(),
+        ),
+      ),
       (failure) => emit(state.copyWith(message: failure.message)),
     );
   }
@@ -195,10 +197,9 @@ class AdminCubit extends Cubit<AdminState> {
         return true;
       },
       (failure) {
-        emit(state.copyWith(
-          status: AdminStatus.failure,
-          message: failure.message,
-        ));
+        emit(
+          state.copyWith(status: AdminStatus.failure, message: failure.message),
+        );
         return false;
       },
     );
@@ -220,10 +221,9 @@ class AdminCubit extends Cubit<AdminState> {
         return true;
       },
       (failure) {
-        emit(state.copyWith(
-          status: AdminStatus.failure,
-          message: failure.message,
-        ));
+        emit(
+          state.copyWith(status: AdminStatus.failure, message: failure.message),
+        );
         return false;
       },
     );
@@ -234,18 +234,19 @@ class AdminCubit extends Cubit<AdminState> {
     final result = await _repository.setOrderStatus(orderId, status);
     result.fold(
       (updated) {
-        emit(state.copyWith(
-          status: AdminStatus.ready,
-          orders: state.orders
-              .map((order) => order.id == updated.id ? updated : order)
-              .toList(),
-        ));
+        emit(
+          state.copyWith(
+            status: AdminStatus.ready,
+            orders: state.orders
+                .map((order) => order.id == updated.id ? updated : order)
+                .toList(),
+          ),
+        );
       },
       (failure) {
-        emit(state.copyWith(
-          status: AdminStatus.failure,
-          message: failure.message,
-        ));
+        emit(
+          state.copyWith(status: AdminStatus.failure, message: failure.message),
+        );
       },
     );
   }

@@ -318,6 +318,13 @@ class AppStrings {
     'create': ['إنشاء', 'Create'],
     'update': ['تحديث', 'Update'],
     'noProducts': ['لا توجد منتجات', 'No products found'],
+    'totalProducts': ['إجمالي المنتجات', 'Total products'],
+    'searchProducts': [
+      'ابحث باسم المنتج أو رمز المنتج',
+      'Search product name or ID',
+    ],
+    'noMatchingProducts': ['لا توجد منتجات مطابقة', 'No matching products'],
+    'archive': ['أرشفة', 'Archive'],
     'noCategories': ['لا توجد أقسام', 'No categories found'],
     'adminOnly': ['هذه الصفحة للمدير فقط', 'This page is for admins only'],
     'unauthorized': ['غير مصرح', 'Unauthorized'],
