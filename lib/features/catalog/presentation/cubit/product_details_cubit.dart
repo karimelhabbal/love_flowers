@@ -18,19 +18,20 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
 
     String? error;
     productResult.fold((_) {}, (failure) => error = failure.message);
+    customizationResult.fold((_) {}, (failure) => error ??= failure.message);
     if (error != null) {
-      emit(ProductDetailsState(
-        status: DetailsStatus.failure,
-        message: error,
-      ));
+      emit(ProductDetailsState(status: DetailsStatus.failure, message: error));
       return;
     }
 
-    emit(ProductDetailsState(
-      status: DetailsStatus.ready,
-      product: productResult.valueOrNull,
-      customization: customizationResult.valueOrNull ??
-          const ProductCustomizationEntity(),
-    ));
+    emit(
+      ProductDetailsState(
+        status: DetailsStatus.ready,
+        product: productResult.valueOrNull,
+        customization:
+            customizationResult.valueOrNull ??
+            const ProductCustomizationEntity(),
+      ),
+    );
   }
 }

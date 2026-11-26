@@ -40,11 +40,15 @@ class CartRemoteDataSource {
         .eq('is_active', true)
         .eq('is_default', true)
         .maybeSingle();
-    final created = await _db.from('carts').insert(<String, dynamic>{
-      'customer_id': _userId,
-      'is_active': true,
-      if (branch?['id'] != null) 'branch_id': branch!['id'],
-    }).select('id').single();
+    final created = await _db
+        .from('carts')
+        .insert(<String, dynamic>{
+          'customer_id': _userId,
+          'is_active': true,
+          if (branch?['id'] != null) 'branch_id': branch!['id'],
+        })
+        .select('id')
+        .single();
     return created['id'] as String;
   }
 
@@ -156,20 +160,17 @@ class CartRemoteDataSource {
     ]);
 
     final optionById = <String, Map<String, dynamic>>{
-      for (final row in _rows(lookups[0]))
-        (row['id'] as String? ?? ''): row,
+      for (final row in _rows(lookups[0])) (row['id'] as String? ?? ''): row,
     };
     final flowerById = <String, Map<String, dynamic>>{
-      for (final row in _rows(lookups[1]))
-        (row['id'] as String? ?? ''): row,
+      for (final row in _rows(lookups[1])) (row['id'] as String? ?? ''): row,
     };
     final addonByVariant = <String, Map<String, dynamic>>{
       for (final row in _rows(lookups[2]))
         (row['addon_variant_id'] as String? ?? ''): row,
     };
     final variantById = <String, Map<String, dynamic>>{
-      for (final row in _rows(lookups[3]))
-        (row['id'] as String? ?? ''): row,
+      for (final row in _rows(lookups[3])) (row['id'] as String? ?? ''): row,
     };
     final flowerPriceByKey = <String, double>{
       for (final row in _rows(lookups[4]))
@@ -208,8 +209,10 @@ class CartRemoteDataSource {
         final flowerId = child['flower_type_id'] as String? ?? '';
         final flower = flowerById[flowerId];
         if (flower == null) continue;
-        final price = flowerPriceByKey['$productId|$flowerId'] ??
-            (flower['base_price_egp'] as num?)?.toDouble() ?? 0;
+        final price =
+            flowerPriceByKey['$productId|$flowerId'] ??
+            (flower['base_price_egp'] as num?)?.toDouble() ??
+            0;
         final quantity = (child['quantity'] as num?)?.toInt() ?? 0;
         selections.add(
           CartSelection(
@@ -226,8 +229,10 @@ class CartRemoteDataSource {
         final addonVariantId = child['addon_variant_id'] as String? ?? '';
         final addonVariant = variantById[addonVariantId];
         final override = addonByVariant[addonVariantId]?['price_override_egp'];
-        final price = (override as num?)?.toDouble() ??
-            (addonVariant?['price_egp'] as num?)?.toDouble() ?? 0;
+        final price =
+            (override as num?)?.toDouble() ??
+            (addonVariant?['price_egp'] as num?)?.toDouble() ??
+            0;
         final quantity = (child['quantity'] as num?)?.toInt() ?? 0;
         selections.add(
           CartSelection(
@@ -244,10 +249,7 @@ class CartRemoteDataSource {
         ..['variant_name_ar'] = variant?['name_ar'] as String? ?? ''
         ..['variant_name_en'] = variant?['name_en'] as String? ?? ''
         ..['selections'] = selections;
-      return CartItemEntity.fromMap(
-        map,
-        product: productsById[productId],
-      );
+      return CartItemEntity.fromMap(map, product: productsById[productId]);
     }).toList();
   }
 
@@ -263,40 +265,81 @@ class CartRemoteDataSource {
   }) async {
     final cartId = await _cartId();
     final resolvedVariantId = variantId ?? await _defaultVariantId(productId);
-    final rows = await _db
-        .from('cart_items')
-        .select('*')
-        .eq('cart_id', cartId)
-        .eq('product_id', productId)
-        .eq('variant_id', resolvedVariantId)
-        .eq('gift_wrap', giftWrap);
+    final hasSelections =
+        (optionIds?.isNotEmpty ?? false) ||
+        (flowers?.isNotEmpty ?? false) ||
+        (addons?.isNotEmpty ?? false);
+    Map<String, dynamic>? reusableItem;
+    if (!hasSelections) {
+      final candidates = _rows(
+        await _db
+            .from('cart_items')
+            .select('*')
+            .eq('cart_id', cartId)
+            .eq('product_id', productId)
+            .eq('variant_id', resolvedVariantId)
+            .eq('gift_wrap', giftWrap)
+            .eq('gift_message', giftMessage),
+      );
+      if (candidates.isNotEmpty) {
+        final itemIds = candidates
+            .map((row) => row['id'] as String? ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final childRows = await Future.wait([
+          _db
+              .from('cart_item_options')
+              .select('cart_item_id')
+              .inFilter('cart_item_id', itemIds),
+          _db
+              .from('cart_item_flowers')
+              .select('cart_item_id')
+              .inFilter('cart_item_id', itemIds),
+          _db
+              .from('cart_item_addons')
+              .select('cart_item_id')
+              .inFilter('cart_item_id', itemIds),
+        ]);
+        final customizedItems = <String>{
+          for (final rows in childRows)
+            for (final row in _rows(rows))
+              if (row['cart_item_id'] is String) row['cart_item_id'] as String,
+        };
+        for (final candidate in candidates) {
+          final id = candidate['id'] as String? ?? '';
+          if (!customizedItems.contains(id)) {
+            reusableItem = candidate;
+            break;
+          }
+        }
+      }
+    }
 
     final Map<String, dynamic> row;
-    if (rows.isNotEmpty) {
-      final existing = Map<String, dynamic>.from(rows.first as Map);
-      final nextQuantity =
-          (existing['quantity'] as num?)?.toInt() ?? 0;
+    if (reusableItem != null) {
+      final nextQuantity = (reusableItem['quantity'] as num?)?.toInt() ?? 0;
       row = Map<String, dynamic>.from(
         await _db
             .from('cart_items')
-            .update(<String, dynamic>{
-              'quantity': nextQuantity + quantity,
-              'gift_message': giftMessage,
-            })
-            .eq('id', existing['id'] as String)
+            .update(<String, dynamic>{'quantity': nextQuantity + quantity})
+            .eq('id', reusableItem['id'] as String)
             .select('*')
             .single(),
       );
     } else {
       row = Map<String, dynamic>.from(
-        await _db.from('cart_items').insert(<String, dynamic>{
-          'cart_id': cartId,
-          'product_id': productId,
-          'variant_id': resolvedVariantId,
-          'quantity': quantity < 1 ? 1 : quantity,
-          'gift_message': giftMessage,
-          'gift_wrap': giftWrap,
-        }).select('*').single(),
+        await _db
+            .from('cart_items')
+            .insert(<String, dynamic>{
+              'cart_id': cartId,
+              'product_id': productId,
+              'variant_id': resolvedVariantId,
+              'quantity': quantity < 1 ? 1 : quantity,
+              'gift_message': giftMessage,
+              'gift_wrap': giftWrap,
+            })
+            .select('*')
+            .single(),
       );
     }
 
@@ -304,10 +347,7 @@ class CartRemoteDataSource {
     if (optionIds != null && optionIds.isNotEmpty) {
       await _db.from('cart_item_options').insert([
         for (final optionId in optionIds)
-          <String, dynamic>{
-            'cart_item_id': itemId,
-            'option_id': optionId,
-          },
+          <String, dynamic>{'cart_item_id': itemId, 'option_id': optionId},
       ]);
     }
     if (flowers != null && flowers.isNotEmpty) {
