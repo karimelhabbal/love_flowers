@@ -69,7 +69,13 @@ abstract final class AppRoutes {
   static const notifications = '/notifications';
 
   static const admin = '/admin';
+  static const adminProducts = '/admin/products';
   static const adminProductForm = '/admin/products/form';
+  static const adminCategories = '/admin/categories';
+  static const adminOrders = '/admin/orders';
+  static const adminCustomers = '/admin/customers';
+  static const adminInventory = '/admin/inventory';
+  static const adminDelivery = '/admin/delivery';
 }
 
 class AppRouter {
@@ -241,6 +247,30 @@ class AppRouter {
                 ? state.extra! as ProductEntity
                 : null,
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.adminProducts,
+          builder: (context, state) => const AdminPage(initialTabIndex: 1),
+        ),
+        GoRoute(
+          path: AppRoutes.adminCategories,
+          builder: (context, state) => const AdminPage(initialTabIndex: 2),
+        ),
+        GoRoute(
+          path: AppRoutes.adminOrders,
+          builder: (context, state) => const AdminPage(initialTabIndex: 3),
+        ),
+        GoRoute(
+          path: AppRoutes.adminCustomers,
+          builder: (context, state) => const AdminPage(initialTabIndex: 4),
+        ),
+        GoRoute(
+          path: AppRoutes.adminInventory,
+          builder: (context, state) => const AdminPage(initialTabIndex: 5),
+        ),
+        GoRoute(
+          path: AppRoutes.adminDelivery,
+          builder: (context, state) => const AdminPage(initialTabIndex: 6),
         ),
         GoRoute(
           path: AppRoutes.admin,

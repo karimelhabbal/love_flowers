@@ -20,7 +20,9 @@ import '../cubit/admin_cubit.dart';
 import '../cubit/admin_state.dart';
 
 class AdminPage extends StatefulWidget {
-  const AdminPage({super.key});
+  const AdminPage({super.key, this.initialTabIndex = 0});
+
+  final int initialTabIndex;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
@@ -72,7 +74,17 @@ class _AdminPageState extends State<AdminPage> {
   @override
   void initState() {
     super.initState();
-    _loadSection(0);
+    _index = widget.initialTabIndex.clamp(0, _labels.length - 1).toInt();
+    _loadSection(_index);
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTabIndex != widget.initialTabIndex) {
+      _index = widget.initialTabIndex.clamp(0, _labels.length - 1).toInt();
+      _loadSection(_index);
+    }
   }
 
   @override
