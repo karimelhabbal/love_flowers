@@ -155,6 +155,19 @@ class AppStrings {
       'اختر باقة قابلة للتخصيص ثم أضف الزهور والإضافات ورسالتك',
       'Choose a bouquet to customize its flowers, extras, and gift message',
     ],
+    'chooseBouquet': ['اختر الباقة الأساسية', 'Choose a base bouquet'],
+    'changeBouquet': ['تغيير الباقة', 'Change bouquet'],
+    'chooseProductOptions': [
+      'اختر الحجم أو التنسيق المناسب',
+      'Choose a size or arrangement',
+    ],
+    'selectFlowerQuantities': [
+      'حدد عدد كل نوع من الزهور',
+      'Choose a quantity for each flower type',
+    ],
+    'optionalAddons': ['إضافات اختيارية للباقة', 'Optional bouquet add-ons'],
+    'minimum': ['الحد الأدنى', 'Minimum'],
+    'maximum': ['الحد الأقصى', 'Maximum'],
     'noCustomizableProducts': [
       'لا توجد باقات قابلة للتخصيص حالياً',
       'No customizable bouquets are available right now',
