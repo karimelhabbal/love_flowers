@@ -21,13 +21,21 @@ abstract interface class AdminRepository {
 
   Future<Result<List<OrderEntity>>> getOrders();
 
-  Future<Result<OrderEntity>> setOrderStatus(String orderId, OrderStatus status);
+  Future<Result<OrderEntity>> setOrderStatus(
+    String orderId,
+    OrderStatus status,
+  );
 
   Future<Result<List<AppUser>>> getCustomers();
 
   Future<Result<Map<String, num>>> getDashboardStats();
 
   Future<Result<List<FlowerStockEntity>>> getFlowerStock();
+
+  Future<Result<FlowerStockEntity>> updateFlowerStockQuantity(
+    String id,
+    int quantity,
+  );
 
   Future<Result<List<DeliveryZoneEntity>>> getZones();
 

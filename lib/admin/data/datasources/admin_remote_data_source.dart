@@ -70,7 +70,9 @@ class AdminRemoteDataSource {
     final productId = row['id'] as String;
     // Admin form writes EGP directly: salePrice is the current price and
     // `price` is the optional compare-at (old) price.
-    final currentPrice = product.salePrice > 0 ? product.salePrice : product.price;
+    final currentPrice = product.salePrice > 0
+        ? product.salePrice
+        : product.price;
     final compareAt = product.salePrice > 0 && product.price > product.salePrice
         ? product.price
         : 0.0;
@@ -85,15 +87,19 @@ class AdminRemoteDataSource {
           .limit(1)
           .maybeSingle();
       variant ??= Map<String, dynamic>.from(
-        await _db.from('product_variants').insert(<String, dynamic>{
-          'product_id': productId,
-          'name_ar': product.nameAr,
-          'name_en': product.nameEn,
-          'sku': 'LF-$productId',
-          'price_egp': currentPrice,
-          'is_default': true,
-          'is_active': true,
-        }).select('id').single(),
+        await _db
+            .from('product_variants')
+            .insert(<String, dynamic>{
+              'product_id': productId,
+              'name_ar': product.nameAr,
+              'name_en': product.nameEn,
+              'sku': 'LF-$productId',
+              'price_egp': currentPrice,
+              'is_default': true,
+              'is_active': true,
+            })
+            .select('id')
+            .single(),
       );
       final variantId = variant['id'] as String;
       await _db
@@ -172,9 +178,10 @@ class AdminRemoteDataSource {
 
   Future<void> deleteProduct(String id) async {
     await _ensureAdmin();
-    await _db.from('products').update(<String, dynamic>{
-      'is_active': false,
-    }).eq('id', id);
+    await _db
+        .from('products')
+        .update(<String, dynamic>{'is_active': false})
+        .eq('id', id);
   }
 
   Future<List<CategoryEntity>> getCategories() async {
@@ -267,8 +274,9 @@ class AdminRemoteDataSource {
         .select('*')
         .order('sort_order');
     return rows
-        .map((row) =>
-            DeliveryZoneEntity.fromMap(Map<String, dynamic>.from(row)))
+        .map(
+          (row) => DeliveryZoneEntity.fromMap(Map<String, dynamic>.from(row)),
+        )
         .toList();
   }
 
@@ -277,12 +285,13 @@ class AdminRemoteDataSource {
     final branchId = zone.branchId.isNotEmpty
         ? zone.branchId
         : (await _db
-                .from('branches')
-                .select('id')
-                .eq('is_active', true)
-                .eq('is_default', true)
-                .limit(1)
-                .maybeSingle())?['id'] as String?;
+                  .from('branches')
+                  .select('id')
+                  .eq('is_active', true)
+                  .eq('is_default', true)
+                  .limit(1)
+                  .maybeSingle())?['id']
+              as String?;
     if (branchId == null) {
       throw StateError('No active default branch exists');
     }
@@ -292,8 +301,9 @@ class AdminRemoteDataSource {
       'name_en': zone.nameEn.trim(),
       'delivery_fee_egp': zone.fee < 0 ? 0 : zone.fee,
       'minimum_order_egp': zone.minimumOrder < 0 ? 0 : zone.minimumOrder,
-      'estimated_delivery_minutes':
-          zone.estimatedMinutes > 0 ? zone.estimatedMinutes : null,
+      'estimated_delivery_minutes': zone.estimatedMinutes > 0
+          ? zone.estimatedMinutes
+          : null,
       'is_active': zone.isActive,
       'sort_order': zone.sortOrder,
     };
@@ -345,6 +355,41 @@ class AdminRemoteDataSource {
         .toList();
   }
 
+  Future<FlowerStockEntity> updateFlowerStockQuantity(
+    String id,
+    int quantity,
+  ) async {
+    await _ensureAdmin();
+    if (quantity < 0) {
+      throw ArgumentError.value(quantity, 'quantity', 'Must not be negative');
+    }
+
+    final branch = await _db
+        .from('branches')
+        .select('id')
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .limit(1)
+        .maybeSingle();
+    final branchId = branch?['id'] as String?;
+    if (branchId == null) {
+      throw StateError('No active default branch');
+    }
+
+    final row = await _db
+        .from('branch_flower_inventory')
+        .update(<String, dynamic>{'quantity': quantity})
+        .eq('id', id)
+        .eq('branch_id', branchId)
+        .lte('reserved_quantity', quantity)
+        .select('*, flower_types(name_ar, name_en)')
+        .maybeSingle();
+    if (row == null) {
+      throw StateError('Quantity cannot be lower than reserved stock');
+    }
+    return FlowerStockEntity.fromMap(Map<String, dynamic>.from(row));
+  }
+
   Future<Map<String, num>> getDashboardStats() async {
     await _ensureAdmin();
     final results = await Future.wait([
@@ -366,7 +411,8 @@ class AdminRemoteDataSource {
       }
     }
     final lowStock = inventory.where((row) {
-      final available = ((row['quantity'] as num?) ?? 0) -
+      final available =
+          ((row['quantity'] as num?) ?? 0) -
           ((row['reserved_quantity'] as num?) ?? 0);
       return available <= 5;
     }).length;

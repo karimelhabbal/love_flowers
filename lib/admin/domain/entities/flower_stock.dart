@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Read-only view of branch_flower_inventory joined with flower_types.
+/// Branch flower inventory joined with flower types.
 class FlowerStockEntity extends Equatable {
   const FlowerStockEntity({
     required this.id,

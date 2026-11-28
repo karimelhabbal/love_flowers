@@ -21,11 +21,7 @@ import '../cubit/admin_cubit.dart';
 import '../cubit/admin_state.dart';
 
 class AdminPage extends StatefulWidget {
-  const AdminPage({
-    super.key,
-    this.initialTabIndex = 0,
-    this.selectedOrderId,
-  });
+  const AdminPage({super.key, this.initialTabIndex = 0, this.selectedOrderId});
 
   final int initialTabIndex;
   final String? selectedOrderId;
@@ -45,6 +41,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.people_outline_rounded,
     Icons.inventory_2_outlined,
     Icons.delivery_dining_outlined,
+    Icons.auto_awesome_outlined,
   ];
 
   static const _labels = [
@@ -55,6 +52,18 @@ class _AdminPageState extends State<AdminPage> {
     'customers',
     'inventory',
     'delivery',
+    'bespokeOrders',
+  ];
+
+  static const _paths = [
+    '/admin',
+    '/admin/products',
+    '/admin/categories',
+    '/admin/orders',
+    '/admin/customers',
+    '/admin/inventory',
+    '/admin/delivery',
+    '/admin/bespoke-orders',
   ];
 
   void _loadSection(int index) {
@@ -74,7 +83,13 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadFlowerStock();
       case 6:
         cubit.loadZones();
+      case 7:
+        cubit.loadOrders();
     }
+  }
+
+  void _selectSection(int index) {
+    context.go(_paths[index]);
   }
 
   @override
@@ -119,8 +134,7 @@ class _AdminPageState extends State<AdminPage> {
               icons: _icons,
               labels: _labels,
               onDestinationSelected: (value) {
-                setState(() => _index = value);
-                _loadSection(value);
+                _selectSection(value);
               },
               onSignOut: () => di.sl<AuthCubit>().signOut(),
             ),
@@ -165,7 +179,11 @@ class _AdminPageState extends State<AdminPage> {
                           products: state.products,
                           flowerStock: state.flowerStock,
                         ),
-                        _ => _DeliveryView(zones: state.zones),
+                        6 => _DeliveryView(zones: state.zones),
+                        _ => _BespokeOrdersView(
+                          orders: state.orders,
+                          isSaving: state.status == AdminStatus.saving,
+                        ),
                       };
                     },
                   ),
@@ -177,17 +195,41 @@ class _AdminPageState extends State<AdminPage> {
       ),
       bottomNavigationBar: wide
           ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (value) {
-                setState(() => _index = value);
-                _loadSection(value);
-              },
-              destinations: List.generate(
-                _icons.length,
-                (i) => NavigationDestination(
-                  icon: Icon(_icons[i]),
-                  label: s.t(_labels[i]),
+          : SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 72,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: List.generate(
+                      _icons.length,
+                      (index) => SizedBox(
+                        width: 76,
+                        child: InkWell(
+                          onTap: () => _selectSection(index),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                _icons[index],
+                                color: _index == index
+                                    ? AppColors.forest
+                                    : AppColors.muted,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                s.t(_labels[index]),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -354,12 +396,19 @@ class _DashboardViewState extends State<_DashboardView> {
     final now = DateTime.now();
     return widget.orders.where((order) {
       final created = order.createdAt;
-      if (created == null) return _range == 2;
-      final diff = now.difference(created.toLocal()).inDays;
+      if (created == null) return false;
+      final localCreated = created.toLocal();
+      final today = DateTime(now.year, now.month, now.day);
+      final orderDate = DateTime(
+        localCreated.year,
+        localCreated.month,
+        localCreated.day,
+      );
+      final diff = today.difference(orderDate).inDays;
       return switch (_range) {
         0 => diff == 0,
         1 => diff == 1,
-        _ => diff <= 7,
+        _ => diff >= 0 && diff < 7,
       };
     }).toList();
   }
@@ -375,21 +424,20 @@ class _DashboardViewState extends State<_DashboardView> {
       0,
       (sum, order) => sum + order.total,
     );
+    final preparingOrders = orders
+        .where(
+          (order) =>
+              order.status == OrderStatus.preparing ||
+              order.status == OrderStatus.ready,
+        )
+        .toList();
     final cards = [
+      (s.t('revenue'), s.money(rangeRevenue), Icons.attach_money_rounded),
+      (s.t('totalOrders'), '${orders.length}', Icons.receipt_long_outlined),
       (
-        s.t('revenue'),
-        s.money(rangeRevenue),
-        Icons.attach_money_rounded,
-      ),
-      (
-        s.t('totalOrders'),
-        '${orders.length}',
-        Icons.receipt_long_outlined,
-      ),
-      (
-        s.t('totalCustomers'),
-        '${orders.map((order) => order.customerId).where((id) => id.isNotEmpty).toSet().length}',
-        Icons.people_outline_rounded,
+        s.t('preparingOrders'),
+        '${preparingOrders.length}',
+        Icons.hourglass_top_rounded,
       ),
       (
         s.t('lowStock'),
@@ -461,7 +509,36 @@ class _DashboardViewState extends State<_DashboardView> {
                 .toList(),
           ),
           const SizedBox(height: 28),
-          Text(s.t('orders'), style: Theme.of(context).textTheme.titleLarge),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final chart = _OrdersVolumeCard(
+                orders: orders,
+                range: _range,
+                isArabic: s.isArabic,
+              );
+              final workstation = _WorkstationCard(orders: preparingOrders);
+              if (constraints.maxWidth < 900) {
+                return Column(
+                  children: [chart, const SizedBox(height: 16), workstation],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: chart),
+                  const SizedBox(width: 16),
+                  Expanded(flex: 2, child: workstation),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          const _ColdStorageSopCard(),
+          const SizedBox(height: 28),
+          Text(
+            s.t('recentOrders'),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 12),
           Card(
             child: orders.isEmpty
@@ -484,6 +561,303 @@ class _DashboardViewState extends State<_DashboardView> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _OrdersVolumeCard extends StatelessWidget {
+  const _OrdersVolumeCard({
+    required this.orders,
+    required this.range,
+    required this.isArabic,
+  });
+
+  final List<OrderEntity> orders;
+  final int range;
+  final bool isArabic;
+
+  List<int> _values() {
+    final values = List<int>.filled(range == 2 ? 7 : 6, 0);
+    final now = DateTime.now();
+    for (final order in orders) {
+      final createdAt = order.createdAt?.toLocal();
+      if (createdAt == null) continue;
+      final index = range == 2
+          ? 6 -
+                DateTime(now.year, now.month, now.day)
+                    .difference(
+                      DateTime(createdAt.year, createdAt.month, createdAt.day),
+                    )
+                    .inDays
+          : createdAt.hour ~/ 4;
+      if (index >= 0 && index < values.length) values[index]++;
+    }
+    return values;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              s.t('ordersByPeriod'),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              s.t(range == 2 ? 'last7DaysLabel' : 'orderVolume'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 190,
+              child: CustomPaint(
+                painter: _OrdersVolumePainter(
+                  values: _values(),
+                  lineColor: AppColors.forest,
+                  fillColor: AppColors.forest.withValues(alpha: 0.12),
+                  gridColor: AppColors.sand,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${orders.length} ${s.t('orders').toLowerCase()}',
+              textAlign: isArabic ? TextAlign.start : TextAlign.end,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OrdersVolumePainter extends CustomPainter {
+  const _OrdersVolumePainter({
+    required this.values,
+    required this.lineColor,
+    required this.fillColor,
+    required this.gridColor,
+  });
+
+  final List<int> values;
+  final Color lineColor;
+  final Color fillColor;
+  final Color gridColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const horizontalInset = 8.0;
+    const verticalInset = 8.0;
+    final chartWidth = size.width - horizontalInset * 2;
+    final chartHeight = size.height - verticalInset * 2;
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1;
+    for (var row = 0; row < 4; row++) {
+      final y = verticalInset + chartHeight * row / 3;
+      canvas.drawLine(
+        Offset(horizontalInset, y),
+        Offset(size.width - horizontalInset, y),
+        gridPaint,
+      );
+    }
+    if (values.isEmpty) return;
+
+    final maximum = values.fold<int>(0, (current, value) {
+      return value > current ? value : current;
+    });
+    final points = <Offset>[
+      for (var index = 0; index < values.length; index++)
+        Offset(
+          horizontalInset + chartWidth * index / (values.length - 1),
+          verticalInset +
+              chartHeight -
+              chartHeight * values[index] / (maximum == 0 ? 1 : maximum),
+        ),
+    ];
+    final line = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var index = 1; index < points.length; index++) {
+      final previous = points[index - 1];
+      final current = points[index];
+      final middleX = (previous.dx + current.dx) / 2;
+      line.cubicTo(
+        middleX,
+        previous.dy,
+        middleX,
+        current.dy,
+        current.dx,
+        current.dy,
+      );
+    }
+
+    final area = Path.from(line)
+      ..lineTo(points.last.dx, size.height - verticalInset)
+      ..lineTo(points.first.dx, size.height - verticalInset)
+      ..close();
+    canvas.drawPath(area, Paint()..color = fillColor);
+    canvas.drawPath(
+      line,
+      Paint()
+        ..color = lineColor
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round,
+    );
+    for (final point in points) {
+      canvas.drawCircle(point, 4, Paint()..color = lineColor);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrdersVolumePainter oldDelegate) =>
+      oldDelegate.values != values ||
+      oldDelegate.lineColor != lineColor ||
+      oldDelegate.fillColor != fillColor ||
+      oldDelegate.gridColor != gridColor;
+}
+
+class _WorkstationCard extends StatelessWidget {
+  const _WorkstationCard({required this.orders});
+
+  final List<OrderEntity> orders;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.t('workstationStatus'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                const Icon(Icons.content_cut_rounded, color: AppColors.forest),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (orders.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: Text(s.t('noActiveOrders')),
+              )
+            else
+              ...orders.take(4).map((order) {
+                final number = order.orderNumber.isNotEmpty
+                    ? order.orderNumber
+                    : order.id.substring(0, order.id.length.clamp(0, 8));
+                final productName = order.items.isEmpty
+                    ? s.t('orderItems')
+                    : order.items.first.name(s.isArabic);
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    productName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text('#$number · ${s.t(order.status.labelKey)}'),
+                  trailing: Text(s.money(order.total)),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ColdStorageSopCard extends StatelessWidget {
+  const _ColdStorageSopCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Card(
+      color: AppColors.secondaryContainer.withValues(alpha: 0.36),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          runSpacing: 12,
+          spacing: 20,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s.t('coldStorageSop'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    s.t('informationalOnly'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            _SopFact(
+              icon: Icons.thermostat_outlined,
+              label: s.t('recommendedTemperature'),
+              value: s.t('temperatureRange'),
+            ),
+            _SopFact(
+              icon: Icons.water_drop_outlined,
+              label: s.t('waterChangeSchedule'),
+              value: s.t('twiceDaily'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SopFact extends StatelessWidget {
+  const _SopFact({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 20, color: AppColors.forest),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+            Text(value, style: Theme.of(context).textTheme.labelLarge),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -1069,6 +1443,189 @@ class _AdminOrdersViewState extends State<_AdminOrdersView> {
                     selectedOrderId: null,
                     onSelect: (order) =>
                         _openOrderDetails(context, order, false),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BespokeOrdersView extends StatefulWidget {
+  const _BespokeOrdersView({required this.orders, required this.isSaving});
+
+  final List<OrderEntity> orders;
+  final bool isSaving;
+
+  @override
+  State<_BespokeOrdersView> createState() => _BespokeOrdersViewState();
+}
+
+class _BespokeOrdersViewState extends State<_BespokeOrdersView> {
+  String? _selectedOrderId;
+  OrderStatus? _statusFilter;
+
+  List<OrderEntity> get _customOrders => widget.orders
+      .where(
+        (order) =>
+            order.items.any((item) => item.customizationLines.isNotEmpty),
+      )
+      .toList();
+
+  List<OrderEntity> get _visibleOrders => _customOrders
+      .where((order) => _statusFilter == null || order.status == _statusFilter)
+      .toList();
+
+  void _openOrder(BuildContext context, OrderEntity order, bool wide) {
+    if (wide) {
+      setState(() => _selectedOrderId = order.id);
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.92,
+        child: _AdminOrderDetailsPanel(
+          order: order,
+          isSaving: widget.isSaving,
+          onUpdateStatus: (status) {
+            di.sl<AdminCubit>().setOrderStatus(order.id, status);
+            Navigator.pop(sheetContext);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final orders = _visibleOrders;
+    final wide = MediaQuery.sizeOf(context).width >= 1100;
+    OrderEntity? selectedOrder;
+    for (final order in orders) {
+      if (order.id == _selectedOrderId) {
+        selectedOrder = order;
+        break;
+      }
+    }
+    selectedOrder ??= orders.isEmpty ? null : orders.first;
+    final activeCount = _customOrders
+        .where(
+          (order) =>
+              order.status != OrderStatus.delivered &&
+              order.status != OrderStatus.cancelled,
+        )
+        .length;
+    final preparingCount = _customOrders
+        .where((order) => order.status == OrderStatus.preparing)
+        .length;
+    final averageValue = _customOrders.isEmpty
+        ? 0
+        : _customOrders.fold<double>(0, (total, order) => total + order.total) /
+              _customOrders.length;
+
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.t('bespokeOrders'),
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _ProductMetric(
+                label: s.t('activeBespokeOrders'),
+                value: '$activeCount',
+                icon: Icons.auto_awesome_outlined,
+              ),
+              _ProductMetric(
+                label: s.t('preparingOrders'),
+                value: '$preparingCount',
+                icon: Icons.content_cut_rounded,
+              ),
+              _ProductMetric(
+                label: s.t('averageOrderValue'),
+                value: s.money(averageValue),
+                icon: Icons.payments_outlined,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: Text('${s.t('all')} (${_customOrders.length})'),
+                  selected: _statusFilter == null,
+                  onSelected: (_) => setState(() => _statusFilter = null),
+                ),
+                const SizedBox(width: 8),
+                ...OrderStatus.values.map((status) {
+                  final count = _customOrders
+                      .where((order) => order.status == status)
+                      .length;
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text('${s.t(status.labelKey)} ($count)'),
+                      selected: _statusFilter == status,
+                      onSelected: (_) => setState(() => _statusFilter = status),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: orders.isEmpty
+                ? EmptyView(
+                    title: _customOrders.isEmpty
+                        ? s.t('noActiveOrders')
+                        : s.t('noMatchingOrders'),
+                    subtitle: s.t('bespokeOrders'),
+                    icon: Icons.auto_awesome_outlined,
+                  )
+                : wide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: _OrderList(
+                          orders: orders,
+                          selectedOrderId: selectedOrder?.id,
+                          onSelect: (order) => _openOrder(context, order, true),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        flex: 4,
+                        child: selectedOrder == null
+                            ? const SizedBox.shrink()
+                            : _AdminOrderDetailsPanel(
+                                order: selectedOrder,
+                                isSaving: widget.isSaving,
+                                onUpdateStatus: (status) => di
+                                    .sl<AdminCubit>()
+                                    .setOrderStatus(selectedOrder!.id, status),
+                              ),
+                      ),
+                    ],
+                  )
+                : _OrderList(
+                    orders: orders,
+                    selectedOrderId: null,
+                    onSelect: (order) => _openOrder(context, order, false),
                   ),
           ),
         ],
@@ -1711,10 +2268,7 @@ class _DeliveryView extends StatelessWidget {
 }
 
 class _InventoryView extends StatefulWidget {
-  const _InventoryView({
-    required this.products,
-    required this.flowerStock,
-  });
+  const _InventoryView({required this.products, required this.flowerStock});
 
   final List<ProductEntity> products;
   final List<FlowerStockEntity> flowerStock;
@@ -1733,15 +2287,80 @@ class _InventoryViewState extends State<_InventoryView> {
     super.dispose();
   }
 
+  Future<void> _adjustFlowerQuantity(FlowerStockEntity stem) async {
+    final s = AppStrings.read(context);
+    final controller = TextEditingController(text: '${stem.quantity}');
+    final formKey = GlobalKey<FormState>();
+    final quantity = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('${s.t('adjustStock')} · ${stem.name(s.isArabic)}'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: s.t('quantity')),
+            validator: (value) {
+              final parsed = int.tryParse(value?.trim() ?? '');
+              if (parsed == null || parsed < 0) {
+                return s.t('stockMustBeNonNegative');
+              }
+              if (parsed < stem.reservedQuantity) {
+                return s.t('quantityBelowReserved');
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(s.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(dialogContext, int.parse(controller.text.trim()));
+              }
+            },
+            child: Text(s.t('save')),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (quantity == null) return;
+
+    final saved = await di.sl<AdminCubit>().updateFlowerStockQuantity(
+      stem.id,
+      quantity,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(s.t(saved ? 'success' : 'errorGeneric'))),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final lowStockCount = widget.products
-        .where((product) => product.stock <= 5)
+    final lowStockCount = widget.flowerStock
+        .where((stem) => stem.available <= 5)
         .length;
-    final outOfStockCount = widget.products
-        .where((product) => product.stock <= 0)
-        .length;
+    final totalStems = widget.flowerStock.fold<int>(
+      0,
+      (total, stem) => total + stem.quantity,
+    );
+    final reservedStems = widget.flowerStock.fold<int>(
+      0,
+      (total, stem) => total + stem.reservedQuantity,
+    );
+    final availableStems = widget.flowerStock.fold<int>(
+      0,
+      (total, stem) => total + stem.available,
+    );
     final query = _searchController.text.trim().toLowerCase();
     final filteredProducts = widget.products.where((product) {
       if (_lowStockOnly && product.stock > 5) return false;
@@ -1755,152 +2374,181 @@ class _InventoryViewState extends State<_InventoryView> {
       ].join(' ').toLowerCase().contains(query);
     }).toList()..sort((a, b) => a.stock.compareTo(b.stock));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 24),
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                s.t('inventory'),
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  _ProductMetric(
-                    label: s.t('totalProducts'),
-                    value: '${widget.products.length}',
-                    icon: Icons.inventory_2_outlined,
-                  ),
-                  _ProductMetric(
-                    label: s.t('lowStock'),
-                    value: '$lowStockCount',
-                    icon: Icons.warning_amber_rounded,
-                    alert: lowStockCount > 0,
-                  ),
-                  _ProductMetric(
-                    label: s.t('outOfStock'),
-                    value: '$outOfStockCount',
-                    icon: Icons.remove_shopping_cart_outlined,
-                    alert: outOfStockCount > 0,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _searchController,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: s.t('searchInventory'),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _searchController.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: s.t('clear'),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {});
-                          },
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surface,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              FilterChip(
-                label: Text(s.t('showLowStockOnly')),
-                selected: _lowStockOnly,
-                onSelected: (value) => setState(() => _lowStockOnly = value),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                s.t('flowerStock'),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              if (widget.flowerStock.isEmpty)
-                Text(
-                  s.t('noFlowerStock'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                )
-              else
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: widget.flowerStock.map((stem) {
-                    return Chip(
-                      avatar: const Icon(
-                        Icons.local_florist_outlined,
-                        size: 16,
-                      ),
-                      label: Text(
-                        '${stem.name(s.isArabic)} · ${stem.available}',
-                      ),
-                      backgroundColor: stem.available <= 5
-                          ? AppColors.blush
-                          : AppColors.secondaryContainer,
-                    );
-                  }).toList(),
-                ),
-            ],
-          ),
+        Text(
+          s.t('flowerStock'),
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
-        Expanded(
-          child: filteredProducts.isEmpty
-              ? EmptyView(
-                  title: widget.products.isEmpty
-                      ? s.t('noInventory')
-                      : s.t('noInventoryMatches'),
-                  subtitle: widget.products.isEmpty
-                      ? s.t('addProduct')
-                      : s.t('clearFilters'),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
-                  itemCount: filteredProducts.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final product = filteredProducts[index];
-                    return Card(
-                      child: ListTile(
-                        onTap: () => context.push(
-                          '/admin/products/form',
-                          extra: product,
+        const SizedBox(height: 12),
+        const _ColdStorageSopCard(),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _ProductMetric(
+              label: s.t('totalStems'),
+              value: '$totalStems',
+              icon: Icons.local_florist_outlined,
+            ),
+            _ProductMetric(
+              label: s.t('reservedQuantity'),
+              value: '$reservedStems',
+              icon: Icons.bookmark_border_rounded,
+            ),
+            _ProductMetric(
+              label: s.t('availableStems'),
+              value: '$availableStems',
+              icon: Icons.inventory_2_outlined,
+            ),
+            _ProductMetric(
+              label: s.t('lowStock'),
+              value: '$lowStockCount',
+              icon: Icons.warning_amber_rounded,
+              alert: lowStockCount > 0,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (widget.flowerStock.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+              s.t('noFlowerStock'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          )
+        else
+          Card(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                columns: [
+                  DataColumn(label: Text(s.t('flowerStock'))),
+                  DataColumn(label: Text(s.t('quantity'))),
+                  DataColumn(label: Text(s.t('reservedQuantity'))),
+                  DataColumn(label: Text(s.t('availableStems'))),
+                  DataColumn(label: Text(s.t('edit'))),
+                ],
+                rows: widget.flowerStock.map((stem) {
+                  return DataRow(
+                    cells: [
+                      DataCell(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.local_florist_outlined,
+                              color: AppColors.forest,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(stem.name(s.isArabic)),
+                          ],
                         ),
-                        leading: AppImage(
-                          url: product.coverImage ?? '',
-                          width: 52,
-                          height: 52,
-                          borderRadius: 10,
-                        ),
-                        title: Text(product.name(s.isArabic)),
-                        subtitle: Text(
-                          '${product.categoryName(s.isArabic)} · '
-                          '${s.t('availableStock')}: ${product.stock}',
-                        ),
-                        trailing: IconButton(
-                          tooltip: s.t('adjustStock'),
-                          onPressed: () => context.push(
-                            '/admin/products/form',
-                            extra: product,
+                      ),
+                      DataCell(Text('${stem.quantity}')),
+                      DataCell(Text('${stem.reservedQuantity}')),
+                      DataCell(
+                        Text(
+                          '${stem.available}',
+                          style: TextStyle(
+                            color: stem.available <= 5
+                                ? AppColors.danger
+                                : AppColors.forest,
+                            fontWeight: FontWeight.w600,
                           ),
+                        ),
+                      ),
+                      DataCell(
+                        IconButton(
+                          tooltip: s.t('adjustStock'),
+                          onPressed: () => _adjustFlowerQuantity(stem),
                           icon: const Icon(Icons.edit_outlined),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        const SizedBox(height: 18),
+        Text(
+          s.t('productsInventory'),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _searchController,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: s.t('searchInventory'),
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _searchController.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: s.t('clear'),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {});
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+            filled: true,
+            fillColor: Theme.of(context).colorScheme.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        FilterChip(
+          label: Text(s.t('showLowStockOnly')),
+          selected: _lowStockOnly,
+          onSelected: (value) => setState(() => _lowStockOnly = value),
+        ),
+        if (filteredProducts.isEmpty)
+          SizedBox(
+            height: 180,
+            child: EmptyView(
+              title: widget.products.isEmpty
+                  ? s.t('noInventory')
+                  : s.t('noInventoryMatches'),
+              subtitle: widget.products.isEmpty
+                  ? s.t('addProduct')
+                  : s.t('clearFilters'),
+            ),
+          )
+        else
+          ...filteredProducts.map((product) {
+            return Card(
+              child: ListTile(
+                onTap: () =>
+                    context.push('/admin/products/form', extra: product),
+                leading: AppImage(
+                  url: product.coverImage ?? '',
+                  width: 52,
+                  height: 52,
+                  borderRadius: 10,
+                ),
+                title: Text(product.name(s.isArabic)),
+                subtitle: Text(
+                  '${product.categoryName(s.isArabic)} · '
+                  '${s.t('availableStock')}: ${product.stock}',
+                ),
+                trailing: IconButton(
+                  tooltip: s.t('adjustStock'),
+                  onPressed: () =>
+                      context.push('/admin/products/form', extra: product),
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+              ),
+            );
+          }),
       ],
     );
   }

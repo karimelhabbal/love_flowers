@@ -15,7 +15,8 @@ class AdminRepositoryImpl implements AdminRepository {
   final AdminRemoteDataSource _remote;
 
   @override
-  Future<Result<List<ProductEntity>>> getProducts() => runSafe(_remote.getProducts);
+  Future<Result<List<ProductEntity>>> getProducts() =>
+      runSafe(_remote.getProducts);
 
   @override
   Future<Result<ProductEntity>> saveProduct(ProductEntity product) =>
@@ -41,8 +42,10 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<Result<List<OrderEntity>>> getOrders() => runSafe(_remote.getOrders);
 
   @override
-  Future<Result<OrderEntity>> setOrderStatus(String orderId, OrderStatus status) =>
-      runSafe(() => _remote.setOrderStatus(orderId, status));
+  Future<Result<OrderEntity>> setOrderStatus(
+    String orderId,
+    OrderStatus status,
+  ) => runSafe(() => _remote.setOrderStatus(orderId, status));
 
   @override
   Future<Result<List<AppUser>>> getCustomers() => runSafe(_remote.getCustomers);
@@ -57,7 +60,14 @@ class AdminRepositoryImpl implements AdminRepository {
       runSafe(_remote.getFlowerStock);
 
   @override
-  Future<Result<List<DeliveryZoneEntity>>> getZones() => runSafe(_remote.getZones);
+  Future<Result<FlowerStockEntity>> updateFlowerStockQuantity(
+    String id,
+    int quantity,
+  ) => runSafe(() => _remote.updateFlowerStockQuantity(id, quantity));
+
+  @override
+  Future<Result<List<DeliveryZoneEntity>>> getZones() =>
+      runSafe(_remote.getZones);
 
   @override
   Future<Result<DeliveryZoneEntity>> saveZone(DeliveryZoneEntity zone) =>

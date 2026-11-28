@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/responsive_grid.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../domain/entities/category.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 
@@ -25,6 +28,20 @@ class CategoriesPage extends StatelessWidget {
 
 class _CategoriesView extends StatelessWidget {
   const _CategoriesView();
+
+  String _fallbackAsset(CategoryEntity category) {
+    final name = '${category.nameEn} ${category.nameAr}'.toLowerCase();
+    if (name.contains('gift') || name.contains('هدايا')) {
+      return AppConstants.redVelvetRosesAsset;
+    }
+    if (name.contains('occasion') || name.contains('مناسبات')) {
+      return AppConstants.pastelBouquetAsset;
+    }
+    if (name.contains('rose') || name.contains('ورد')) {
+      return AppConstants.redVelvetRosesAsset;
+    }
+    return AppConstants.whiteRoseBouquetAsset;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +87,7 @@ class _CategoriesView extends StatelessWidget {
                           url: category.imageUrl,
                           width: double.infinity,
                           fit: BoxFit.cover,
+                          fallbackAsset: _fallbackAsset(category),
                         ),
                       ),
                       Padding(
@@ -83,11 +101,7 @@ class _CategoriesView extends StatelessWidget {
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                             ),
-                            const Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 14,
-                              color: AppColors.sage,
-                            ),
+                            Icon(DirectionalIcons.forward(context), size: 14),
                           ],
                         ),
                       ),

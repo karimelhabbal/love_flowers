@@ -117,6 +117,28 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
+  Future<bool> updateFlowerStockQuantity(String id, int quantity) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.updateFlowerStockQuantity(id, quantity);
+    return result.fold(
+      (updated) {
+        final stock =
+            state.flowerStock
+                .map((item) => item.id == updated.id ? updated : item)
+                .toList()
+              ..sort((a, b) => a.quantity.compareTo(b.quantity));
+        emit(state.copyWith(status: AdminStatus.ready, flowerStock: stock));
+        return true;
+      },
+      (failure) {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
   Future<void> loadZones() async {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await _repository.getZones();

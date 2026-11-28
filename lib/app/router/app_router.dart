@@ -77,6 +77,7 @@ abstract final class AppRoutes {
   static const adminCustomers = '/admin/customers';
   static const adminInventory = '/admin/inventory';
   static const adminDelivery = '/admin/delivery';
+  static const adminBespokeOrders = '/admin/bespoke-orders';
 }
 
 class AppRouter {
@@ -207,9 +208,8 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.orderDetails,
-          builder: (context, state) => OrderDetailsPage(
-            orderId: state.pathParameters['orderId'] ?? '',
-          ),
+          builder: (context, state) =>
+              OrderDetailsPage(orderId: state.pathParameters['orderId'] ?? ''),
         ),
         GoRoute(
           path: AppRoutes.legacyOrderDetails,
@@ -281,6 +281,10 @@ class AppRouter {
           builder: (context, state) => const AdminPage(initialTabIndex: 6),
         ),
         GoRoute(
+          path: AppRoutes.adminBespokeOrders,
+          builder: (context, state) => const AdminPage(initialTabIndex: 7),
+        ),
+        GoRoute(
           path: AppRoutes.admin,
           builder: (context, state) => const AdminPage(),
         ),
@@ -312,12 +316,10 @@ class AppRouter {
         : null;
 
     // A session without a profile has no trustworthy role: stop safely.
-    if (auth.status == AuthStatus.profileMissing &&
-        path != '/account-issue') {
+    if (auth.status == AuthStatus.profileMissing && path != '/account-issue') {
       return '/account-issue';
     }
-    if (path == '/account-issue' &&
-        auth.status != AuthStatus.profileMissing) {
+    if (path == '/account-issue' && auth.status != AuthStatus.profileMissing) {
       return AppRoutes.home;
     }
     if (requiresLogin && auth.status == AuthStatus.unauthenticated) {
