@@ -6,6 +6,8 @@ abstract final class AppConstants {
   static const String appName = 'Love Flowers';
   static const String appNameAr = 'زهور الحب';
   static const String packageId = 'com.loveflowers.app';
+  static const String authRedirectUrl =
+      'com.loveflowers.app://reset-password';
 
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',

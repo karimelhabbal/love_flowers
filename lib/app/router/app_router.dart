@@ -73,6 +73,7 @@ abstract final class AppRoutes {
   static const adminProductForm = '/admin/products/form';
   static const adminCategories = '/admin/categories';
   static const adminOrders = '/admin/orders';
+  static const adminOrderDetail = '/admin/orders/:orderId';
   static const adminCustomers = '/admin/customers';
   static const adminInventory = '/admin/inventory';
   static const adminDelivery = '/admin/delivery';
@@ -259,6 +260,13 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.adminOrders,
           builder: (context, state) => const AdminPage(initialTabIndex: 3),
+        ),
+        GoRoute(
+          path: AppRoutes.adminOrderDetail,
+          builder: (context, state) => AdminPage(
+            initialTabIndex: 3,
+            selectedOrderId: state.pathParameters['orderId'],
+          ),
         ),
         GoRoute(
           path: AppRoutes.adminCustomers,

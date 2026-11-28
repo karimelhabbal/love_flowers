@@ -10,6 +10,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/product_card.dart';
 import '../../../../core/widgets/responsive_grid.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -76,22 +77,23 @@ class _HomeView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: s.t('myAccount'),
-          onPressed: () => context.go('/profile'),
-          icon: const Icon(Icons.person_outline_rounded),
+          tooltip: s.t('addresses'),
+          onPressed: () => context.go('/addresses'),
+          icon: const Icon(Icons.location_on_outlined),
         ),
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.location_on_outlined, size: 18),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                s.t('deliveryTo'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+            Text(
+              s.t('appName'),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(
+              s.t('deliveryEstimate'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.sageFoliage,
+                  ),
             ),
           ],
         ),
@@ -111,7 +113,20 @@ class _HomeView extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          IconButton(
+            tooltip: s.t('myAccount'),
+            onPressed: () => context.go('/profile'),
+            icon: CircleAvatar(
+              radius: 15,
+              backgroundColor: AppColors.forest,
+              child: const Icon(
+                Icons.person_outline_rounded,
+                size: 18,
+                color: AppColors.white,
+              ),
+            ),
+          ),
+          const SizedBox(width: 2),
         ],
       ),
       body: BlocBuilder<HomeCubit, HomeState>(
@@ -432,8 +447,8 @@ class _HeroCardState extends State<_HeroCard> {
                               children: [
                                 Text(s.t('shopNow')),
                                 const SizedBox(width: 8),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
+                                Icon(
+                                  DirectionalIcons.forward(context),
                                   size: 18,
                                 ),
                               ],
@@ -583,11 +598,14 @@ class _BespokeBuilderBanner extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
-                    FilledButton.tonalIcon(
-                      onPressed: onTap,
-                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                      label: Text(s.t('customizeBouquet')),
-                    ),
+                      FilledButton.tonalIcon(
+                        onPressed: onTap,
+                        icon: Icon(
+                          DirectionalIcons.forward(context),
+                          size: 18,
+                        ),
+                        label: Text(s.t('customizeBouquet')),
+                      ),
                   ],
                 ),
               ),

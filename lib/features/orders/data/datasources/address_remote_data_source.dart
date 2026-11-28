@@ -37,20 +37,22 @@ class AddressRemoteDataSource {
   /// Only active zones belonging to active branches can be used by
   /// checkout_cart. Clients must not guess fees or minimums.
   Future<List<DeliveryZoneEntity>> getZones() async {
-    final branches = await _db
+    // checkout_cart resolves the store's single default branch. Zones from
+    // any other branch would be stored on the address but rejected at
+    // checkout, so only the default branch is selectable here.
+    final branch = await _db
         .from('branches')
         .select('id')
-        .eq('is_active', true);
-    final branchIds = branches
-        .map((row) => (row as Map)['id'] as String? ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    if (branchIds.isEmpty) return const <DeliveryZoneEntity>[];
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .limit(1)
+        .maybeSingle();
+    final branchId = branch?['id'] as String?;
+    if (branchId == null) return const <DeliveryZoneEntity>[];
     final rows = await _db
         .from('delivery_zones')
         .select('*')
-        .inFilter('branch_id', branchIds)
+        .eq('branch_id', branchId)
         .eq('is_active', true)
         .order('sort_order');
     return rows

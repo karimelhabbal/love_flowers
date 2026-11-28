@@ -115,6 +115,32 @@ class _CartPageState extends State<CartPage> {
 
           return Column(
             children: [
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.local_shipping_outlined,
+                      color: AppColors.forest,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        s.t('deliveryEstimate'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppColors.forest,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.all(18),
@@ -323,8 +349,14 @@ class _Summary extends StatelessWidget {
             bold: true,
           ),
           const SizedBox(height: 14),
-          ElevatedButton(
+          FilledButton(
             onPressed: onCheckout,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.forest,
+              foregroundColor: AppColors.white,
+              shape: const StadiumBorder(),
+              minimumSize: const Size.fromHeight(52),
+            ),
             child: Text(s.t('proceedCheckout')),
           ),
         ],

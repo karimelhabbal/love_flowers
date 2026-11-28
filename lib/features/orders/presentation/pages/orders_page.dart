@@ -19,10 +19,24 @@ class OrdersPage extends StatefulWidget {
 }
 
 class _OrdersPageState extends State<OrdersPage> {
+  int _tab = 0;
+
   @override
   void initState() {
     super.initState();
     di.sl<OrdersCubit>().load();
+  }
+
+  List<OrderEntity> _filtered(List<OrderEntity> orders) {
+    if (_tab == 0) return orders;
+    return orders.where((order) {
+      return _tab == 1
+          ? order.status == OrderStatus.pending ||
+              order.status == OrderStatus.confirmed
+          : order.status == OrderStatus.preparing ||
+              order.status == OrderStatus.ready ||
+              order.status == OrderStatus.outForDelivery;
+    }).toList();
   }
 
   @override
@@ -51,14 +65,51 @@ class _OrdersPageState extends State<OrdersPage> {
               onAction: () => context.go('/shop'),
             );
           }
-          return RefreshIndicator(
-            onRefresh: () => di.sl<OrdersCubit>().load(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(18),
-              itemCount: state.orders.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final order = state.orders[index];
+          final orders = _filtered(state.orders);
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _StatusChip(
+                        label: '${s.t('allOrders')} (${state.orders.length})',
+                        selected: _tab == 0,
+                        onTap: () => setState(() => _tab = 0),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _StatusChip(
+                        label: '${s.t('pendingOrders')} (${state.orders.where((o) => o.status == OrderStatus.pending || o.status == OrderStatus.confirmed).length})',
+                        selected: _tab == 1,
+                        onTap: () => setState(() => _tab = 1),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _StatusChip(
+                        label: '${s.t('preparingOrders')} (${state.orders.where((o) => o.status == OrderStatus.preparing || o.status == OrderStatus.ready || o.status == OrderStatus.outForDelivery).length})',
+                        selected: _tab == 2,
+                        onTap: () => setState(() => _tab = 2),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: orders.isEmpty
+                    ? Center(child: Text(s.t('noMatchingOrders')))
+                    : RefreshIndicator(
+                        onRefresh: () => di.sl<OrdersCubit>().load(),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(18),
+                          itemCount: orders.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final order = orders[index];
                 return Card(
                   child: InkWell(
                     onTap: () => context.push('/orders/${order.id}'),
@@ -122,15 +173,56 @@ class _OrdersPageState extends State<OrdersPage> {
                               ),
                             ],
                           ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
-          );
+          ],
+        );
         },
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: FilterChip(
+        label: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 12,
+            color: selected ? AppColors.white : AppColors.forest,
+          ),
+        ),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        shape: const StadiumBorder(),
+        backgroundColor: AppColors.white,
+        selectedColor: AppColors.forest,
+        side: BorderSide(
+          color: selected ? AppColors.forest : AppColors.sand,
+        ),
       ),
     );
   }

@@ -134,6 +134,13 @@ class _OrderDetailsView extends StatelessWidget {
                                         '${item.quantity} × ${s.money(item.unitPrice)}',
                                         style: Theme.of(context).textTheme.bodySmall,
                                       ),
+                                      for (final line in item.customizationLines)
+                                        Text(
+                                          '• $line',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
+                                        ),
                                       if (item.giftMessage.isNotEmpty)
                                         Text(
                                           item.giftMessage,
@@ -151,6 +158,11 @@ class _OrderDetailsView extends StatelessWidget {
                         ),
                         const Divider(),
                         _SummaryRow(label: s.t('subtotal'), value: s.money(order.subtotal)),
+                        if (order.discount > 0)
+                          _SummaryRow(
+                            label: s.t('discount'),
+                            value: '- ${s.money(order.discount)}',
+                          ),
                         _SummaryRow(label: s.t('shipping'), value: s.money(order.deliveryFee)),
                         _SummaryRow(
                           label: s.t('total'),

@@ -19,7 +19,8 @@ class OrdersRemoteDataSource {
   }
 
   static const _orderSelect =
-      '*, order_items(*), order_status_history(*)';
+      '*, order_items(*, order_item_options(*), order_item_flowers(*), '
+      'order_item_addons(*)), order_status_history(*)';
 
   /// All amounts and stock reservations are computed by this RPC on the
   /// server. The client only sends identifiers and delivery preferences.

@@ -7,6 +7,7 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../../domain/entities/flower_stock.dart';
 
 class AdminRemoteDataSource {
   AdminRemoteDataSource(this._client, this._decorator);
@@ -218,7 +219,8 @@ class AdminRemoteDataSource {
     final rows = await _db
         .from('orders')
         .select(
-          '*, order_items(*), order_status_history(*)',
+          '*, order_items(*, order_item_options(*), order_item_flowers(*), '
+          'order_item_addons(*)), order_status_history(*)',
         )
         .order('created_at', ascending: false);
     return rows
@@ -238,7 +240,10 @@ class AdminRemoteDataSource {
     );
     final row = await _db
         .from('orders')
-        .select('*, order_items(*), order_status_history(*)')
+        .select(
+          '*, order_items(*, order_item_options(*), order_item_flowers(*), '
+          'order_item_addons(*)), order_status_history(*)',
+        )
         .eq('id', orderId)
         .single();
     return OrderEntity.fromMap(Map<String, dynamic>.from(row));
@@ -316,6 +321,28 @@ class AdminRemoteDataSource {
         .from('delivery_zones')
         .update(<String, dynamic>{'is_active': false})
         .eq('id', id);
+  }
+
+  /// Live stem availability for the store's default branch.
+  Future<List<FlowerStockEntity>> getFlowerStock() async {
+    await _ensureAdmin();
+    final branch = await _db
+        .from('branches')
+        .select('id')
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .limit(1)
+        .maybeSingle();
+    final branchId = branch?['id'] as String?;
+    if (branchId == null) return const <FlowerStockEntity>[];
+    final rows = await _db
+        .from('branch_flower_inventory')
+        .select('*, flower_types(name_ar, name_en)')
+        .eq('branch_id', branchId)
+        .order('quantity');
+    return rows
+        .map((row) => FlowerStockEntity.fromMap(Map<String, dynamic>.from(row)))
+        .toList();
   }
 
   Future<Map<String, num>> getDashboardStats() async {

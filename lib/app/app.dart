@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../admin/presentation/cubit/admin_cubit.dart';
+import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/cubit/auth_cubit.dart';
 import '../features/cart/presentation/cubit/cart_cubit.dart';
 import '../features/favorites/presentation/cubit/favorites_cubit.dart';
@@ -16,8 +19,31 @@ import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_cubit.dart';
 
-class LoveFlowersApp extends StatelessWidget {
+class LoveFlowersApp extends StatefulWidget {
   const LoveFlowersApp({super.key});
+
+  @override
+  State<LoveFlowersApp> createState() => _LoveFlowersAppState();
+}
+
+class _LoveFlowersAppState extends State<LoveFlowersApp> {
+  StreamSubscription<bool>? _recoverySubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _recoverySubscription = sl<AuthRepository>().passwordRecoveryEvents.listen(
+      (recovering) {
+        if (recovering) sl<AppRouter>().router.go(AppRoutes.resetPassword);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _recoverySubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

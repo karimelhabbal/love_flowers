@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/product_card.dart';
-import '../../../../core/widgets/responsive_grid.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
@@ -152,23 +153,109 @@ class _ListingView extends StatelessWidget {
           }
           return RefreshIndicator(
             onRefresh: () => context.read<ProductListingCubit>().refresh(),
-            child: ResponsiveGridView(
-              itemCount: state.products.length,
-              itemBuilder: (context, index) {
-                final product = state.products[index];
-                return BlocBuilder<FavoritesCubit, FavoritesState>(
-                  builder: (context, favorites) => ProductCard(
-                    product: product,
-                    isFavorite: favorites.isFavorite(product.id),
-                    onTap: () => context.push('/product/${product.id}'),
-                    onFavorite: () => _toggleFavorite(context, product.id),
-                    onAdd: () => _addToCart(context, product.id),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: _FilterBar(
+                    count: state.products.length,
+                    onFilter: () => _showFilters(context),
+                    onClear: () => context.read<ProductListingCubit>().load(
+                          categoryId: null,
+                          query: '',
+                          clearCategory: true,
+                        ),
                   ),
-                );
-              },
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+                  sliver: SliverGrid(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final product = state.products[index];
+                        return BlocBuilder<FavoritesCubit, FavoritesState>(
+                          builder: (context, favorites) => ProductCard(
+                            product: product,
+                            isFavorite: favorites.isFavorite(product.id),
+                            onTap: () => context.push('/product/${product.id}'),
+                            onFavorite: () =>
+                                _toggleFavorite(context, product.id),
+                            onAdd: () => _addToCart(context, product.id),
+                          ),
+                        );
+                      },
+                      childCount: state.products.length,
+                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 210,
+                      mainAxisExtent: 296,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.count,
+    required this.onFilter,
+    required this.onClear,
+  });
+
+  final int count;
+  final VoidCallback onFilter;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton(
+              onPressed: onFilter,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.forest,
+                foregroundColor: AppColors.white,
+                shape: const StadiumBorder(),
+                minimumSize: const Size.fromHeight(46),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.tune_rounded, size: 18),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      '${s.t('showResults')} $count ${s.t('matchingResults')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(DirectionalIcons.forward(context), size: 18),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          ActionChip(
+            label: Text(s.t('all')),
+            onPressed: onClear,
+            shape: const StadiumBorder(),
+          ),
+        ],
       ),
     );
   }

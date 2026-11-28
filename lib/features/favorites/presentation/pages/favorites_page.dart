@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/widgets/product_card.dart';
-import '../../../../core/widgets/responsive_grid.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
@@ -55,6 +55,119 @@ class _FavoritesPageState extends State<FavoritesPage> {
               onAction: () => context.go('/shop'),
             );
           }
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.auto_awesome_rounded,
+                              color: AppColors.forest,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.t('seasonGuarantee'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(color: AppColors.forest),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    s.t('seasonGuaranteeBody'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(color: AppColors.forest),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          Text(
+                            '${s.t('listCount')} (${state.products.length})',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const Spacer(),
+                          Text(
+                            s.t('sortNewest'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.all(10),
+                sliver: SliverGrid(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final product = state.products[index];
+                      return ProductCard(
+                        product: product,
+                        isFavorite: true,
+                        onTap: () => context.push('/product/${product.id}'),
+                        onFavorite: () async {
+                          await di.sl<FavoritesCubit>().toggle(product.id);
+                          di.sl<FavoritesCubit>().loadProducts();
+                        },
+                        onAdd: () async {
+                          if (!context.read<AuthCubit>().state.isAuthenticated) {
+                            goToLogin(context);
+                            return;
+                          }
+                          final ok = await di.sl<CartCubit>()
+                              .add(productId: product.id);
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                s.t(ok ? 'success' : 'errorGeneric'),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    childCount: state.products.length,
+                  ),
+                  gridDelegate:
+                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 210,
+                    mainAxisExtent: 296,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                ),
+              ),
+            ],
+          );
+          /* legacy grid
           return ResponsiveGridView(
             itemCount: state.products.length,
             itemBuilder: (context, index) {
@@ -83,6 +196,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
               );
             },
           );
+          // end legacy grid
+          */
         },
       ),
     );

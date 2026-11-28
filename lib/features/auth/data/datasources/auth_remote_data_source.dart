@@ -27,6 +27,15 @@ class AuthRemoteDataSource {
     });
   }
 
+  /// Emits when Supabase finishes exchanging a password-recovery deep link.
+  Stream<bool> get passwordRecoveryEvents {
+    final client = _client;
+    if (client == null) return const Stream<bool>.empty();
+    return client.auth.onAuthStateChange.map(
+      (data) => data.event == AuthChangeEvent.passwordRecovery,
+    );
+  }
+
   AppUser? get currentUser {
     final user = _client?.auth.currentUser;
     if (user == null) return null;
@@ -121,8 +130,10 @@ class AuthRemoteDataSource {
     return _withEmail(Map<String, dynamic>.from(row), authUser.email ?? '');
   }
 
-  Future<void> resetPassword(String email) =>
-      _db.auth.resetPasswordForEmail(email.trim());
+  Future<void> resetPassword(String email) => _db.auth.resetPasswordForEmail(
+        email.trim(),
+        redirectTo: AppConstants.authRedirectUrl,
+      );
 
   Future<void> updatePassword(String password) => _db.auth.updateUser(
         UserAttributes(password: password),

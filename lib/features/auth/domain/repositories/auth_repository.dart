@@ -4,6 +4,8 @@ import '../entities/app_user.dart';
 abstract interface class AuthRepository {
   Stream<AppUser?> get authStateChanges;
 
+  Stream<bool> get passwordRecoveryEvents;
+
   AppUser? get currentUser;
 
   Future<bool> get isAdmin;

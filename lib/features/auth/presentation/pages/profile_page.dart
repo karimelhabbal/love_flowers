@@ -97,20 +97,75 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-              Card(
-                child: Column(
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.forest,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
                   children: [
-                    _Tile(
+                    const Icon(
+                      Icons.workspace_premium_outlined,
+                      color: AppColors.goldLight,
+                      size: 30,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.t('loyaltyTitle'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(color: AppColors.white),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            s.t('loyaltyBody'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: AppColors.goldLight),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                s.t('quickAccess'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickCard(
                       icon: Icons.receipt_long_outlined,
                       label: s.t('myOrders'),
                       onTap: () => context.go('/orders'),
                     ),
-                    _Tile(
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _QuickCard(
                       icon: Icons.location_on_outlined,
                       label: s.t('addresses'),
                       onTap: () => context.go('/addresses'),
                     ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Column(
+                  children: [
                     _Tile(
                       icon: Icons.favorite_border_rounded,
                       label: s.t('myFavorites'),
@@ -207,6 +262,45 @@ class ProfilePage extends StatelessWidget {
     }
     name.dispose();
     mobile.dispose();
+  }
+}
+
+class _QuickCard extends StatelessWidget {
+  const _QuickCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: label == AppStrings.of(context).t('myOrders')
+          ? AppColors.blush
+          : AppColors.secondaryContainer,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
+          child: Column(
+            children: [
+              Icon(icon, size: 28, color: AppColors.forest),
+              const SizedBox(height: 10),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

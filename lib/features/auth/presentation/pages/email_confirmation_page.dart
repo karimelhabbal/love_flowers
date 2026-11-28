@@ -107,17 +107,9 @@ class _EmailConfirmationPageState extends State<EmailConfirmationPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _StatusPill(
-                          label: s.t('confirmationWaiting'),
-                          selected: true,
-                        ),
-                        _StatusPill(label: s.t('confirmationComplete')),
-                        _StatusPill(label: s.t('confirmationExpired')),
-                      ],
+                    child: _StatusPill(
+                      label: s.t('confirmationWaiting'),
+                      selected: true,
                     ),
                   ),
                   const SizedBox(height: 32),

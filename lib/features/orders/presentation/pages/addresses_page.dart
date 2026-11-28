@@ -35,10 +35,6 @@ class _AddressesPageState extends State<AddressesPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(s.t('addresses'))),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showEditor(),
-        child: const Icon(Icons.add_rounded),
-      ),
       body: BlocBuilder<AddressCubit, AddressState>(
         builder: (context, state) {
           if (state.status == AddressStatus.loading ||
@@ -51,15 +47,45 @@ class _AddressesPageState extends State<AddressesPage> {
               onRetry: () => di.sl<AddressCubit>().load(),
             );
           }
+          final addButton = Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
+            child: FilledButton.icon(
+              onPressed: () => _showEditor(),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(s.t('addAddress')),
+            ),
+          );
           if (state.addresses.isEmpty) {
-            return EmptyView(
-              title: s.t('addressRequired'),
-              subtitle: s.t('addAddress'),
-              icon: Icons.location_off_outlined,
-              actionLabel: s.t('addAddress'),
-              onAction: () => _showEditor(),
+            return Column(
+              children: [
+                addButton,
+                Expanded(
+                  child: EmptyView(
+                    title: s.t('addressRequired'),
+                    subtitle: s.t('addAddress'),
+                    icon: Icons.location_off_outlined,
+                  ),
+                ),
+              ],
             );
           }
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            itemCount: state.addresses.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
+              if (index == 0) return addButton;
+              final address = state.addresses[index - 1];
+              return _AddressCard(
+                address: address,
+                s: s,
+                onEdit: () => _showEditor(address: address),
+                onDelete: () => di.sl<AddressCubit>().remove(address.id),
+                onDefault: () => di.sl<AddressCubit>().setDefault(address.id),
+              );
+            },
+          );
+          /* legacy list
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 90),
             itemCount: state.addresses.length,
@@ -134,7 +160,106 @@ class _AddressesPageState extends State<AddressesPage> {
               );
             },
           );
+          // end legacy list
+          */
         },
+      ),
+    );
+  }
+}
+
+class _AddressCard extends StatelessWidget {
+  const _AddressCard({
+    required this.address,
+    required this.s,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onDefault,
+  });
+
+  final AddressEntity address;
+  final AppStrings s;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final VoidCallback onDefault;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: AppColors.blush,
+                child: Icon(
+                  Icons.location_on_outlined,
+                  size: 19,
+                  color: AppColors.sage,
+                ),
+              ),
+              title: Row(
+                children: [
+                  Text(
+                    address.label,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(width: 8),
+                  if (address.isDefault)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.forest,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        s.t('defaultAddress'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              subtitle: Text(
+                '${address.fullName}\n${address.displayLine}\n${address.phone}',
+              ),
+              isThreeLine: true,
+              trailing: Icon(
+                address.isDefault
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                color: AppColors.forest,
+              ),
+              onTap: onDefault,
+            ),
+            const Divider(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(s.t('edit')),
+                ),
+                const SizedBox(width: 6),
+                TextButton.icon(
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: Text(s.t('delete')),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -217,9 +342,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
     if (!_formKey.currentState!.validate()) return;
     final zoneId = state.zones.any((zone) => zone.id == _zoneId)
         ? _zoneId
-        : state.zones.isEmpty
-        ? null
-        : state.zones.first.id;
+        : null;
     if (zoneId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -284,9 +407,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
             (zone) => zone.id == _zoneId,
           )
               ? _zoneId
-              : state.zones.isEmpty
-              ? null
-              : state.zones.first.id;
+              : null;
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),

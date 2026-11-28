@@ -38,6 +38,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     final ok = await di.sl<AuthCubit>().updatePassword(_password.text);
     if (!mounted) return;
     if (ok) {
+      // A recovery session must not remain signed in after the password is
+      // changed; sign out so the new password is actually required.
+      await di.sl<AuthCubit>().signOut();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(s.t('passwordUpdated'))),
       );

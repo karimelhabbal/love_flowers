@@ -56,6 +56,7 @@ class OrderItemEntity extends Equatable {
     this.sku = '',
     this.giftMessage = '',
     this.giftWrap = false,
+    this.customizationLines = const [],
   });
 
   final String id;
@@ -69,6 +70,10 @@ class OrderItemEntity extends Equatable {
   final String sku;
   final String giftMessage;
   final bool giftWrap;
+
+  /// Immutable snapshots saved at checkout by order_item_options / flowers /
+  /// addons. Each value is already localized for display.
+  final List<String> customizationLines;
 
   String name(bool isArabic) => isArabic ? productNameAr : productNameEn;
   double get computedLineTotal =>
@@ -86,6 +91,7 @@ class OrderItemEntity extends Equatable {
         lineTotal,
         giftMessage,
         giftWrap,
+        customizationLines,
       ];
 
   factory OrderItemEntity.fromMap(Map<String, dynamic> map) {
@@ -95,6 +101,29 @@ class OrderItemEntity extends Equatable {
     String image = '';
     if (images is List && images.isNotEmpty && images.first is String) {
       image = images.first as String;
+    }
+
+    final lines = <String>[];
+    for (final value in map['order_item_options'] ?? const []) {
+      if (value is! Map) continue;
+      final name = value['option_name_ar'] ?? value['option_name_en'];
+      if (name is String && name.trim().isNotEmpty) lines.add(name.trim());
+    }
+    for (final value in map['order_item_flowers'] ?? const []) {
+      if (value is! Map) continue;
+      final name = value['flower_name_ar'] ?? value['flower_name_en'];
+      final qty = (value['quantity'] as num?)?.toInt() ?? 0;
+      if (name is String && name.trim().isNotEmpty) {
+        lines.add('$name × $qty');
+      }
+    }
+    for (final value in map['order_item_addons'] ?? const []) {
+      if (value is! Map) continue;
+      final name = value['addon_name_ar'] ?? value['addon_name_en'];
+      final qty = (value['quantity'] as num?)?.toInt() ?? 0;
+      if (name is String && name.trim().isNotEmpty) {
+        lines.add('$name × $qty');
+      }
     }
 
     return OrderItemEntity(
@@ -115,6 +144,7 @@ class OrderItemEntity extends Equatable {
       sku: map['sku'] as String? ?? '',
       giftMessage: map['gift_message'] as String? ?? '',
       giftWrap: map['gift_wrap'] as bool? ?? false,
+      customizationLines: lines,
     );
   }
 }

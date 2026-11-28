@@ -209,7 +209,6 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
           return Scaffold(
             bottomNavigationBar: _BottomBar(
               onAdd: () => _addToCart(),
-              onBuy: () => _addToCart(goToCart: true),
               enabled: product.inStock,
               total: _liveTotal(state.customization, product.effectivePrice),
             ),
@@ -274,6 +273,26 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                     ),
                   ),
                   actions: [
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.forestDeep.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          '${_imageIndex + 1}/${product.imageUrls.isEmpty ? 1 : product.imageUrls.length}',
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     BlocBuilder<FavoritesCubit, FavoritesState>(
                       builder: (context, favorites) => IconButton(
                         tooltip: s.t(
@@ -375,6 +394,23 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                           ],
                         ),
                         const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Text(
+                              s.t('productDescription'),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const Spacer(),
+                            Text(
+                              s.t('readMore'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: AppColors.sageFoliage),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
                         Text(
                           product.description(s.isArabic).isEmpty
                               ? s.t('flowerCare')
@@ -712,13 +748,11 @@ class _CustomizationSection extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.onAdd,
-    required this.onBuy,
     required this.enabled,
     required this.total,
   });
 
   final VoidCallback onAdd;
-  final VoidCallback onBuy;
   final bool enabled;
   final double total;
 
@@ -760,22 +794,15 @@ class _BottomBar extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: enabled ? onAdd : null,
-                  child: Text(s.t('addToCart')),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: enabled ? onBuy : null,
-                  child: Text(s.t('buyNow')),
-                ),
-              ),
-            ],
+          FilledButton(
+            onPressed: enabled ? onAdd : null,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.forest,
+              foregroundColor: AppColors.white,
+              shape: const StadiumBorder(),
+              minimumSize: const Size.fromHeight(54),
+            ),
+            child: Text(s.t('addToCart')),
           ),
         ],
       ),

@@ -13,6 +13,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Stream<AppUser?> get authStateChanges => _remote.authStateChanges;
 
   @override
+  Stream<bool> get passwordRecoveryEvents => _remote.passwordRecoveryEvents;
+
+  @override
   AppUser? get currentUser => _remote.currentUser;
 
   @override

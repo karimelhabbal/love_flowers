@@ -4,6 +4,7 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../entities/flower_stock.dart';
 
 abstract interface class AdminRepository {
   Future<Result<List<ProductEntity>>> getProducts();
@@ -25,6 +26,8 @@ abstract interface class AdminRepository {
   Future<Result<List<AppUser>>> getCustomers();
 
   Future<Result<Map<String, num>>> getDashboardStats();
+
+  Future<Result<List<FlowerStockEntity>>> getFlowerStock();
 
   Future<Result<List<DeliveryZoneEntity>>> getZones();
 

@@ -69,9 +69,14 @@ class CatalogRemoteDataSource {
         ? await request.order('sort_order').limit(300)
         : await request.range(offset, offset + limit - 1);
 
-    var products = await _decorator.decorate(
-      rows.map((row) => Map<String, dynamic>.from(row)).toList(),
-    );
+    // `request` is dynamic because filters change its concrete type. A
+    // dynamic `.map().toList()` yields List<dynamic>, which cannot be passed
+    // to the decorator. Build an explicitly typed list instead.
+    final mappedRows = <Map<String, dynamic>>[
+      for (final row in (rows as List)) Map<String, dynamic>.from(row as Map),
+    ];
+
+    var products = await _decorator.decorate(mappedRows);
     if (sortByPrice) {
       products.sort((a, b) => sort == ProductSort.priceAsc
           ? a.price.compareTo(b.price)

@@ -5,6 +5,7 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../../domain/entities/flower_stock.dart';
 
 enum AdminStatus { initial, loading, ready, failure, saving }
 
@@ -16,6 +17,7 @@ class AdminState extends Equatable {
     this.orders = const [],
     this.customers = const [],
     this.zones = const [],
+    this.flowerStock = const [],
     this.stats = const {},
     this.message,
   });
@@ -26,6 +28,7 @@ class AdminState extends Equatable {
   final List<OrderEntity> orders;
   final List<AppUser> customers;
   final List<DeliveryZoneEntity> zones;
+  final List<FlowerStockEntity> flowerStock;
   final Map<String, num> stats;
   final String? message;
 
@@ -39,6 +42,7 @@ class AdminState extends Equatable {
     List<OrderEntity>? orders,
     List<AppUser>? customers,
     List<DeliveryZoneEntity>? zones,
+    List<FlowerStockEntity>? flowerStock,
     Map<String, num>? stats,
     String? message,
     bool clearMessage = false,
@@ -50,6 +54,7 @@ class AdminState extends Equatable {
       orders: orders ?? this.orders,
       customers: customers ?? this.customers,
       zones: zones ?? this.zones,
+      flowerStock: flowerStock ?? this.flowerStock,
       stats: stats ?? this.stats,
       message: clearMessage ? null : (message ?? this.message),
     );
@@ -63,6 +68,7 @@ class AdminState extends Equatable {
         orders,
         customers,
         zones,
+        flowerStock,
         stats,
         message,
       ];

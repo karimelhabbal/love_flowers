@@ -16,13 +16,19 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../../domain/entities/flower_stock.dart';
 import '../cubit/admin_cubit.dart';
 import '../cubit/admin_state.dart';
 
 class AdminPage extends StatefulWidget {
-  const AdminPage({super.key, this.initialTabIndex = 0});
+  const AdminPage({
+    super.key,
+    this.initialTabIndex = 0,
+    this.selectedOrderId,
+  });
 
   final int initialTabIndex;
+  final String? selectedOrderId;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
@@ -65,7 +71,7 @@ class _AdminPageState extends State<AdminPage> {
       case 4:
         cubit.loadCustomers();
       case 5:
-        cubit.loadProducts();
+        cubit.loadFlowerStock();
       case 6:
         cubit.loadZones();
     }
@@ -152,9 +158,13 @@ class _AdminPageState extends State<AdminPage> {
                         3 => _AdminOrdersView(
                           orders: state.orders,
                           isSaving: state.status == AdminStatus.saving,
+                          selectedOrderId: widget.selectedOrderId,
                         ),
                         4 => _CustomersView(customers: state.customers),
-                        5 => _InventoryView(products: state.products),
+                        5 => _InventoryView(
+                          products: state.products,
+                          flowerStock: state.flowerStock,
+                        ),
                         _ => _DeliveryView(zones: state.zones),
                       };
                     },
@@ -327,29 +337,58 @@ class _AdminTopBar extends StatelessWidget {
   }
 }
 
-class _DashboardView extends StatelessWidget {
+class _DashboardView extends StatefulWidget {
   const _DashboardView({required this.stats, required this.orders});
 
   final Map<String, num> stats;
   final List<OrderEntity> orders;
 
   @override
+  State<_DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<_DashboardView> {
+  int _range = 0;
+
+  List<OrderEntity> _filteredOrders() {
+    final now = DateTime.now();
+    return widget.orders.where((order) {
+      final created = order.createdAt;
+      if (created == null) return _range == 2;
+      final diff = now.difference(created.toLocal()).inDays;
+      return switch (_range) {
+        0 => diff == 0,
+        1 => diff == 1,
+        _ => diff <= 7,
+      };
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final stats = widget.stats;
+    final orders = _filteredOrders();
+    // KPIs must follow the selected range; showing global totals above a
+    // filtered order list is misleading.
+    final rangeRevenue = orders.fold<double>(
+      0,
+      (sum, order) => sum + order.total,
+    );
     final cards = [
       (
         s.t('revenue'),
-        s.money(stats['revenue'] ?? 0),
+        s.money(rangeRevenue),
         Icons.attach_money_rounded,
       ),
       (
         s.t('totalOrders'),
-        '${stats['orders'] ?? 0}',
+        '${orders.length}',
         Icons.receipt_long_outlined,
       ),
       (
         s.t('totalCustomers'),
-        '${stats['customers'] ?? 0}',
+        '${orders.map((order) => order.customerId).where((id) => id.isNotEmpty).toSet().length}',
         Icons.people_outline_rounded,
       ),
       (
@@ -363,9 +402,30 @@ class _DashboardView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            s.t('dashboard'),
-            style: Theme.of(context).textTheme.headlineMedium,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.t('dashboard'),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              SegmentedButton<int>(
+                segments: [
+                  ButtonSegment(value: 0, label: Text(s.t('today'))),
+                  ButtonSegment(value: 1, label: Text(s.t('yesterday'))),
+                  ButtonSegment(value: 2, label: Text(s.t('last7DaysLabel'))),
+                ],
+                selected: {_range},
+                onSelectionChanged: (value) =>
+                    setState(() => _range = value.first),
+                style: ButtonStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 20),
           Wrap(
@@ -412,6 +472,7 @@ class _DashboardView extends StatelessWidget {
                 : Column(
                     children: orders.take(6).map((order) {
                       return ListTile(
+                        onTap: () => context.go('/admin/orders/${order.id}'),
                         title: Text(
                           '#${order.id.substring(0, order.id.length.clamp(0, 8))}',
                         ),
@@ -801,10 +862,15 @@ class _CategoriesView extends StatelessWidget {
 }
 
 class _AdminOrdersView extends StatefulWidget {
-  const _AdminOrdersView({required this.orders, required this.isSaving});
+  const _AdminOrdersView({
+    required this.orders,
+    required this.isSaving,
+    this.selectedOrderId,
+  });
 
   final List<OrderEntity> orders;
   final bool isSaving;
+  final String? selectedOrderId;
 
   @override
   State<_AdminOrdersView> createState() => _AdminOrdersViewState();
@@ -813,13 +879,17 @@ class _AdminOrdersView extends StatefulWidget {
 class _AdminOrdersViewState extends State<_AdminOrdersView> {
   final _searchController = TextEditingController();
   OrderStatus? _statusFilter;
-  String? _selectedOrderId;
+  late String? _selectedOrderId = widget.selectedOrderId;
 
   @override
   void didUpdateWidget(covariant _AdminOrdersView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_selectedOrderId != null &&
-        !widget.orders.any((order) => order.id == _selectedOrderId)) {
+    if (widget.selectedOrderId != oldWidget.selectedOrderId) {
+      _selectedOrderId = widget.selectedOrderId;
+    }
+    final selected = _selectedOrderId;
+    if (selected != null &&
+        !widget.orders.any((order) => order.id == selected)) {
       _selectedOrderId = null;
     }
   }
@@ -1216,8 +1286,20 @@ class _AdminOrderDetailsPanelState extends State<_AdminOrderDetailsPanel> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: Text(
-                                  '${item.name(s.isArabic)} × ${item.quantity}',
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${item.name(s.isArabic)} × ${item.quantity}',
+                                    ),
+                                    for (final line in item.customizationLines)
+                                      Text(
+                                        '• $line',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1629,9 +1711,13 @@ class _DeliveryView extends StatelessWidget {
 }
 
 class _InventoryView extends StatefulWidget {
-  const _InventoryView({required this.products});
+  const _InventoryView({
+    required this.products,
+    required this.flowerStock,
+  });
 
   final List<ProductEntity> products;
+  final List<FlowerStockEntity> flowerStock;
 
   @override
   State<_InventoryView> createState() => _InventoryViewState();
@@ -1736,6 +1822,36 @@ class _InventoryViewState extends State<_InventoryView> {
                 selected: _lowStockOnly,
                 onSelected: (value) => setState(() => _lowStockOnly = value),
               ),
+              const SizedBox(height: 18),
+              Text(
+                s.t('flowerStock'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              if (widget.flowerStock.isEmpty)
+                Text(
+                  s.t('noFlowerStock'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                )
+              else
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: widget.flowerStock.map((stem) {
+                    return Chip(
+                      avatar: const Icon(
+                        Icons.local_florist_outlined,
+                        size: 16,
+                      ),
+                      label: Text(
+                        '${stem.name(s.isArabic)} · ${stem.available}',
+                      ),
+                      backgroundColor: stem.available <= 5
+                          ? AppColors.blush
+                          : AppColors.secondaryContainer,
+                    );
+                  }).toList(),
+                ),
             ],
           ),
         ),
