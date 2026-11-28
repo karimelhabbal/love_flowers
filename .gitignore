@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Large review builds live on the client review page, not in git history.
+client_review/*.apk
+
+# Local AI tooling state
+.workbuddy-ai/

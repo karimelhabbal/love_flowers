@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
-import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/directional_icons.dart';

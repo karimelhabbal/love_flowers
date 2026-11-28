@@ -33,38 +33,14 @@ abstract final class AppConstants {
   static const String currencyCode = 'EGP';
   static const String currencySymbol = 'ج.م';
 
-  static const String lightLogoAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/love_flowers_logo_light_version/'
-      'screen.png';
-  static const String darkLogoAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/love_flowers_logo_dark_version/'
-      'screen.png';
-  static const String officialAppIconAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/love_flowers_official_app_icon/'
-      'screen.png';
+  static const String lightLogoAsset = 'assets/images/logo_light.png';
+  static const String darkLogoAsset = 'assets/images/logo_dark.png';
+  static const String officialAppIconAsset = 'assets/images/app_icon.png';
   static const String whiteRoseBouquetAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/'
-      'luxury_bespoke_boutique_florist_bouquet_with_white_garden_roses_peonies/'
-      'screen.png';
-  static const String orchidArrangementAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/'
-      'minimalist_glass_vase_arrangement_with_exotic_white_orchids_and_fresh_greenery/'
-      'screen.png';
-  static const String redVelvetRosesAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/'
-      'exquisite_deep_red_velvet_roses_arrangement_in_matte_black_box_with_emerald/'
-      'screen.png';
-  static const String pastelBouquetAsset =
-      'design_handoff/stitch_love_flowers_e_commerce_platform _screens/'
-      'stitch_love_flowers_e_commerce_platform/'
-      'elegant_pastel_pink_tulip_and_peony_bouquet_in_cream_wrap_luxury_florist/'
-      'screen.png';
+      'assets/images/bouquet_white_roses.png';
+  static const String orchidArrangementAsset = 'assets/images/orchids.png';
+  static const String redVelvetRosesAsset = 'assets/images/roses_red.png';
+  static const String pastelBouquetAsset = 'assets/images/bouquet_pastel.png';
 
   /// UI fallback shown before a delivery zone is resolved by the server.
   static const double defaultDeliveryFee = 0.0;
