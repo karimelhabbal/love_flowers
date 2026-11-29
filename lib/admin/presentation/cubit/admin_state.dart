@@ -62,14 +62,14 @@ class AdminState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        products,
-        categories,
-        orders,
-        customers,
-        zones,
-        flowerStock,
-        stats,
-        message,
-      ];
+    status,
+    products,
+    categories,
+    orders,
+    customers,
+    zones,
+    flowerStock,
+    stats,
+    message,
+  ];
 }

@@ -189,11 +189,66 @@ class _AdminOrdersViewState extends State<AdminOrdersView> {
                     children: [
                       Expanded(
                         flex: 6,
-                        child: AdminOrderList(
-                          orders: filtered,
-                          selectedOrderId: selectedOrder?.id,
-                          onSelect: (order) =>
-                              _openOrderDetails(context, order, true),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceLow,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      s.t('orderNumber'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 3,
+                                    child: Text(
+                                      s.t('customer'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      s.t('total'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      s.t('orderStatus'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Expanded(
+                              child: AdminOrderList(
+                                orders: filtered,
+                                selectedOrderId: selectedOrder?.id,
+                                onSelect: (order) =>
+                                    _openOrderDetails(context, order, true),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 14),

@@ -62,16 +62,19 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
               order.status == OrderStatus.ready,
         )
         .toList();
+    final cashOrders = orders
+        .where((order) => order.paymentMethod == 'cash_on_delivery')
+        .length;
     final cards = [
-      (s.t('revenue'), s.money(rangeRevenue), Icons.attach_money_rounded),
-      (s.t('totalOrders'), '${orders.length}', Icons.receipt_long_outlined),
+      (s.t('salesToday'), s.money(rangeRevenue), Icons.attach_money_rounded),
       (
         s.t('preparingOrders'),
         '${preparingOrders.length}',
         Icons.hourglass_top_rounded,
       ),
+      (s.t('cashOrders'), '$cashOrders', Icons.payments_outlined),
       (
-        s.t('lowStock'),
+        s.t('lowStockItems'),
         '${stats['lowStock'] ?? 0}',
         Icons.warning_amber_rounded,
       ),
@@ -165,29 +168,177 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           ),
           const SizedBox(height: 16),
           const ColdStorageSopCard(),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           Text(
-            s.t('recentOrders'),
+            s.t('quickActions'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _QuickAction(
+                icon: Icons.receipt_long_outlined,
+                label: s.t('orders'),
+                onTap: () => context.go('/admin/orders'),
+              ),
+              _QuickAction(
+                icon: Icons.local_florist_outlined,
+                label: s.t('products'),
+                onTap: () => context.go('/admin/products'),
+              ),
+              _QuickAction(
+                icon: Icons.inventory_2_outlined,
+                label: s.t('flowerStock'),
+                onTap: () => context.go('/admin/inventory'),
+              ),
+              _QuickAction(
+                icon: Icons.auto_awesome_outlined,
+                label: s.t('bespokeOrders'),
+                onTap: () => context.go('/admin/bespoke-orders'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.t('recentOrders'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.go('/admin/orders'),
+                child: Text(s.t('viewAll')),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: orders.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(28),
                     child: Text(s.t('noOrders')),
                   )
                 : Column(
-                    children: orders.take(6).map((order) {
-                      return ListTile(
-                        onTap: () => context.go('/admin/orders/${order.id}'),
-                        title: Text(
-                          '#${order.id.substring(0, order.id.length.clamp(0, 8))}',
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
                         ),
-                        subtitle: Text(s.t(order.status.labelKey)),
-                        trailing: Text(s.money(order.total)),
-                      );
-                    }).toList(),
+                        color: AppColors.surfaceLow,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                s.t('orderNumber'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                s.t('customer'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                s.t('total'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                s.t('orderStatus'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ...orders.take(6).map((order) {
+                        final number = order.orderNumber.isNotEmpty
+                            ? order.orderNumber
+                            : order.id.substring(
+                                0,
+                                order.id.length.clamp(0, 8),
+                              );
+                        return InkWell(
+                          onTap: () => context.go('/admin/orders/${order.id}'),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    '#$number',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge,
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    order.customerName.isEmpty
+                                        ? order.customerPhone
+                                        : order.customerName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    s.money(order.total),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.secondaryContainer
+                                            .withValues(alpha: 0.55),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        s.t(order.status.labelKey),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColors.forestDark,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
           ),
         ],
@@ -236,7 +387,7 @@ class _OrdersVolumeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              s.t('ordersByPeriod'),
+              s.t('ordersHourly'),
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
@@ -353,6 +504,41 @@ class _OrdersVolumePainter extends CustomPainter {
       oldDelegate.lineColor != lineColor ||
       oldDelegate.fillColor != fillColor ||
       oldDelegate.gridColor != gridColor;
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceLow,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: AppColors.forest),
+              const SizedBox(width: 8),
+              Text(label, style: Theme.of(context).textTheme.labelLarge),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _WorkstationCard extends StatelessWidget {

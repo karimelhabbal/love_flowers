@@ -159,59 +159,235 @@ class AdminProductsView extends StatelessWidget {
                         subtitle: s.t('addProduct'),
                         icon: Icons.local_florist_outlined,
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          20,
-                          0,
-                          20,
-                          20,
-                        ),
-                        itemCount: filteredProducts.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final product = filteredProducts[index];
-                          return Card(
-                            child: ListTile(
-                              leading: AppImage(
-                                url: product.coverImage ?? '',
-                                width: 56,
-                                height: 56,
-                                borderRadius: 10,
+                    : Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              20,
+                              0,
+                              20,
+                              8,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
                               ),
-                              title: Text(product.name(s.isArabic)),
-                              subtitle: Text(
-                                '${product.categoryName(s.isArabic)} · '
-                                '${s.money(product.effectivePrice)} · '
-                                '${s.t('stock')}: ${product.stock}',
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceLow,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              child: Row(
                                 children: [
-                                  IconButton(
-                                    onPressed: () =>
-                                        _editor(context, product: product),
-                                    icon: const Icon(
-                                      Icons.edit_outlined,
-                                      size: 18,
+                                  Expanded(
+                                    flex: 4,
+                                    child: Text(
+                                      s.t('products'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     ),
-                                    tooltip: s.t('edit'),
                                   ),
-                                  IconButton(
-                                    onPressed: () => di
-                                        .sl<AdminCubit>()
-                                        .deleteProduct(product.id),
-                                    icon: const Icon(
-                                      Icons.archive_outlined,
-                                      size: 18,
-                                      color: AppColors.danger,
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      s.t('category'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     ),
-                                    tooltip: s.t('archive'),
                                   ),
+                                  Expanded(
+                                    child: Text(
+                                      s.t('price'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      s.t('stock'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      s.t('status'),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 84),
                                 ],
                               ),
                             ),
-                          );
-                        },
+                          ),
+                          Expanded(
+                            child: ListView.separated(
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                20,
+                                0,
+                                20,
+                                20,
+                              ),
+                              itemCount: filteredProducts.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (context, index) {
+                                final product = filteredProducts[index];
+                                return Card(
+                                  margin: EdgeInsets.zero,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          flex: 4,
+                                          child: Row(
+                                            children: [
+                                              AppImage(
+                                                url: product.coverImage ?? '',
+                                                width: 48,
+                                                height: 48,
+                                                borderRadius: 10,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      product.name(s.isArabic),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .labelLarge,
+                                                    ),
+                                                    Text(
+                                                      product.name(!s.isArabic),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .bodySmall
+                                                          ?.copyWith(
+                                                            color:
+                                                                AppColors.muted,
+                                                          ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: 2,
+                                          child: Text(
+                                            product.categoryName(s.isArabic),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            s.money(product.effectivePrice),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            '${product.stock}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: product.stock <= 5
+                                                      ? AppColors.danger
+                                                      : null,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Align(
+                                            alignment: AlignmentDirectional
+                                                .centerStart,
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: product.isActive
+                                                    ? AppColors
+                                                          .secondaryContainer
+                                                    : AppColors
+                                                          .surfaceContainer,
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                              ),
+                                              child: Text(
+                                                s.t(
+                                                  product.isActive
+                                                      ? 'active'
+                                                      : 'inactive',
+                                                ),
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  color: AppColors.forestDark,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          onPressed: () => _editor(
+                                            context,
+                                            product: product,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 18,
+                                          ),
+                                          tooltip: s.t('edit'),
+                                        ),
+                                        IconButton(
+                                          onPressed: () => di
+                                              .sl<AdminCubit>()
+                                              .deleteProduct(product.id),
+                                          icon: const Icon(
+                                            Icons.archive_outlined,
+                                            size: 18,
+                                            color: AppColors.danger,
+                                          ),
+                                          tooltip: s.t('archive'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ],

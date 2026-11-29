@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
+import '../../../app/localization/locale_cubit.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../../features/auth/presentation/cubit/auth_state.dart';
 import '../cubit/admin_cubit.dart';
 import '../cubit/admin_state.dart';
 import '../widgets/admin_bespoke_orders_view.dart';
@@ -139,11 +142,7 @@ class _AdminPageState extends State<AdminPage> {
           Expanded(
             child: Column(
               children: [
-                if (wide)
-                  _AdminTopBar(
-                    title: s.t(_labels[_index]),
-                    onOpenStore: () => context.go('/home'),
-                  ),
+                if (wide) _AdminTopBar(title: s.t(_labels[_index])),
                 Expanded(
                   child: BlocBuilder<AdminCubit, AdminState>(
                     builder: (context, state) {
@@ -254,9 +253,9 @@ class _AdminSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return Container(
-      width: 252,
+      width: 288,
       decoration: BoxDecoration(
-        color: AppColors.sand.withValues(alpha: 0.28),
+        color: AppColors.surfaceLow,
         border: BorderDirectional(
           end: BorderSide(color: AppColors.sand.withValues(alpha: 0.8)),
         ),
@@ -265,15 +264,15 @@ class _AdminSidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 22, 14, 24),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 16, 20),
             child: Row(
               children: [
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
                     color: AppColors.forestDark,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(15),
                   ),
                   child: const Icon(
                     Icons.local_florist_outlined,
@@ -282,21 +281,46 @@ class _AdminSidebar extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    s.t('appName'),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.t('appName'),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        s.t('controlRoom'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.muted, fontSize: 10),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
-            child: Text(
-              s.t('dashboard'),
-              style: Theme.of(context).textTheme.bodySmall,
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: AppColors.success,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  s.t('adminWorkspace'),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.muted),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -330,13 +354,65 @@ class _AdminSidebar extends StatelessWidget {
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: OutlinedButton.icon(
-              onPressed: onSignOut,
-              icon: const Icon(Icons.logout_rounded, size: 18),
-              label: Text(s.t('logout')),
-            ),
+          BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, auth) {
+              final user = auth.user;
+              final name = (user?.displayName ?? s.t('admin')).trim();
+              final initial = name.isEmpty ? '?' : name.characters.first;
+              return Container(
+                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.sand.withValues(alpha: 0.8),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: AppColors.secondaryContainer,
+                      child: Text(
+                        initial.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.forestDark,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.displayName ?? s.t('admin'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          Text(
+                            s.t('admin'),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: AppColors.muted,
+                                  fontSize: 10,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: onSignOut,
+                      tooltip: s.t('logout'),
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -345,16 +421,16 @@ class _AdminSidebar extends StatelessWidget {
 }
 
 class _AdminTopBar extends StatelessWidget {
-  const _AdminTopBar({required this.title, required this.onOpenStore});
+  const _AdminTopBar({required this.title});
 
   final String title;
-  final VoidCallback onOpenStore;
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final locale = s.isArabic ? 'ar_EG' : 'en_US';
     return Container(
-      height: 72,
+      height: 80,
       padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 0),
       decoration: BoxDecoration(
         color: AppColors.cream,
@@ -364,12 +440,84 @@ class _AdminTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
-          const Spacer(),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: 24),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: Material(
+                  color: AppColors.surfaceLow,
+                  borderRadius: BorderRadius.circular(999),
+                  child: InkWell(
+                    onTap: () => context.go('/admin/orders'),
+                    borderRadius: BorderRadius.circular(999),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 11,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.search_rounded,
+                            size: 18,
+                            color: AppColors.muted,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              s.t('searchAdminHint'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.muted),
+                            ),
+                          ),
+                          Text(
+                            '⌘K',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 10,
+                                  color: AppColors.muted,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Text(
+            DateFormat('EEEE d MMMM', locale).format(DateTime.now()),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.muted),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
+            child: Text(
+              s.isArabic ? 'EN' : 'عربي',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
           IconButton(
-            onPressed: onOpenStore,
-            icon: const Icon(Icons.storefront_outlined),
+            tooltip: s.t('notifications'),
+            onPressed: () => context.go('/notifications'),
+            icon: const Icon(Icons.notifications_none_rounded),
+          ),
+          IconButton(
             tooltip: s.t('shop'),
+            onPressed: () => context.go('/home'),
+            icon: const Icon(Icons.storefront_outlined),
           ),
         ],
       ),
