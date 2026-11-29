@@ -24,12 +24,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('design system uses the approved botanical palette', () {
-    expect(AppColors.sage, const Color(0xFF354B3D));
-    expect(AppColors.rose, const Color(0xFFE8C8C5));
-    expect(AppColors.cream, const Color(0xFFFAF8F3));
-    expect(AppColors.ink, const Color(0xFF292D29));
-    expect(AppColors.muted, const Color(0xFF858780));
-    expect(AppColors.sand, const Color(0xFFEAE6DF));
+    expect(AppColors.forest, const Color(0xFF1F3427));
+    expect(AppColors.primaryContainer, const Color(0xFF354B3D));
+    expect(AppColors.sage, const Color(0xFF4E6354));
+    expect(AppColors.rose, const Color(0xFFFCDBD8));
+    expect(AppColors.cream, const Color(0xFFFBF9F4));
+    expect(AppColors.surfaceLow, const Color(0xFFF5F3EE));
+    expect(AppColors.ink, const Color(0xFF1B1C19));
+    expect(AppColors.muted, const Color(0xFF737973));
+    expect(AppColors.sand, const Color(0xFFE4E2DD));
   });
 
   test('prices are shown as whole grouped Egyptian pounds', () {

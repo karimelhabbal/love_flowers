@@ -6,7 +6,6 @@ import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
-import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/product_card.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -27,8 +26,10 @@ class ProductListingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: di.sl<ProductListingCubit>()
-          ..load(categoryId: categoryId, query: initialQuery)),
+        BlocProvider.value(
+          value: di.sl<ProductListingCubit>()
+            ..load(categoryId: categoryId, query: initialQuery),
+        ),
         BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
       ],
       child: const _ListingView(),
@@ -86,13 +87,15 @@ class _ListingView extends StatelessWidget {
                     .map(
                       (sort) => RadioListTile<ProductSort>(
                         value: sort,
-                        title: Text(s.t(switch (sort) {
-                          ProductSort.featured => 'bestSellers',
-                          ProductSort.newest => 'newest',
-                          ProductSort.priceAsc => 'priceLowHigh',
-                          ProductSort.priceDesc => 'priceHighLow',
-                          ProductSort.rating => 'ratingHigh',
-                        })),
+                        title: Text(
+                          s.t(switch (sort) {
+                            ProductSort.featured => 'bestSellers',
+                            ProductSort.newest => 'newest',
+                            ProductSort.priceAsc => 'priceLowHigh',
+                            ProductSort.priceDesc => 'priceHighLow',
+                            ProductSort.rating => 'ratingHigh',
+                          }),
+                        ),
                       ),
                     )
                     .toList(),
@@ -110,17 +113,32 @@ class _ListingView extends StatelessWidget {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.t('products')),
+        backgroundColor: AppColors.cream,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          s.t('products'),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
         actions: [
           IconButton(
             tooltip: s.t('search'),
             onPressed: () => context.go('/search'),
             icon: const Icon(Icons.search_rounded),
           ),
-          IconButton(
-            tooltip: s.t('filters'),
-            onPressed: () => _showFilters(context),
-            icon: const Icon(Icons.tune_rounded),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: IconButton.filled(
+              tooltip: s.t('filters'),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.forest,
+                foregroundColor: AppColors.white,
+                minimumSize: const Size(42, 42),
+              ),
+              onPressed: () => _showFilters(context),
+              icon: const Icon(Icons.tune_rounded, size: 19),
+            ),
           ),
         ],
       ),
@@ -144,10 +162,10 @@ class _ListingView extends StatelessWidget {
               actionLabel: s.t('clear'),
               onAction: () {
                 context.read<ProductListingCubit>().load(
-                      categoryId: null,
-                      query: '',
-                      clearCategory: true,
-                    );
+                  categoryId: null,
+                  query: '',
+                  clearCategory: true,
+                );
               },
             );
           }
@@ -160,38 +178,35 @@ class _ListingView extends StatelessWidget {
                     count: state.products.length,
                     onFilter: () => _showFilters(context),
                     onClear: () => context.read<ProductListingCubit>().load(
-                          categoryId: null,
-                          query: '',
-                          clearCategory: true,
-                        ),
+                      categoryId: null,
+                      query: '',
+                      clearCategory: true,
+                    ),
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   sliver: SliverGrid(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final product = state.products[index];
-                        return BlocBuilder<FavoritesCubit, FavoritesState>(
-                          builder: (context, favorites) => ProductCard(
-                            product: product,
-                            isFavorite: favorites.isFavorite(product.id),
-                            onTap: () => context.push('/product/${product.id}'),
-                            onFavorite: () =>
-                                _toggleFavorite(context, product.id),
-                            onAdd: () => _addToCart(context, product.id),
-                          ),
-                        );
-                      },
-                      childCount: state.products.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final product = state.products[index];
+                      return BlocBuilder<FavoritesCubit, FavoritesState>(
+                        builder: (context, favorites) => ProductCard(
+                          product: product,
+                          isFavorite: favorites.isFavorite(product.id),
+                          onTap: () => context.push('/product/${product.id}'),
+                          onFavorite: () =>
+                              _toggleFavorite(context, product.id),
+                          onAdd: () => _addToCart(context, product.id),
+                        ),
+                      );
+                    }, childCount: state.products.length),
                     gridDelegate:
                         const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 210,
-                      mainAxisExtent: 296,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
+                          maxCrossAxisExtent: 230,
+                          mainAxisExtent: 300,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                        ),
                   ),
                 ),
               ],
@@ -218,43 +233,25 @@ class _FilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 0),
       child: Row(
         children: [
           Expanded(
-            child: FilledButton(
-              onPressed: onFilter,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.forest,
-                foregroundColor: AppColors.white,
-                shape: const StadiumBorder(),
-                minimumSize: const Size.fromHeight(46),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.tune_rounded, size: 18),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      '${s.t('showResults')} $count ${s.t('matchingResults')}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Icon(DirectionalIcons.forward(context), size: 18),
-                ],
-              ),
+            child: Text(
+              '${s.t('showResults')} $count ${s.t('searchResultsCount')}',
+              style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
-          const SizedBox(width: 10),
           ActionChip(
-            label: Text(s.t('all')),
-            onPressed: onClear,
+            avatar: const Icon(Icons.tune_rounded, size: 15),
+            label: Text(s.t('sort')),
+            onPressed: onFilter,
+            side: BorderSide.none,
+            backgroundColor: AppColors.surfaceLow,
             shape: const StadiumBorder(),
           ),
+          const SizedBox(width: 6),
+          TextButton(onPressed: onClear, child: Text(s.t('all'))),
         ],
       ),
     );

@@ -52,3 +52,6 @@ client_review/*.apk
 
 # Local AI tooling state
 .workbuddy-ai/
+
+# Supabase CLI local state
+supabase/.temp/

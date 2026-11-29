@@ -5,21 +5,23 @@ import 'package:flutter/material.dart';
 /// the lighter rose remains available for decorative fills only.
 abstract final class AppColors {
   // Approved Botanical Atelier tokens (see design_handoff/DESIGN.md).
-  static const Color cream = Color(0xFFFAF8F3);
-  static const Color rose = Color(0xFFE8C8C5);
+  static const Color cream = Color(0xFFFBF9F4);
+  static const Color rose = Color(0xFFFCDBD8);
   static const Color roseInk = Color(0xFF3F2B29);
-  static const Color sage = Color(0xFF354B3D);
-  static const Color ink = Color(0xFF292D29);
+  static const Color sage = Color(0xFF4E6354);
+  static const Color ink = Color(0xFF1B1C19);
   static const Color white = Color(0xFFFFFFFF);
-  static const Color blush = Color(0xFFE8C8C5);
-  static const Color sand = Color(0xFFEAE6DF);
-  static const Color muted = Color(0xFF858780);
+  static const Color blush = Color(0xFFFCDBD8);
+  static const Color sand = Color(0xFFE4E2DD);
+  static const Color muted = Color(0xFF737973);
   static const Color star = Color(0xFFD9822B);
-  static const Color danger = Color(0xFFB84236);
+  static const Color danger = Color(0xFFBA1A1A);
   static const Color success = Color(0xFF4B7A58);
 
   // Extended approved tokens.
-  static const Color forest = Color(0xFF354B3D);
+  static const Color surfaceLow = Color(0xFFF5F3EE);
+  static const Color surfaceContainer = Color(0xFFF0EEE9);
+  static const Color forest = Color(0xFF1F3427);
   static const Color forestDark = Color(0xFF1B3024);
   static const Color forestDeep = Color(0xFF0F1C15);
   static const Color sageFoliage = Color(0xFF718776);
@@ -56,27 +58,28 @@ class AppTheme {
   );
 
   static ThemeData get light {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.forest,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.forest,
-      onPrimary: AppColors.white,
-      primaryContainer: AppColors.primaryContainer,
-      onPrimaryContainer: const Color(0xFFA2BAA8),
-      secondary: AppColors.sageFoliage,
-      onSecondary: AppColors.white,
-      secondaryContainer: AppColors.secondaryContainer,
-      onSecondaryContainer: const Color(0xFF0C1F13),
-      tertiary: AppColors.tertiary,
-      onTertiary: AppColors.white,
-      surface: AppColors.cream,
-      onSurface: AppColors.ink,
-      surfaceTint: AppColors.sageFoliage,
-      outline: AppColors.muted,
-      outlineVariant: AppColors.sand,
-      error: AppColors.danger,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.forest,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.forest,
+          onPrimary: AppColors.white,
+          primaryContainer: AppColors.primaryContainer,
+          onPrimaryContainer: const Color(0xFFA2BAA8),
+          secondary: AppColors.sageFoliage,
+          onSecondary: AppColors.white,
+          secondaryContainer: AppColors.secondaryContainer,
+          onSecondaryContainer: const Color(0xFF0C1F13),
+          tertiary: AppColors.tertiary,
+          onTertiary: AppColors.white,
+          surface: AppColors.cream,
+          onSurface: AppColors.ink,
+          surfaceTint: AppColors.sageFoliage,
+          outline: AppColors.muted,
+          outlineVariant: AppColors.sand,
+          error: AppColors.danger,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -162,10 +165,7 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24),
           shape: const StadiumBorder(),
-          textStyle: _body.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -174,10 +174,7 @@ class AppTheme {
           foregroundColor: AppColors.white,
           minimumSize: const Size.fromHeight(52),
           shape: const StadiumBorder(),
-          textStyle: _body.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -186,16 +183,16 @@ class AppTheme {
           side: const BorderSide(color: AppColors.sageFoliage, width: 1.5),
           minimumSize: const Size.fromHeight(52),
           shape: const StadiumBorder(),
-          textStyle: _body.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _body.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 14,
+        ),
         hintStyle: _body.copyWith(color: AppColors.muted, fontSize: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -207,7 +204,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.sageFoliage, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.sageFoliage,
+            width: 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -220,7 +220,10 @@ class AppTheme {
         unselectedItemColor: AppColors.muted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: _body.copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+        selectedLabelStyle: _body.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
         unselectedLabelStyle: _body.copyWith(fontSize: 12),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -250,20 +253,21 @@ class AppTheme {
   }
 
   static ThemeData get dark {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.forest,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: AppColors.darkSage,
-      onPrimary: AppColors.darkCanvas,
-      secondary: AppColors.blush,
-      onSecondary: AppColors.darkCanvas,
-      tertiary: const Color(0xFF9CC3DA),
-      surface: AppColors.darkSurface,
-      onSurface: AppColors.darkText,
-      surfaceTint: Colors.transparent,
-      error: const Color(0xFFFFB4AB),
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.forest,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.darkSage,
+          onPrimary: AppColors.darkCanvas,
+          secondary: AppColors.blush,
+          onSecondary: AppColors.darkCanvas,
+          tertiary: const Color(0xFF9CC3DA),
+          surface: AppColors.darkSurface,
+          onSurface: AppColors.darkText,
+          surfaceTint: Colors.transparent,
+          error: const Color(0xFFFFB4AB),
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -373,7 +377,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 14,
+        ),
         hintStyle: _body.copyWith(color: AppColors.darkMuted, fontSize: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -398,7 +405,10 @@ class AppTheme {
         unselectedItemColor: AppColors.darkMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: _body.copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+        selectedLabelStyle: _body.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
         unselectedLabelStyle: _body.copyWith(fontSize: 12),
       ),
       navigationBarTheme: NavigationBarThemeData(

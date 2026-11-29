@@ -9,7 +9,7 @@ import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
-import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/product_card.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
@@ -141,14 +141,28 @@ class _SearchViewState extends State<_SearchView> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
+        backgroundColor: AppColors.cream,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 72,
+        leadingWidth: 60,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: IconButton(
+            tooltip: s.t('back'),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.surfaceLow,
+              minimumSize: const Size(40, 40),
+            ),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/home');
+              }
+            },
+            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+          ),
         ),
         title: ValueListenableBuilder<TextEditingValue>(
           valueListenable: _controller,
@@ -182,16 +196,29 @@ class _SearchViewState extends State<_SearchView> {
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: s.t('filters'),
-            onPressed: () {
-              final products = context
-                  .read<ProductListingCubit>()
-                  .state
-                  .products;
-              _showFilters(context, products);
-            },
-            icon: const Icon(Icons.tune_rounded),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: Badge(
+              isLabelVisible: _filters.activeCount > 0,
+              label: Text('${_filters.activeCount}'),
+              backgroundColor: AppColors.forest,
+              child: IconButton.filled(
+                tooltip: s.t('filters'),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.forest,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size(44, 44),
+                ),
+                onPressed: () {
+                  final products = context
+                      .read<ProductListingCubit>()
+                      .state
+                      .products;
+                  _showFilters(context, products);
+                },
+                icon: const Icon(Icons.tune_rounded, size: 20),
+              ),
+            ),
           ),
         ],
       ),
@@ -231,7 +258,7 @@ class _SearchViewState extends State<_SearchView> {
                     ),
                     const Spacer(),
                     Text(
-                      '${products.length} ${s.t('items')}',
+                      '${s.t('showResults')} ${products.length} ${s.t('searchResultsCount')}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -256,19 +283,24 @@ class _SearchViewState extends State<_SearchView> {
                         },
                       )
                     : BlocBuilder<FavoritesCubit, FavoritesState>(
-                        builder: (context, favorites) => ListView.separated(
+                        builder: (context, favorites) => GridView.builder(
                           padding: const EdgeInsetsDirectional.fromSTEB(
-                            16,
-                            4,
-                            16,
                             20,
+                            4,
+                            20,
+                            24,
                           ),
+                          gridDelegate:
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 230,
+                                mainAxisExtent: 300,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                              ),
                           itemCount: products.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final product = products[index];
-                            return _SearchResultTile(
+                            return ProductCard(
                               product: product,
                               isFavorite: favorites.isFavorite(product.id),
                               onTap: () =>
@@ -284,102 +316,6 @@ class _SearchViewState extends State<_SearchView> {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _SearchResultTile extends StatelessWidget {
-  const _SearchResultTile({
-    required this.product,
-    required this.isFavorite,
-    required this.onTap,
-    required this.onFavorite,
-    required this.onAdd,
-  });
-
-  final ProductEntity product;
-  final bool isFavorite;
-  final VoidCallback onTap;
-  final VoidCallback onFavorite;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppStrings.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              AppImage(
-                url: product.coverImage ?? '',
-                width: 88,
-                height: 100,
-                borderRadius: 14,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (product.categoryName(s.isArabic).isNotEmpty)
-                      Text(
-                        product.categoryName(s.isArabic),
-                        style: Theme.of(context).textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    const SizedBox(height: 4),
-                    Text(
-                      product.name(s.isArabic),
-                      style: Theme.of(context).textTheme.titleMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      s.money(product.effectivePrice),
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(color: AppColors.forestDark),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      product.inStock ? s.t('inStock') : s.t('outOfStock'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: product.inStock
-                            ? AppColors.success
-                            : AppColors.danger,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    onPressed: onFavorite,
-                    tooltip: s.t('favorites'),
-                    icon: Icon(
-                      isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: isFavorite ? AppColors.danger : null,
-                    ),
-                  ),
-                  IconButton.filledTonal(
-                    onPressed: product.inStock ? onAdd : null,
-                    tooltip: s.t('addToCart'),
-                    icon: const Icon(Icons.add_shopping_cart_rounded),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -501,6 +437,20 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
       }
     }
     final matchingCount = _filterProducts(widget.products, _filters).length;
+    final presets = <(String, double, double)>[
+      ('${s.t('under')} ${s.money(500)}', minPrice, math.min(500, maxPrice)),
+      (
+        '${s.money(500)} – ${s.money(1000)}',
+        math.max(minPrice, 500),
+        math.min(1000, maxPrice),
+      ),
+      (
+        '${s.money(1000)} – ${s.money(2000)}',
+        math.max(minPrice, 1000),
+        math.min(2000, maxPrice),
+      ),
+      ('${s.t('over')} ${s.money(2000)}', math.max(minPrice, 2000), maxPrice),
+    ].where((preset) => preset.$2 <= preset.$3).toList();
 
     return SafeArea(
       child: SizedBox(
@@ -612,6 +562,28 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                       ),
                     ),
                   ),
+                  if (presets.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: presets.map((preset) {
+                        final selected =
+                            _filters.minPrice == preset.$2 &&
+                            _filters.maxPrice == preset.$3;
+                        return ChoiceChip(
+                          label: Text(preset.$1),
+                          selected: selected,
+                          onSelected: (_) => setState(
+                            () => _filters = _filters.copyWith(
+                              minPrice: preset.$2,
+                              maxPrice: preset.$3,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                   const SizedBox(height: 22),
                   _FilterSectionTitle(
                     icon: Icons.local_shipping_outlined,
@@ -749,6 +721,12 @@ class _SearchFilters {
       inStockOnly ||
       customizableOnly ||
       sort != ProductSort.featured;
+  int get activeCount =>
+      (categoryId != null ? 1 : 0) +
+      (hasPriceRange ? 1 : 0) +
+      (inStockOnly ? 1 : 0) +
+      (customizableOnly ? 1 : 0) +
+      (sort != ProductSort.featured ? 1 : 0);
 
   _SearchFilters copyWith({
     String? categoryId,
