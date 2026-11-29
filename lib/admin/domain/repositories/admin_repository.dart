@@ -46,6 +46,16 @@ abstract interface class AdminRepository {
     String note,
   });
 
+  Future<Result<String>> createManualOrder({
+    required String customerId,
+    required Map<String, dynamic> address,
+    required List<Map<String, dynamic>> items,
+    required String checkoutKey,
+    required String deliveryDate,
+    required String deliveryTimeSlot,
+    String? customerNotes,
+  });
+
   Future<Result<List<DeliveryZoneEntity>>> getZones();
 
   Future<Result<DeliveryZoneEntity>> saveZone(DeliveryZoneEntity zone);

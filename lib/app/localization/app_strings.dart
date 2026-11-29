@@ -140,6 +140,22 @@ class AppStrings {
       'يُحسب تلقائياً من سعر البيع والتكلفة.',
       'Calculated automatically from price and cost.',
     ],
+    'manualOrder': ['تسجيل طلب يدوي', 'Manual order'],
+    'selectCustomer': ['اختر العميل', 'Select customer'],
+    'orderProducts': ['منتجات الطلب', 'Order products'],
+    'noProductsSelected': [
+      'أضف منتجاً واحداً على الأقل',
+      'Add at least one product',
+    ],
+    'estimatedTotal': ['الإجمالي التقديري', 'Estimated total'],
+    'serverPricesNote': [
+      'الأسعار والرسوم تُحسب نهائياً على الخادم.',
+      'Final prices and fees are recalculated server-side.',
+    ],
+    'manualOrderCreated': [
+      'تم إنشاء الطلب بنجاح',
+      'Order created successfully',
+    ],
     'settings': ['الإعدادات', 'Settings'],
     'storeSettings': ['إعدادات المتجر', 'Store settings'],
     'storePreferences': ['تفضيلات المتجر', 'Store preferences'],

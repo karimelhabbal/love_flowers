@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
+import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/orders/domain/entities/order.dart';
@@ -115,6 +117,12 @@ class _AdminOrdersViewState extends State<AdminOrdersView> {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ),
+              TextButton.icon(
+                onPressed: () => context.push(AppRoutes.adminManualOrder),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(s.t('manualOrder')),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '${filtered.length} / ${widget.orders.length}',
                 style: Theme.of(context).textTheme.bodySmall,

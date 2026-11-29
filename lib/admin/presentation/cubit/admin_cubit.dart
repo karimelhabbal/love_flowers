@@ -96,6 +96,62 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
+  Future<void> loadManualOrderData() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final customers = await _repository.getCustomers();
+    final products = await _repository.getProducts();
+    final zones = await _repository.getZones();
+    String? error;
+    customers.fold((_) {}, (failure) => error = failure.message);
+    products.fold((_) {}, (failure) => error ??= failure.message);
+    zones.fold((_) {}, (failure) => error ??= failure.message);
+    if (error != null) {
+      emit(state.copyWith(status: AdminStatus.failure, message: error));
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: AdminStatus.ready,
+        customers: customers.valueOrNull ?? const [],
+        products: products.valueOrNull ?? const [],
+        zones: zones.valueOrNull ?? const [],
+      ),
+    );
+  }
+
+  Future<String?> createManualOrder({
+    required String customerId,
+    required Map<String, dynamic> address,
+    required List<Map<String, dynamic>> items,
+    required String checkoutKey,
+    required String deliveryDate,
+    required String deliveryTimeSlot,
+    String? customerNotes,
+  }) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.createManualOrder(
+      customerId: customerId,
+      address: address,
+      items: items,
+      checkoutKey: checkoutKey,
+      deliveryDate: deliveryDate,
+      deliveryTimeSlot: deliveryTimeSlot,
+      customerNotes: customerNotes,
+    );
+    return result.fold(
+      (number) {
+        emit(state.copyWith(status: AdminStatus.ready));
+        return number;
+      },
+      (failure) {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return null;
+      },
+    );
+  }
+
   Future<void> loadFlowerStock() async {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final products = await _repository.getProducts();

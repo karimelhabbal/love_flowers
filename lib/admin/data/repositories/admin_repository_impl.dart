@@ -84,6 +84,27 @@ class AdminRepositoryImpl implements AdminRepository {
   );
 
   @override
+  Future<Result<String>> createManualOrder({
+    required String customerId,
+    required Map<String, dynamic> address,
+    required List<Map<String, dynamic>> items,
+    required String checkoutKey,
+    required String deliveryDate,
+    required String deliveryTimeSlot,
+    String? customerNotes,
+  }) => runSafe(
+    () => _remote.createManualOrder(
+      customerId: customerId,
+      address: address,
+      items: items,
+      checkoutKey: checkoutKey,
+      deliveryDate: deliveryDate,
+      deliveryTimeSlot: deliveryTimeSlot,
+      customerNotes: customerNotes,
+    ),
+  );
+
+  @override
   Future<Result<List<DeliveryZoneEntity>>> getZones() =>
       runSafe(_remote.getZones);
 

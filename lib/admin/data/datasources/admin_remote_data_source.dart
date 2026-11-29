@@ -423,6 +423,32 @@ class AdminRemoteDataSource {
     return ColdStorageLogEntity.fromMap(Map<String, dynamic>.from(row));
   }
 
+  Future<String> createManualOrder({
+    required String customerId,
+    required Map<String, dynamic> address,
+    required List<Map<String, dynamic>> items,
+    required String checkoutKey,
+    required String deliveryDate,
+    required String deliveryTimeSlot,
+    String? customerNotes,
+  }) async {
+    await _ensureAdmin();
+    final result = await _db.rpc(
+      'admin_create_order',
+      params: <String, dynamic>{
+        'p_customer_id': customerId,
+        'p_address': address,
+        'p_items': items,
+        'p_checkout_key': checkoutKey,
+        'p_delivery_date': deliveryDate,
+        'p_delivery_time_slot': deliveryTimeSlot,
+        'p_customer_notes': customerNotes,
+      },
+    );
+    final map = result is Map ? Map<String, dynamic>.from(result) : null;
+    return map?['order_number'] as String? ?? '';
+  }
+
   Future<Map<String, num>> getDashboardStats() async {
     await _ensureAdmin();
     final results = await Future.wait([

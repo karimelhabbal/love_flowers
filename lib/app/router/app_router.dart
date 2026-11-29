@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../admin/presentation/pages/admin_manual_order_page.dart';
 import '../../admin/presentation/pages/admin_page.dart';
 import '../../admin/presentation/pages/admin_product_form_page.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
@@ -73,6 +74,7 @@ abstract final class AppRoutes {
   static const adminProductForm = '/admin/products/form';
   static const adminCategories = '/admin/categories';
   static const adminOrders = '/admin/orders';
+  static const adminManualOrder = '/admin/orders/manual';
   static const adminOrderDetail = '/admin/orders/:orderId';
   static const adminCustomers = '/admin/customers';
   static const adminInventory = '/admin/inventory';
@@ -262,6 +264,10 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.adminOrders,
           builder: (context, state) => const AdminPage(initialTabIndex: 3),
+        ),
+        GoRoute(
+          path: AppRoutes.adminManualOrder,
+          builder: (context, state) => const AdminManualOrderPage(),
         ),
         GoRoute(
           path: AppRoutes.adminOrderDetail,
