@@ -9,6 +9,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../cart/presentation/cubit/cart_state.dart';
+import '../../domain/entities/address.dart';
 import '../cubit/address_cubit.dart';
 import '../cubit/address_state.dart';
 import '../cubit/orders_cubit.dart';
@@ -23,15 +24,8 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
   late final TextEditingController _instructions;
-  DateTime? _deliveryDate;
-  String? _timeSlot;
-
-  static const _timeSlots = [
-    '09:00-12:00',
-    '12:00-15:00',
-    '15:00-18:00',
-    '18:00-21:00',
-  ];
+  DateTime _deliveryDate = DateTime.now();
+  String _timeSlot = '18:00-21:00';
 
   @override
   void initState() {
@@ -48,30 +42,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
+  List<(String, String, String)> _timeSlots(AppStrings s) => [
+    ('18:00-21:00', s.t('eveningSlot'), s.t('eveningSlotNote')),
+    ('20:30-23:30', s.t('nightSlot'), s.t('nightSlotNote')),
+    ('09:00-12:00', s.t('morningSlot'), s.t('morningSlotNote')),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('checkout'))),
+      appBar: AppBar(
+        backgroundColor: AppColors.cream,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.t('checkout'),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Text(
+              s.t('step3of3'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.muted, fontSize: 10),
+            ),
+          ],
+        ),
+      ),
       body: BlocConsumer<OrdersCubit, OrdersState>(
         bloc: di.sl<OrdersCubit>(),
         listener: (context, state) async {
           if (state.status == OrdersStatus.created &&
               state.lastCreatedOrder != null) {
-            // checkout_cart already deletes the items and deactivates the
-            // cart server-side, so only refresh the local state here.
             await di.sl<CartCubit>().load();
             if (context.mounted) {
               context.go('/orders/${state.lastCreatedOrder!.id}?placed=true');
             }
           } else if (state.status == OrdersStatus.failure &&
               state.message != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message!)),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.message!)));
           }
         },
-        builder: (context, _) {
+        builder: (context, orderState) {
           return BlocBuilder<CartCubit, CartState>(
             builder: (context, cart) {
               return BlocBuilder<AddressCubit, AddressState>(
@@ -104,191 +120,162 @@ class _CheckoutPageState extends State<CheckoutPage> {
                     );
                   }
                   final address = addresses.defaultAddress;
+                  final zone = addresses.zoneFor(address?.zoneId ?? '');
+                  final deliveryFee = zone?.fee ?? 0;
+                  final belowMinimum =
+                      zone != null && cart.subtotal < zone.minimumOrder;
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                     children: [
-                      _Section(
+                      _FreshNote(),
+                      const SizedBox(height: 14),
+                      _CheckoutSection(
+                        icon: Icons.location_on_outlined,
                         title: s.t('shippingAddress'),
+                        trailing: TextButton(
+                          onPressed: () => context.go('/addresses'),
+                          child: Text(s.t('change')),
+                        ),
                         child: address == null
                             ? _EmptyAddress(
                                 onTap: () => context.go('/addresses'),
                               )
-                            : ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(
-                                  Icons.location_on_outlined,
-                                  color: AppColors.sage,
-                                ),
-                                title: Text(
-                                  address.label.isEmpty
-                                      ? address.fullName
-                                      : address.label,
-                                ),
-                                subtitle: Text(address.displayLine),
-                                trailing: TextButton(
-                                  onPressed: () => context.go('/addresses'),
-                                  child: Text(s.t('edit')),
-                                ),
+                            : _AddressCard(
+                                address: address,
+                                zone: zone,
+                                isArabic: s.isArabic,
+                                onAddNew: () => context.go('/addresses'),
                               ),
                       ),
-                      const SizedBox(height: 18),
-                      _Section(
-                        title: s.t('orderSummary'),
-                        child: cart.items.isEmpty
-                            ? Text(s.t('emptyCart'))
-                            : Column(
-                                children: [
-                                  for (final item in cart.items) ...[
-                                    Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            '${item.name(s.isArabic)} × ${item.quantity}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium,
-                                          ),
-                                        ),
-                                        Text(
-                                          s.money(item.lineTotal),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium,
-                                        ),
-                                      ],
-                                    ),
-                                    if (item.selections.isNotEmpty)
-                                      Padding(
-                                        padding: const EdgeInsetsDirectional
-                                            .only(start: 12, top: 4),
-                                        child: Text(
-                                          item.selections
-                                              .map((selection) =>
-                                                  '${selection.label(s.isArabic)} (${s.money(selection.amount)})')
-                                              .join(' · '),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: AppColors.muted,
-                                              ),
-                                        ),
-                                      ),
-                                    const SizedBox(height: 10),
-                                  ],
-                                ],
-                              ),
-                      ),
-                      const SizedBox(height: 18),
-                      _Section(
-                        title: s.t('deliveryInstructions'),
-                        child: TextField(
-                          controller: _instructions,
-                          maxLines: 2,
-                          decoration: InputDecoration(
-                            hintText: s.t('deliveryInstructions'),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _Section(
-                        title: s.t('deliverySchedule'),
+                      const SizedBox(height: 14),
+                      _CheckoutSection(
+                        icon: Icons.calendar_today_outlined,
+                        title: s.t('deliveryDateTime'),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            OutlinedButton.icon(
-                              onPressed: () async {
-                                final now = DateTime.now();
-                                final picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: now,
-                                  firstDate: now,
-                                  lastDate: now.add(const Duration(days: 30)),
-                                );
-                                if (picked != null) {
-                                  setState(() => _deliveryDate = picked);
-                                }
-                              },
-                              icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                              label: Text(_deliveryDate == null
-                                  ? s.t('deliveryDate')
-                                  : DateFormat.yMMMd(
-                                      s.isArabic ? 'ar_EG' : 'en_US',
-                                    ).format(_deliveryDate!)),
+                            _DateChips(
+                              selected: _deliveryDate,
+                              isArabic: s.isArabic,
+                              onSelect: (date) =>
+                                  setState(() => _deliveryDate = date),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
                             Text(
                               s.t('deliveryTimeSlot'),
-                              style: Theme.of(context).textTheme.bodyMedium,
+                              style: Theme.of(context).textTheme.titleSmall,
                             ),
                             const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
+                            for (final slot in _timeSlots(s))
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: _TimeSlotTile(
+                                  start: slot.$1,
+                                  title: slot.$2,
+                                  subtitle: slot.$3,
+                                  selected: _timeSlot == slot.$1,
+                                  onTap: () =>
+                                      setState(() => _timeSlot = slot.$1),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _CheckoutSection(
+                        icon: Icons.payments_outlined,
+                        title: s.t('paymentMethod'),
+                        trailing: _Pill(
+                          label: s.t('paymentExclusive'),
+                          background: AppColors.blush,
+                          foreground: AppColors.roseInk,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                for (final slot in _timeSlots)
-                                  ChoiceChip(
-                                    label: Text(slot),
-                                    selected: _timeSlot == slot,
-                                    onSelected: (selected) => setState(
-                                      () => _timeSlot = selected ? slot : null,
-                                    ),
+                                const Icon(
+                                  Icons.radio_button_checked,
+                                  color: AppColors.forest,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    s.t('cashOnDelivery'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(fontWeight: FontWeight.w700),
                                   ),
+                                ),
+                                _Pill(
+                                  label: s.t('paymentActivated'),
+                                  background: AppColors.secondaryContainer,
+                                  foreground: AppColors.forestDark,
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _Section(
-                        title: s.t('giftOptions'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              cart.items
-                                  .where((item) => item.giftWrap)
-                                  .map((item) => item.name(s.isArabic))
-                                  .join('، ')
-                                  .isEmpty
-                                  ? s.t('giftCardSubtitle')
-                                  : '${s.t('giftWrap')}: ${cart.items
-                                      .where((item) => item.giftWrap)
-                                      .map((item) => item.name(s.isArabic))
-                                      .join('، ')}',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
                             const SizedBox(height: 8),
-                            OutlinedButton.icon(
-                              onPressed: () => context.go('/cart'),
-                              icon: const Icon(Icons.card_giftcard_outlined, size: 18),
-                              label: Text(s.t('edit')),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _Section(
-                        title: s.t('paymentMethod'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.radio_button_checked,
-                                  color: AppColors.sage),
-                              title: Text(s.t('cashOnDelivery')),
-                            ),
                             Text(
                               s.t('cashOnlyNotice'),
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: AppColors.muted),
                             ),
+                            const SizedBox(height: 12),
+                            _ColdChainNote(),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 14),
+                      _CheckoutSection(
+                        icon: Icons.edit_note_rounded,
+                        title: s.t('deliveryInstructions'),
+                        trailing: Text(
+                          s.t('notesMaxChars'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontSize: 10, color: AppColors.muted),
+                        ),
+                        child: TextField(
+                          controller: _instructions,
+                          maxLines: 3,
+                          maxLength: 250,
+                          decoration: InputDecoration(
+                            counterText: '',
+                            hintText: s.t('giftMessageHint'),
+                            filled: true,
+                            fillColor: AppColors.surfaceLow,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _SummaryCard(
+                        cart: cart,
+                        deliveryFee: deliveryFee,
+                        hasZone: zone != null,
+                        isArabic: s.isArabic,
+                      ),
+                      if (address != null && zone == null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          s.t('zoneUnsupported'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.danger),
+                        ),
+                      ],
+                      if (belowMinimum) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          '${s.t('minimumOrder')}: ${s.money(zone.minimumOrder)}',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.danger),
+                        ),
+                      ],
                     ],
                   );
                 },
@@ -302,159 +289,322 @@ class _CheckoutPageState extends State<CheckoutPage> {
           return BlocBuilder<CartCubit, CartState>(
             builder: (context, cart) {
               return BlocBuilder<AddressCubit, AddressState>(
-            builder: (context, addressState) {
-              final address = addressState.defaultAddress;
-              final zone = addressState.zoneFor(address?.zoneId ?? '');
-              final deliveryFee = zone?.fee ?? 0;
-              final belowMinimum =
-                  zone != null && cart.subtotal < zone.minimumOrder;
-              return Container(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  14,
-                  20,
-                  14 + MediaQuery.of(context).padding.bottom,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.ink.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, -4),
+                builder: (context, addressState) {
+                  final address = addressState.defaultAddress;
+                  final zone = addressState.zoneFor(address?.zoneId ?? '');
+                  final deliveryFee = zone?.fee ?? 0;
+                  final belowMinimum =
+                      zone != null && cart.subtotal < zone.minimumOrder;
+                  final canPlace =
+                      address != null &&
+                      cart.items.isNotEmpty &&
+                      zone != null &&
+                      !belowMinimum &&
+                      orderState.status != OrdersStatus.creating;
+                  return Container(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      12,
+                      20,
+                      12 + MediaQuery.of(context).padding.bottom,
                     ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Text(s.t('subtotal'), style: Theme.of(context).textTheme.bodyMedium),
-                        const Spacer(),
-                        Text(s.money(cart.subtotal), style: Theme.of(context).textTheme.bodyMedium),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Text(s.t('shipping'), style: Theme.of(context).textTheme.bodyMedium),
-                        const Spacer(),
-                        Text(
-                          zone == null
-                              ? s.t('feeAtCheckout')
-                              : (deliveryFee == 0
-                                  ? s.t('free')
-                                  : s.money(deliveryFee)),
-                          style: Theme.of(context).textTheme.bodyMedium,
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.ink.withValues(alpha: 0.08),
+                          blurRadius: 18,
+                          offset: const Offset(0, -4),
                         ),
                       ],
                     ),
-                    const Divider(height: 18),
-                    Row(
+                    child: Row(
                       children: [
-                        Text(s.t('total'),
-                            style: Theme.of(context).textTheme.titleMedium),
-                        const Spacer(),
-                        Text(
-                          s.money(cart.subtotal + deliveryFee),
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                s.t('total'),
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  s.money(cart.subtotal + deliveryFee),
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(
+                                        color: AppColors.forest,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                    if (address != null && zone == null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          s.t('zoneUnsupported'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.danger),
-                        ),
-                      ),
-                    if (belowMinimum)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          '${s.t('minimumOrder')}: ${s.money(zone.minimumOrder)}',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.danger),
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: (address == null ||
-                              cart.items.isEmpty ||
-                              zone == null ||
-                              belowMinimum)
-                          ? null
-                          : () {
-                              if (_deliveryDate == null || _timeSlot == null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      s.t('deliveryScheduleRequired'),
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(s.t('processing'))),
-                              );
-                              di.sl<OrdersCubit>().createOrder(
+                        const SizedBox(width: 12),
+                        FilledButton.icon(
+                          onPressed: canPlace
+                              ? () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(s.t('processing'))),
+                                  );
+                                  di.sl<OrdersCubit>().createOrder(
                                     addressId: address.id,
                                     deliveryDate: DateFormat('yyyy-MM-dd')
-                                        .format(_deliveryDate!),
-                                    deliveryTimeSlot: _timeSlot!,
+                                        .format(_deliveryDate),
+                                    deliveryTimeSlot: _timeSlot,
                                     customerNotes: _instructions.text.trim(),
                                   );
-                            },
-                      child: orderState.status == OrdersStatus.creating
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(s.t('placeOrder')),
+                                }
+                              : null,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.forest,
+                            foregroundColor: AppColors.white,
+                            minimumSize: const Size(0, 52),
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: orderState.status == OrdersStatus.creating
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.white,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 17,
+                                ),
+                          label: Text(s.t('placeOrder')),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           );
         },
-        );
-      },
       ),
     );
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+class _FreshNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.secondaryContainer.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.local_florist_outlined,
+            color: AppColors.forest,
+            size: 22,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.t('checkoutHeadline'),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  s.t('floristFreshNote'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.forestDark.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
+class _CheckoutSection extends StatelessWidget {
+  const _CheckoutSection({
+    required this.icon,
+    required this.title,
+    required this.child,
+    this.trailing,
+  });
+
+  final IconData icon;
   final String title;
   final Widget child;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Icon(icon, size: 18, color: AppColors.forest),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                trailing ?? const SizedBox.shrink(),
+              ],
+            ),
             const SizedBox(height: 10),
             child,
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AddressCard extends StatelessWidget {
+  const _AddressCard({
+    required this.address,
+    required this.zone,
+    required this.isArabic,
+    required this.onAddNew,
+  });
+
+  final AddressEntity address;
+  final DeliveryZoneEntity? zone;
+  final bool isArabic;
+  final VoidCallback onAddNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.home_outlined,
+                        size: 17,
+                        color: AppColors.forest,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          address.label.isEmpty
+                              ? s.t('shippingAddress')
+                              : address.label,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      _Pill(
+                        label: s.t('defaultBadge'),
+                        background: AppColors.secondaryContainer,
+                        foreground: AppColors.forestDark,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${address.fullName} • ${address.phone}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          address.displayLine,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        if (address.notes.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 15,
+                color: AppColors.sage,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  address.notes,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceLow,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.local_shipping_outlined,
+                size: 16,
+                color: AppColors.sage,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '${s.t('deliveryZoneLabel')}: ${zone?.name(isArabic) ?? s.t('zoneUnsupported')}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              Text(
+                zone == null ? '—' : s.money(zone!.fee),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: AppColors.forest,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextButton.icon(
+          onPressed: onAddNew,
+          icon: const Icon(Icons.add_location_alt_outlined, size: 17),
+          label: Text(s.t('addNewAddress')),
+        ),
+      ],
     );
   }
 }
@@ -467,16 +617,314 @@ class _EmptyAddress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+      label: Text(s.t('addNewAddress')),
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+    );
+  }
+}
+
+class _DateChips extends StatelessWidget {
+  const _DateChips({
+    required this.selected,
+    required this.isArabic,
+    required this.onSelect,
+  });
+
+  final DateTime selected;
+  final bool isArabic;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final now = DateTime.now();
+    final days = [
+      DateTime(now.year, now.month, now.day),
+      DateTime(now.year, now.month, now.day + 1),
+      DateTime(now.year, now.month, now.day + 2),
+    ];
+    final locale = isArabic ? 'ar_EG' : 'en_US';
+    return Row(
+      children: [
+        for (var index = 0; index < days.length; index++) ...[
+          if (index > 0) const SizedBox(width: 8),
+          Expanded(
+            child: InkWell(
+              onTap: () => onSelect(days[index]),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: _sameDay(selected, days[index])
+                      ? AppColors.secondaryContainer.withValues(alpha: 0.5)
+                      : AppColors.surfaceLow,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _sameDay(selected, days[index])
+                        ? AppColors.forest
+                        : Colors.transparent,
+                    width: 1.4,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      index == 0
+                          ? s.t('today')
+                          : index == 1
+                          ? s.t('tomorrow')
+                          : DateFormat('EEEE', locale).format(days[index]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      DateFormat('d MMMM', locale).format(days[index]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: 10, color: AppColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+class _TimeSlotTile extends StatelessWidget {
+  const _TimeSlotTile({
+    required this.start,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String start;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.secondaryContainer.withValues(alpha: 0.45)
+              : AppColors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppColors.forest : AppColors.sand,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
         child: Row(
           children: [
-            const Icon(Icons.add_location_alt_outlined, color: AppColors.sage),
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked,
+              size: 18,
+              color: selected ? AppColors.forest : AppColors.muted,
+            ),
             const SizedBox(width: 10),
-            Text(s.t('addAddress')),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$title ($start)',
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: 10, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ColdChainNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.eco_outlined, size: 16, color: AppColors.sage),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              s.t('coldDeliveryBody'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.cart,
+    required this.deliveryFee,
+    required this.hasZone,
+    required this.isArabic,
+  });
+
+  final CartState cart;
+  final double deliveryFee;
+  final bool hasZone;
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.t('finalSummary'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            for (final item in cart.items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${item.name(isArabic)} × ${item.quantity}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text(s.money(item.lineTotal)),
+                  ],
+                ),
+              ),
+            const Divider(height: 18),
+            _SummaryRow(
+              label: s.t('itemsSubtotal'),
+              value: s.money(cart.subtotal),
+            ),
+            _SummaryRow(
+              label: s.t('chilledShipping'),
+              value: hasZone ? s.money(deliveryFee) : s.t('feeAtCheckout'),
+            ),
+            _SummaryRow(label: s.t('vatIncluded'), value: s.t('fullyIncluded')),
+            const Divider(height: 18),
+            _SummaryRow(
+              label: s.t('total'),
+              value: s.money(cart.subtotal + deliveryFee),
+              bold: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.bold = false,
+  });
+
+  final String label;
+  final String value;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = bold
+        ? Theme.of(context).textTheme.titleMedium
+        : Theme.of(context).textTheme.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Text(label, style: style),
+          const Spacer(),
+          Text(
+            value,
+            style: style?.copyWith(
+              fontWeight: bold ? FontWeight.w700 : null,
+              color: bold ? AppColors.forest : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String label;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          color: foreground,
         ),
       ),
     );

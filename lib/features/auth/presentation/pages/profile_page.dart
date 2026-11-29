@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
@@ -10,7 +11,12 @@ import '../../../../app/theme/theme_cubit.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/directional_icons.dart';
-import '../../../../core/widgets/flower_mark.dart';
+import '../../../favorites/presentation/cubit/favorites_cubit.dart';
+import '../../../favorites/presentation/cubit/favorites_state.dart';
+import '../../../orders/domain/entities/order.dart';
+import '../../../orders/presentation/cubit/orders_cubit.dart';
+import '../../../orders/presentation/cubit/orders_state.dart';
+import '../../domain/entities/app_user.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 
@@ -19,206 +25,253 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: di.sl<OrdersCubit>()..load()),
+        BlocProvider.value(
+          value: di.sl<FavoritesCubit>()
+            ..load()
+            ..loadProducts(),
+        ),
+      ],
+      child: const _ProfileView(),
+    );
+  }
+}
+
+class _ProfileView extends StatelessWidget {
+  const _ProfileView();
+
+  @override
+  Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, auth) {
         final user = auth.user;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(s.t('profile')),
-            actions: [
-              BlocBuilder<ThemeCubit, ThemeMode>(
-                builder: (context, mode) => PopupMenuButton<ThemeMode>(
-                  tooltip: s.t('theme'),
-                  initialValue: mode,
-                  onSelected: context.read<ThemeCubit>().setMode,
-                  icon: const Icon(Icons.brightness_6_outlined),
-                  itemBuilder: (context) => [
-                    for (final option in ThemeMode.values)
-                      PopupMenuItem(
-                        value: option,
-                        child: Text(
-                          s.t(switch (option) {
-                            ThemeMode.system => 'themeSystem',
-                            ThemeMode.light => 'themeLight',
-                            ThemeMode.dark => 'themeDark',
-                          }),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: s.t('language'),
-                onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
-                icon: const Icon(Icons.translate_rounded),
-              ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 40),
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      const FlowerMark(size: 76, showShadow: true),
-                      const SizedBox(height: 12),
-                      Text(
-                        user?.displayName ?? s.t('welcome'),
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        user?.email ?? '',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      if (user != null) ...[
+          body: SafeArea(
+            bottom: false,
+            child: BlocBuilder<OrdersCubit, OrdersState>(
+              builder: (context, ordersState) {
+                return BlocBuilder<FavoritesCubit, FavoritesState>(
+                  builder: (context, favorites) {
+                    final activeOrders = ordersState.orders
+                        .where(
+                          (order) =>
+                              order.status != OrderStatus.delivered &&
+                              order.status != OrderStatus.cancelled,
+                        )
+                        .toList();
+                    final activeOrder = activeOrders.isEmpty
+                        ? null
+                        : activeOrders.first;
+                    return ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                      children: [
+                        _ProfileHeader(userName: user?.displayName ?? ''),
                         const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: () => _showEditDialog(
-                            context,
-                            user.fullName,
-                            user.phone,
+                        if (user == null)
+                          _GuestCard(
+                            onLogin: () =>
+                                goToLogin(context, returnTo: '/profile'),
+                          )
+                        else ...[
+                          _IdentityCard(
+                            user: user,
+                            onEdit: () => _showEditDialog(
+                              context,
+                              user.fullName,
+                              user.phone,
+                            ),
                           ),
-                          icon: const Icon(Icons.edit_outlined, size: 16),
-                          label: Text(s.t('editProfile')),
-                        ),
-                      ] else ...[
-                        const SizedBox(height: 14),
-                        ElevatedButton(
-                          onPressed: () =>
-                              goToLogin(context, returnTo: '/profile'),
-                          child: Text(s.t('login')),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: AppColors.forest,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.workspace_premium_outlined,
-                      color: AppColors.goldLight,
-                      size: 30,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            s.t('loyaltyTitle'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(color: AppColors.white),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _StatCard(
+                                  icon: Icons.local_shipping_outlined,
+                                  label: s.t('activeOrdersStat'),
+                                  value: '${activeOrders.length}',
+                                  onTap: () => context.go('/orders'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _StatCard(
+                                  icon: Icons.favorite_border_rounded,
+                                  label: s.t('savedBouquetsStat'),
+                                  value: '${favorites.products.length}',
+                                  onTap: () => context.go('/favorites'),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            s.t('loyaltyBody'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: AppColors.goldLight),
+                          if (activeOrder != null) ...[
+                            const SizedBox(height: 14),
+                            _ActiveOrderCard(
+                              order: activeOrder,
+                              onTap: () =>
+                                  context.push('/orders/${activeOrder.id}'),
+                            ),
+                          ],
+                        ],
+                        const SizedBox(height: 22),
+                        Text(
+                          s.t('quickAccess'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _QuickCard(
+                                icon: Icons.receipt_long_outlined,
+                                label: s.t('myOrders'),
+                                onTap: () => context.go('/orders'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _QuickCard(
+                                icon: Icons.favorite_border_rounded,
+                                label: s.t('favorites'),
+                                onTap: () => context.go('/favorites'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _QuickCard(
+                                icon: Icons.location_on_outlined,
+                                label: s.t('addresses'),
+                                onTap: () => context.go('/addresses'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        Text(
+                          s.t('accountSettings'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 10),
+                        Card(
+                          margin: EdgeInsets.zero,
+                          child: Column(
+                            children: [
+                              _SettingTile(
+                                icon: Icons.location_on_outlined,
+                                label: s.t('addresses'),
+                                onTap: () => context.go('/addresses'),
+                              ),
+                              _SettingTile(
+                                icon: Icons.translate_rounded,
+                                label: s.t('appLanguage'),
+                                value: s.isArabic ? 'العربية' : 'English',
+                                onTap: () => context
+                                    .read<LocaleCubit>()
+                                    .toggleLanguage(),
+                              ),
+                              _SettingTile(
+                                icon: Icons.notifications_none_rounded,
+                                label: s.t('notificationsTitle'),
+                                onTap: () => context.go('/notifications'),
+                              ),
+                              _SettingTile(
+                                icon: Icons.eco_outlined,
+                                label: s.t('careGuarantee'),
+                                onTap: () => _showInfo(
+                                  context,
+                                  s.t('careGuarantee'),
+                                  s.t('careGuaranteeBody'),
+                                ),
+                              ),
+                              _SettingTile(
+                                icon: Icons.support_agent_rounded,
+                                label: s.t('helpSupport'),
+                                onTap: () => _showInfo(
+                                  context,
+                                  s.t('helpSupport'),
+                                  s.t('helpSupportBody'),
+                                ),
+                              ),
+                              BlocBuilder<ThemeCubit, ThemeMode>(
+                                builder: (context, mode) => _SettingTile(
+                                  icon: Icons.brightness_6_outlined,
+                                  label: s.t('theme'),
+                                  value: s.t(switch (mode) {
+                                    ThemeMode.system => 'themeSystem',
+                                    ThemeMode.light => 'themeLight',
+                                    ThemeMode.dark => 'themeDark',
+                                  }),
+                                  onTap: () =>
+                                      context.read<ThemeCubit>().setMode(
+                                        mode == ThemeMode.light
+                                            ? ThemeMode.dark
+                                            : ThemeMode.light,
+                                      ),
+                                ),
+                              ),
+                              if (auth.isAdmin)
+                                _SettingTile(
+                                  icon: Icons.admin_panel_settings_outlined,
+                                  label: s.t('dashboard'),
+                                  onTap: () => context.go('/admin'),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (user != null) ...[
+                          const SizedBox(height: 18),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              context.read<AuthCubit>().signOut();
+                              context.go('/home');
+                            },
+                            icon: const Icon(Icons.logout_rounded, size: 18),
+                            label: Text(s.t('logout')),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.danger,
+                              side: const BorderSide(color: AppColors.danger),
+                              minimumSize: const Size.fromHeight(48),
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                s.t('quickAccess'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _QuickCard(
-                      icon: Icons.receipt_long_outlined,
-                      label: s.t('myOrders'),
-                      onTap: () => context.go('/orders'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _QuickCard(
-                      icon: Icons.location_on_outlined,
-                      label: s.t('addresses'),
-                      onTap: () => context.go('/addresses'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Card(
-                child: Column(
-                  children: [
-                    _Tile(
-                      icon: Icons.favorite_border_rounded,
-                      label: s.t('myFavorites'),
-                      onTap: () => context.go('/favorites'),
-                    ),
-                    _Tile(
-                      icon: Icons.notifications_none_rounded,
-                      label: s.t('notificationsTitle'),
-                      onTap: () => context.go('/notifications'),
-                    ),
-                    _Tile(
-                      icon: Icons.info_outline,
-                      label: s.t('aboutUs'),
-                      onTap: () => context.go('/about'),
-                    ),
-                    _Tile(
-                      icon: Icons.privacy_tip_outlined,
-                      label: s.t('privacy'),
-                      onTap: () => context.go('/privacy'),
-                    ),
-                    _Tile(
-                      icon: Icons.mail_outline,
-                      label: s.t('contactUs'),
-                      onTap: () => context.go('/contact'),
-                    ),
-                    if (auth.isAdmin)
-                      _Tile(
-                        icon: Icons.admin_panel_settings_outlined,
-                        label: s.t('dashboard'),
-                        onTap: () => context.go('/admin'),
-                      ),
-                  ],
-                ),
-              ),
-              if (user != null) ...[
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    context.read<AuthCubit>().signOut();
-                    context.go('/home');
+                        const SizedBox(height: 20),
+                        Text(
+                          s.t('footerTagline'),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.muted),
+                        ),
+                      ],
+                    );
                   },
-                  icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: Text(s.t('logout')),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger,
-                    side: const BorderSide(color: AppColors.danger),
-                  ),
-                ),
-              ],
-            ],
+                );
+              },
+            ),
           ),
         );
       },
+    );
+  }
+
+  Future<void> _showInfo(
+    BuildContext context,
+    String title,
+    String body,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppStrings.read(context).t('close')),
+          ),
+        ],
+      ),
     );
   }
 
@@ -265,6 +318,345 @@ class ProfilePage extends StatelessWidget {
   }
 }
 
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.userName});
+
+  final String userName;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.t('profile'),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                userName.isEmpty ? s.t('welcome') : userName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.muted),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
+          child: Text(
+            s.isArabic ? 'EN' : 'عربي',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        IconButton(
+          tooltip: s.t('notifications'),
+          onPressed: () => context.go('/notifications'),
+          icon: const Icon(Icons.notifications_none_rounded),
+        ),
+      ],
+    );
+  }
+}
+
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({required this.user, required this.onEdit});
+
+  final AppUser user;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final initial = user.displayName.toString().trim().isEmpty
+        ? '?'
+        : user.displayName.toString().trim().characters.first;
+    final since = user.createdAt == null
+        ? ''
+        : '${s.t('memberSince')} ${DateFormat('yyyy').format(user.createdAt!)}';
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: AppColors.secondaryContainer,
+              child: Text(
+                initial,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: AppColors.forestDark,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.displayName.toString(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  if (since.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.verified_outlined,
+                            size: 13,
+                            color: AppColors.sage,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            since,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  if (user.phone.toString().isNotEmpty)
+                    _ContactLine(
+                      icon: Icons.phone_iphone_rounded,
+                      value: user.phone.toString(),
+                    ),
+                  _ContactLine(
+                    icon: Icons.mail_outline_rounded,
+                    value: user.email.toString(),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onEdit,
+              tooltip: s.t('editProfile'),
+              icon: const Icon(Icons.edit_outlined, size: 18),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContactLine extends StatelessWidget {
+  const _ContactLine({required this.icon, required this.value});
+
+  final IconData icon;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 13, color: AppColors.muted),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GuestCard extends StatelessWidget {
+  const _GuestCard({required this.onLogin});
+
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Text(s.t('welcome'), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: onLogin, child: Text(s.t('login'))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceLow,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: const BoxDecoration(
+                  color: AppColors.secondaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 18, color: AppColors.forest),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.muted, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActiveOrderCard extends StatelessWidget {
+  const _ActiveOrderCard({required this.order, required this.onTap});
+
+  final OrderEntity order;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final item = order.items.isEmpty ? null : order.items.first;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1F3427), Color(0xFF354B3D)],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.local_florist_outlined,
+                size: 18,
+                color: AppColors.secondaryContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  s.t('orderInProgress'),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  s.t(order.status.labelKey),
+                  style: const TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.forestDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            item?.name(s.isArabic) ?? s.t('yourOrder'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: AppColors.white),
+          ),
+          if (order.deliveryTimeSlot.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                '${s.t('expectedDelivery')}: ${order.deliveryTimeSlot}',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.white.withValues(alpha: 0.78)),
+              ),
+            ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onTap,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.white,
+                foregroundColor: AppColors.forestDark,
+                minimumSize: const Size.fromHeight(42),
+              ),
+              icon: const Icon(Icons.location_searching_rounded, size: 16),
+              label: Text(s.t('trackOrder')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _QuickCard extends StatelessWidget {
   const _QuickCard({
     required this.icon,
@@ -278,23 +670,24 @@ class _QuickCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: label == AppStrings.of(context).t('myOrders')
-          ? AppColors.blush
-          : AppColors.secondaryContainer,
+    return Material(
+      color: AppColors.surfaceLow,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
           child: Column(
             children: [
-              Icon(icon, size: 28, color: AppColors.forest),
-              const SizedBox(height: 10),
+              Icon(icon, size: 22, color: AppColors.forest),
+              const SizedBox(height: 8),
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelMedium,
               ),
             ],
           ),
@@ -304,20 +697,50 @@ class _QuickCard extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.label, required this.onTap});
+class _SettingTile extends StatelessWidget {
+  const _SettingTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.value,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final String? value;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: AppColors.sage, size: 21),
-      title: Text(label),
-      trailing: Icon(DirectionalIcons.forward(context), size: 18),
       onTap: onTap,
+      leading: Container(
+        width: 34,
+        height: 34,
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceLow,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 17, color: AppColors.forest),
+      ),
+      title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value != null)
+            Text(
+              value!,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.muted),
+            ),
+          const SizedBox(width: 4),
+          Icon(
+            DirectionalIcons.forward(context),
+            size: 15,
+            color: AppColors.muted,
+          ),
+        ],
+      ),
     );
   }
 }

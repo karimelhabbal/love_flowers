@@ -34,7 +34,35 @@ class _AddressesPageState extends State<AddressesPage> {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(s.t('addresses'))),
+      appBar: AppBar(
+        backgroundColor: AppColors.cream,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          s.t('addressBook'),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        actions: [
+          IconButton(
+            tooltip: s.t('helpSupport'),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(s.t('coldCareTitle')),
+                content: Text(s.t('coldCareBody')),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(s.t('close')),
+                  ),
+                ],
+              ),
+            ),
+            icon: const Icon(Icons.help_outline_rounded),
+          ),
+        ],
+      ),
       body: BlocBuilder<AddressCubit, AddressState>(
         builder: (context, state) {
           if (state.status == AddressStatus.loading ||
@@ -47,122 +75,107 @@ class _AddressesPageState extends State<AddressesPage> {
               onRetry: () => di.sl<AddressCubit>().load(),
             );
           }
-          final addButton = Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
-            child: FilledButton.icon(
-              onPressed: () => _showEditor(),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(s.t('addAddress')),
-            ),
-          );
-          if (state.addresses.isEmpty) {
-            return Column(
-              children: [
-                addButton,
-                Expanded(
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+            children: [
+              const _ColdCareBanner(),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: () => _showEditor(),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.forest,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+                label: Text(s.t('addNewAddress')),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Text(
+                    s.t('registeredAddresses'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '(${state.addresses.length})',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.muted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (state.addresses.isEmpty)
+                SizedBox(
+                  height: 240,
                   child: EmptyView(
                     title: s.t('addressRequired'),
                     subtitle: s.t('addAddress'),
                     icon: Icons.location_off_outlined,
                   ),
-                ),
-              ],
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
-            itemCount: state.addresses.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              if (index == 0) return addButton;
-              final address = state.addresses[index - 1];
-              return _AddressCard(
-                address: address,
-                s: s,
-                onEdit: () => _showEditor(address: address),
-                onDelete: () => di.sl<AddressCubit>().remove(address.id),
-                onDefault: () => di.sl<AddressCubit>().setDefault(address.id),
-              );
-            },
-          );
-          /* legacy list
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 90),
-            itemCount: state.addresses.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final address = state.addresses[index];
-              return Card(
-                child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppColors.blush,
-                    child: Icon(
-                      Icons.location_on_outlined,
-                      size: 19,
-                      color: AppColors.sage,
+                )
+              else
+                for (final address in state.addresses)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _AddressCard(
+                      address: address,
+                      zone: state.zoneFor(address.zoneId),
+                      s: s,
+                      onEdit: () => _showEditor(address: address),
+                      onDelete: () => di.sl<AddressCubit>().remove(address.id),
+                      onDefault: () =>
+                          di.sl<AddressCubit>().setDefault(address.id),
                     ),
                   ),
-                  title: Row(
-                    children: [
-                      Text(
-                        address.label,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      if (address.isDefault) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.sage.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            s.t('defaultAddress'),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.sage,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  subtitle: Text(
-                    '${address.fullName}\n${address.displayLine}\n${address.phone}',
-                  ),
-                  isThreeLine: true,
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        _showEditor(address: address);
-                      } else if (value == 'delete') {
-                        di.sl<AddressCubit>().remove(address.id);
-                      } else if (value == 'default') {
-                        di.sl<AddressCubit>().setDefault(address.id);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem(value: 'edit', child: Text(s.t('edit'))),
-                      PopupMenuItem(
-                        value: 'default',
-                        child: Text(s.t('defaultAddress')),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text(s.t('delete')),
-                      ),
-                    ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ColdCareBanner extends StatelessWidget {
+  const _ColdCareBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.secondaryContainer.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.ac_unit_rounded, color: AppColors.forest, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.t('coldCareTitle'),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  s.t('coldCareBody'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.forestDark.withValues(alpha: 0.8),
                   ),
                 ),
-              );
-            },
-          );
-          // end legacy list
-          */
-        },
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -171,6 +184,7 @@ class _AddressesPageState extends State<AddressesPage> {
 class _AddressCard extends StatelessWidget {
   const _AddressCard({
     required this.address,
+    required this.zone,
     required this.s,
     required this.onEdit,
     required this.onDelete,
@@ -178,85 +192,180 @@ class _AddressCard extends StatelessWidget {
   });
 
   final AddressEntity address;
+  final DeliveryZoneEntity? zone;
   final AppStrings s;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onDefault;
 
+  IconData get _icon {
+    final label = address.label.toLowerCase();
+    if (label.contains('work') || label.contains('عمل')) {
+      return Icons.business_center_outlined;
+    }
+    if (label.contains('gift') || label.contains('إهداء')) {
+      return Icons.card_giftcard_outlined;
+    }
+    return Icons.home_outlined;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: AppColors.blush,
-                child: Icon(
-                  Icons.location_on_outlined,
-                  size: 19,
-                  color: AppColors.sage,
-                ),
-              ),
-              title: Row(
-                children: [
-                  Text(
-                    address.label,
-                    style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    color: AppColors.surfaceLow,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 8),
-                  if (address.isDefault)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.forest,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        s.t('defaultAddress'),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.white,
+                  child: Icon(_icon, size: 18, color: AppColors.forest),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          address.label.isEmpty
+                              ? s.t('shippingAddress')
+                              : address.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              subtitle: Text(
-                '${address.fullName}\n${address.displayLine}\n${address.phone}',
-              ),
-              isThreeLine: true,
-              trailing: Icon(
-                address.isDefault
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                color: AppColors.forest,
-              ),
-              onTap: onDefault,
-            ),
-            const Divider(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: Text(s.t('edit')),
+                      if (address.isDefault) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.forest,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            s.t('defaultBadge'),
+                            style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 6),
-                TextButton.icon(
+                IconButton(
+                  onPressed: onEdit,
+                  tooltip: s.t('edit'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                ),
+                IconButton(
                   onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  label: Text(s.t('delete')),
-                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                  tooltip: s.t('delete'),
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: AppColors.danger,
+                  ),
                 ),
               ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${address.fullName} • ${address.phone}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.local_shipping_outlined,
+                  size: 15,
+                  color: AppColors.sage,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    zone == null
+                        ? s.t('deliveryZoneRequired')
+                        : zone!.name(s.isArabic),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                if (zone != null)
+                  Text(
+                    s.money(zone!.fee),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: AppColors.forest,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              address.displayLine,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            if (address.notes.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 14,
+                    color: AppColors.sage,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      address.notes,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const Divider(height: 18),
+            InkWell(
+              onTap: address.isDefault ? null : onDefault,
+              borderRadius: BorderRadius.circular(8),
+              child: Row(
+                children: [
+                  Icon(
+                    address.isDefault
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: AppColors.forest,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    address.isDefault
+                        ? s.t('setDefaultDeliveryAddress')
+                        : s.t('changeDefault'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -304,9 +413,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
     _initialized = true;
     final s = AppStrings.read(context);
     final address = widget.address;
-    _label = TextEditingController(
-      text: address?.label ?? s.t('homeAddress'),
-    );
+    _label = TextEditingController(text: address?.label ?? s.t('homeAddress'));
     _name = TextEditingController(text: address?.fullName ?? '');
     _phone = TextEditingController(text: address?.phone ?? '');
     _city = TextEditingController(
@@ -345,9 +452,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
         : null;
     if (zoneId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(state.message ?? s.t('deliveryZoneRequired')),
-        ),
+        SnackBar(content: Text(state.message ?? s.t('deliveryZoneRequired'))),
       );
       return;
     }
@@ -386,8 +491,13 @@ class _AddressFormPageState extends State<AddressFormPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: AppColors.cream,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         title: Text(
           s.t(widget.address == null ? 'addAddress' : 'editAddress'),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       body: BlocBuilder<AddressCubit, AddressState>(
@@ -403,9 +513,7 @@ class _AddressFormPageState extends State<AddressFormPage> {
               onRetry: () => di.sl<AddressCubit>().load(),
             );
           }
-          final selectedZoneId = state.zones.any(
-            (zone) => zone.id == _zoneId,
-          )
+          final selectedZoneId = state.zones.any((zone) => zone.id == _zoneId)
               ? _zoneId
               : null;
           return Center(
@@ -414,148 +522,169 @@ class _AddressFormPageState extends State<AddressFormPage> {
               child: Form(
                 key: _formKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                   children: [
+                    const _ColdCareBanner(),
+                    const SizedBox(height: 18),
                     Text(
-                      s.t('recipientDetails'),
-                      style: Theme.of(context).textTheme.titleLarge,
+                      s.t('addressType'),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            AppTextField(
-                              label: s.t('label'),
-                              controller: _label,
-                              validator: (value) => Validators.required(
-                                value,
-                                message: s.t('validationError'),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            AppTextField(
-                              label: s.t('fullName'),
-                              controller: _name,
-                              validator: (value) => Validators.required(
-                                value,
-                                message: s.t('validationError'),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            AppTextField(
-                              label: s.t('phone'),
-                              controller: _phone,
-                              keyboardType: TextInputType.phone,
-                              validator: (value) => Validators.phone(
-                                value,
-                                message: s.t('validationError'),
-                              ),
-                            ),
-                          ],
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _TypeChip(
+                          label: s.t('homeAddress'),
+                          icon: Icons.home_outlined,
+                          selected: _label.text == s.t('homeAddress'),
+                          onTap: () =>
+                              setState(() => _label.text = s.t('homeAddress')),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        _TypeChip(
+                          label: s.t('workAddress'),
+                          icon: Icons.business_center_outlined,
+                          selected: _label.text == s.t('workAddress'),
+                          onTap: () =>
+                              setState(() => _label.text = s.t('workAddress')),
+                        ),
+                        const SizedBox(width: 8),
+                        _TypeChip(
+                          label: s.t('giftAddress'),
+                          icon: Icons.card_giftcard_outlined,
+                          selected: _label.text == s.t('giftAddress'),
+                          onTap: () =>
+                              setState(() => _label.text = s.t('giftAddress')),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      s.t('deliveryAddressDetails'),
-                      style: Theme.of(context).textTheme.titleLarge,
+                    const SizedBox(height: 18),
+                    _FormSection(
+                      icon: Icons.person_outline_rounded,
+                      title: s.t('recipientDetails'),
+                      children: [
+                        AppTextField(
+                          label: s.t('label'),
+                          controller: _label,
+                          validator: (value) => Validators.required(
+                            value,
+                            message: s.t('validationError'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        AppTextField(
+                          label: s.t('fullName'),
+                          controller: _name,
+                          validator: (value) => Validators.required(
+                            value,
+                            message: s.t('validationError'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        AppTextField(
+                          label: s.t('phone'),
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          validator: (value) => Validators.phone(
+                            value,
+                            message: s.t('validationError'),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            AppTextField(
-                              label: s.t('city'),
-                              controller: _city,
-                              validator: (value) => Validators.required(
-                                value,
-                                message: s.t('validationError'),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
-                              initialValue: selectedZoneId,
-                              decoration: InputDecoration(
-                                labelText: s.t('deliveryZone'),
-                              ),
-                              validator: (_) => state.zones.isEmpty
-                                  ? s.t('deliveryZoneRequired')
-                                  : null,
-                              items: [
-                                for (final zone in state.zones)
-                                  DropdownMenuItem(
-                                    value: zone.id,
-                                    child: Text(zone.name(s.isArabic)),
-                                  ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _zoneId = value),
-                            ),
-                            if (state.message != null) ...[
-                              const SizedBox(height: 8),
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
+                    const SizedBox(height: 14),
+                    _FormSection(
+                      icon: Icons.location_on_outlined,
+                      title: s.t('deliveryAddressDetails'),
+                      children: [
+                        AppTextField(
+                          label: s.t('city'),
+                          controller: _city,
+                          validator: (value) => Validators.required(
+                            value,
+                            message: s.t('validationError'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          initialValue: selectedZoneId,
+                          decoration: InputDecoration(
+                            labelText: s.t('selectDeliveryZone'),
+                          ),
+                          validator: (_) => state.zones.isEmpty
+                              ? s.t('deliveryZoneRequired')
+                              : null,
+                          items: [
+                            for (final zone in state.zones)
+                              DropdownMenuItem(
+                                value: zone.id,
                                 child: Text(
-                                  state.message!,
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.error,
-                                  ),
+                                  '${zone.name(s.isArabic)} · ${s.money(zone.fee)}',
                                 ),
                               ),
-                            ],
-                            const SizedBox(height: 12),
-                            AppTextField(
-                              label: s.t('district'),
-                              controller: _district,
-                            ),
-                            const SizedBox(height: 12),
-                            AppTextField(
-                              label: s.t('street'),
-                              controller: _street,
-                              validator: (value) => Validators.required(
-                                value,
-                                message: s.t('validationError'),
+                          ],
+                          onChanged: (value) => setState(() => _zoneId = value),
+                        ),
+                        if (state.message != null) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              state.message!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
                               ),
                             ),
-                            const SizedBox(height: 12),
-                            AppTextField(
-                              label: s.t('building'),
-                              controller: _building,
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        AppTextField(
+                          label: s.t('district'),
+                          controller: _district,
+                        ),
+                        const SizedBox(height: 12),
+                        AppTextField(
+                          label: s.t('street'),
+                          controller: _street,
+                          validator: (value) => Validators.required(
+                            value,
+                            message: s.t('validationError'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        AppTextField(
+                          label: s.t('building'),
+                          controller: _building,
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AppTextField(
+                                label: s.t('floor'),
+                                controller: _floor,
+                              ),
                             ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: AppTextField(
-                                    label: s.t('floor'),
-                                    controller: _floor,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: AppTextField(
-                                    label: s.t('apartment'),
-                                    controller: _apartment,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            AppTextField(
-                              label: s.t('deliveryInstructions'),
-                              controller: _notes,
-                              maxLines: 3,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: AppTextField(
+                                label: s.t('apartment'),
+                                controller: _apartment,
+                              ),
                             ),
                           ],
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        AppTextField(
+                          label: s.t('deliveryInstructions'),
+                          controller: _notes,
+                          maxLines: 3,
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     Card(
+                      margin: EdgeInsets.zero,
                       child: SwitchListTile(
                         value: _isDefault,
                         onChanged: (value) =>
@@ -579,11 +708,110 @@ class _AddressFormPageState extends State<AddressFormPage> {
         builder: (context, state) => SafeArea(
           minimum: const EdgeInsets.all(16),
           child: FilledButton(
-            onPressed: state.status == AddressStatus.loading ||
+            onPressed:
+                state.status == AddressStatus.loading ||
                     state.status == AddressStatus.failure
                 ? null
                 : () => _save(state),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.forest,
+              foregroundColor: AppColors.white,
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
             child: Text(s.t('save')),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FormSection extends StatelessWidget {
+  const _FormSection({
+    required this.icon,
+    required this.title,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: AppColors.forest),
+                const SizedBox(width: 8),
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TypeChip extends StatelessWidget {
+  const _TypeChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.secondaryContainer.withValues(alpha: 0.5)
+                : AppColors.surfaceLow,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AppColors.forest : Colors.transparent,
+              width: 1.4,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? AppColors.forest : AppColors.muted,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
           ),
         ),
       ),
