@@ -20,6 +20,7 @@ import '../widgets/admin_delivery_view.dart';
 import '../widgets/admin_inventory_view.dart';
 import '../widgets/admin_orders_view.dart';
 import '../widgets/admin_products_view.dart';
+import '../widgets/admin_reports_view.dart';
 
 class AdminPage extends StatefulWidget {
   const AdminPage({super.key, this.initialTabIndex = 0, this.selectedOrderId});
@@ -43,6 +44,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.inventory_2_outlined,
     Icons.delivery_dining_outlined,
     Icons.auto_awesome_outlined,
+    Icons.analytics_outlined,
   ];
 
   static const _labels = [
@@ -54,6 +56,7 @@ class _AdminPageState extends State<AdminPage> {
     'inventory',
     'delivery',
     'bespokeOrders',
+    'reports',
   ];
 
   static const _paths = [
@@ -65,6 +68,7 @@ class _AdminPageState extends State<AdminPage> {
     '/admin/inventory',
     '/admin/delivery',
     '/admin/bespoke-orders',
+    '/admin/reports',
   ];
 
   void _loadSection(int index) {
@@ -86,6 +90,8 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadZones();
       case 7:
         cubit.loadOrders();
+      case 8:
+        cubit.loadDashboard();
     }
   }
 
@@ -178,9 +184,13 @@ class _AdminPageState extends State<AdminPage> {
                           coldStorageLogs: state.coldStorageLogs,
                         ),
                         6 => AdminDeliveryView(zones: state.zones),
-                        _ => AdminBespokeOrdersView(
+                        7 => AdminBespokeOrdersView(
                           orders: state.orders,
                           isSaving: state.status == AdminStatus.saving,
+                        ),
+                        _ => AdminReportsView(
+                          orders: state.orders,
+                          products: state.products,
                         ),
                       };
                     },
