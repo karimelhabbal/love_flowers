@@ -27,6 +27,9 @@ class ProductEntity extends Equatable {
     this.variantId = '',
     this.sortOrder = 0,
     this.allowCustomization = false,
+    this.costEgp,
+    this.barcode = '',
+    this.freshnessDays,
   });
 
   final String id;
@@ -54,6 +57,17 @@ class ProductEntity extends Equatable {
   final int sortOrder;
   final bool allowCustomization;
 
+  /// Internal unit cost; never shown on the storefront.
+  final double? costEgp;
+  final String barcode;
+  final int? freshnessDays;
+
+  double? get marginPercent {
+    final cost = costEgp;
+    if (cost == null || cost <= 0 || effectivePrice <= 0) return null;
+    return ((effectivePrice - cost) / effectivePrice) * 100;
+  }
+
   String name(bool isArabic) => isArabic ? nameAr : nameEn;
   String description(bool isArabic) => isArabic ? descriptionAr : descriptionEn;
   String categoryName(bool isArabic) =>
@@ -63,9 +77,8 @@ class ProductEntity extends Equatable {
   /// exists, otherwise the regular variant price.
   double get effectivePrice => hasDiscount ? salePrice : price;
   bool get hasDiscount => salePrice > 0 && salePrice < price;
-  int get discountPercent => hasDiscount
-      ? (((price - salePrice) / price) * 100).round()
-      : 0;
+  int get discountPercent =>
+      hasDiscount ? (((price - salePrice) / price) * 100).round() : 0;
   bool get inStock => stock > 0;
   String? get coverImage => imageUrls.isEmpty ? null : imageUrls.first;
 
@@ -88,7 +101,9 @@ class ProductEntity extends Equatable {
     Map<String, dynamic>? categoryMap;
     if (category is Map) {
       categoryMap = Map<String, dynamic>.from(category);
-    } else if (category is List && category.isNotEmpty && category.first is Map) {
+    } else if (category is List &&
+        category.isNotEmpty &&
+        category.first is Map) {
       categoryMap = Map<String, dynamic>.from(category.first as Map);
     }
 
@@ -99,7 +114,8 @@ class ProductEntity extends Equatable {
       nameEn: map['name_en'] as String? ?? '',
       descriptionAr: map['description_ar'] as String? ?? '',
       descriptionEn: map['description_en'] as String? ?? '',
-      price: (map['price_egp'] as num?)?.toDouble() ??
+      price:
+          (map['price_egp'] as num?)?.toDouble() ??
           (map['price'] as num?)?.toDouble() ??
           0,
       salePrice: (map['sale_price'] as num?)?.toDouble() ?? 0,
@@ -112,31 +128,39 @@ class ProductEntity extends Equatable {
       createdAt: map['created_at'] == null
           ? null
           : DateTime.tryParse(map['created_at'] as String),
-      categoryNameAr: (map['category_name_ar'] as String?) ??
+      categoryNameAr:
+          (map['category_name_ar'] as String?) ??
           (categoryMap?['name_ar'] as String?) ??
           '',
-      categoryNameEn: (map['category_name_en'] as String?) ??
+      categoryNameEn:
+          (map['category_name_en'] as String?) ??
           (categoryMap?['name_en'] as String?) ??
           '',
       variantId: map['variant_id'] as String? ?? '',
       sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
       allowCustomization: map['allow_customization'] as bool? ?? false,
+      costEgp: (map['cost_egp'] as num?)?.toDouble(),
+      barcode: map['barcode'] as String? ?? '',
+      freshnessDays: (map['freshness_days'] as num?)?.toInt(),
     );
   }
 
   /// Only columns that actually exist on `products`. Price, images and stock
   /// live in separate tables and are not writable through this map.
   Map<String, dynamic> toMap() => {
-        'category_id': categoryId,
-        'name_ar': nameAr,
-        'name_en': nameEn,
-        'description_ar': descriptionAr,
-        'description_en': descriptionEn,
-        'is_active': isActive,
-        'is_featured': isFeatured,
-        'sort_order': sortOrder,
-        'allow_customization': allowCustomization,
-      };
+    'category_id': categoryId,
+    'name_ar': nameAr,
+    'name_en': nameEn,
+    'description_ar': descriptionAr,
+    'description_en': descriptionEn,
+    'is_active': isActive,
+    'is_featured': isFeatured,
+    'sort_order': sortOrder,
+    'allow_customization': allowCustomization,
+    'cost_egp': costEgp,
+    'barcode': barcode.trim().isEmpty ? null : barcode.trim(),
+    'freshness_days': freshnessDays,
+  };
 
   ProductEntity copyWith({
     String? id,
@@ -151,6 +175,9 @@ class ProductEntity extends Equatable {
     bool? isActive,
     bool? isFeatured,
     List<String>? imageUrls,
+    double? costEgp,
+    String? barcode,
+    int? freshnessDays,
   }) {
     return ProductEntity(
       id: id ?? this.id,
@@ -173,28 +200,34 @@ class ProductEntity extends Equatable {
       variantId: variantId,
       sortOrder: sortOrder,
       allowCustomization: allowCustomization,
+      costEgp: costEgp ?? this.costEgp,
+      barcode: barcode ?? this.barcode,
+      freshnessDays: freshnessDays ?? this.freshnessDays,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        categoryId,
-        nameAr,
-        nameEn,
-        descriptionAr,
-        descriptionEn,
-        price,
-        salePrice,
-        stock,
-        isActive,
-        isFeatured,
-        rating,
-        reviewCount,
-        imageUrls,
-        createdAt,
-        variantId,
-        sortOrder,
-        allowCustomization,
-      ];
+    id,
+    categoryId,
+    nameAr,
+    nameEn,
+    descriptionAr,
+    descriptionEn,
+    price,
+    salePrice,
+    stock,
+    isActive,
+    isFeatured,
+    rating,
+    reviewCount,
+    imageUrls,
+    createdAt,
+    variantId,
+    sortOrder,
+    allowCustomization,
+    costEgp,
+    barcode,
+    freshnessDays,
+  ];
 }

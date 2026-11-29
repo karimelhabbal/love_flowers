@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/network/storage_urls.dart';
 import '../../../core/widgets/app_image.dart';
@@ -31,6 +32,9 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
   late final TextEditingController _stock;
   late final TextEditingController _imagePath;
   late final TextEditingController _sortOrder;
+  late final TextEditingController _cost;
+  late final TextEditingController _barcode;
+  late final TextEditingController _freshness;
 
   String? _categoryId;
   late bool _isActive;
@@ -56,6 +60,11 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
     _stock = TextEditingController(text: '${product?.stock ?? 0}');
     _imagePath = TextEditingController(text: _storedImagePath(product));
     _sortOrder = TextEditingController(text: '${product?.sortOrder ?? 0}');
+    _cost = TextEditingController(text: product?.costEgp?.toString() ?? '');
+    _barcode = TextEditingController(text: product?.barcode ?? '');
+    _freshness = TextEditingController(
+      text: product?.freshnessDays?.toString() ?? '',
+    );
     _categoryId = product?.categoryId.isNotEmpty == true
         ? product!.categoryId
         : null;
@@ -88,6 +97,9 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
       _stock,
       _imagePath,
       _sortOrder,
+      _cost,
+      _barcode,
+      _freshness,
     ]) {
       controller.dispose();
     }
@@ -107,6 +119,13 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
     return number == null || number < 0 ? message : null;
   }
 
+  String _marginLabel() {
+    final price = double.tryParse(_currentPrice.text.trim());
+    final cost = double.tryParse(_cost.text.trim());
+    if (price == null || cost == null || price <= 0 || cost <= 0) return '—';
+    return '${(((price - cost) / price) * 100).round()}%';
+  }
+
   Future<void> _save() async {
     final strings = AppStrings.read(context);
     if (!_formKey.currentState!.validate()) return;
@@ -115,6 +134,8 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
     final compareAt = _compareAtPrice.text.trim().isEmpty
         ? 0.0
         : int.parse(_compareAtPrice.text.trim()).toDouble();
+    final parsedCost = double.tryParse(_cost.text.trim());
+    final parsedFreshness = int.tryParse(_freshness.text.trim());
     final imagePath = _imagePath.text.trim();
     if (imagePath.toLowerCase().startsWith('http')) {
       ScaffoldMessenger.of(context)
@@ -138,6 +159,11 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
         imageUrls: imagePath.isEmpty ? const [] : [imagePath],
         sortOrder: int.parse(_sortOrder.text.trim()),
         allowCustomization: _allowCustomization,
+        costEgp: parsedCost != null && parsedCost > 0 ? parsedCost : null,
+        barcode: _barcode.text.trim(),
+        freshnessDays: parsedFreshness != null && parsedFreshness > 0
+            ? parsedFreshness
+            : null,
       ),
     );
     if (!mounted) return;
@@ -312,6 +338,88 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
                               },
                             ),
                             const SizedBox(height: 12),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final cost = _field(
+                                  controller: _cost,
+                                  label: strings.t('costPriceEgp'),
+                                  keyboardType: TextInputType.number,
+                                  onChanged: (_) => setState(() {}),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return null;
+                                    }
+                                    final parsed = double.tryParse(
+                                      value.trim(),
+                                    );
+                                    return parsed == null || parsed < 0
+                                        ? strings.t('priceMustBePositive')
+                                        : null;
+                                  },
+                                );
+                                final margin = Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 16,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceLow,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.trending_up_rounded,
+                                        size: 18,
+                                        color: AppColors.forest,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              strings.t('margin'),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                            ),
+                                            Text(
+                                              _marginLabel(),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium
+                                                  ?.copyWith(
+                                                    color: AppColors.forest,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (constraints.maxWidth < 540) {
+                                  return Column(
+                                    children: [
+                                      cost,
+                                      const SizedBox(height: 12),
+                                      margin,
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    Expanded(child: cost),
+                                    const SizedBox(width: 12),
+                                    Expanded(child: margin),
+                                  ],
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 12),
                             _field(
                               controller: _stock,
                               label: strings.t('stock'),
@@ -330,6 +438,46 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
                                 value,
                                 strings.t('sortMustBeNonNegative'),
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final barcode = _field(
+                                  controller: _barcode,
+                                  label:
+                                      '${strings.t('barcode')} (${strings.t('optionalField')})',
+                                );
+                                final freshness = _field(
+                                  controller: _freshness,
+                                  label: strings.t('freshnessDays'),
+                                  keyboardType: TextInputType.number,
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return null;
+                                    }
+                                    final parsed = int.tryParse(value.trim());
+                                    return parsed == null || parsed <= 0
+                                        ? strings.t('validationError')
+                                        : null;
+                                  },
+                                );
+                                if (constraints.maxWidth < 540) {
+                                  return Column(
+                                    children: [
+                                      barcode,
+                                      const SizedBox(height: 12),
+                                      freshness,
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    Expanded(flex: 2, child: barcode),
+                                    const SizedBox(width: 12),
+                                    Expanded(child: freshness),
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),
