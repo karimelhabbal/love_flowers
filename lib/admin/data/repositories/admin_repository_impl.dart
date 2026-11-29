@@ -5,6 +5,7 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
@@ -64,6 +65,23 @@ class AdminRepositoryImpl implements AdminRepository {
     String id,
     int quantity,
   ) => runSafe(() => _remote.updateFlowerStockQuantity(id, quantity));
+
+  @override
+  Future<Result<List<ColdStorageLogEntity>>> getColdStorageLogs() =>
+      runSafe(_remote.getColdStorageLogs);
+
+  @override
+  Future<Result<ColdStorageLogEntity>> addColdStorageLog({
+    required double temperatureC,
+    int? humidityPercent,
+    String note = '',
+  }) => runSafe(
+    () => _remote.addColdStorageLog(
+      temperatureC: temperatureC,
+      humidityPercent: humidityPercent,
+      note: note,
+    ),
+  );
 
   @override
   Future<Result<List<DeliveryZoneEntity>>> getZones() =>

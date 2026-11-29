@@ -7,6 +7,7 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 
 class AdminRemoteDataSource {
@@ -388,6 +389,38 @@ class AdminRemoteDataSource {
       throw StateError('Quantity cannot be lower than reserved stock');
     }
     return FlowerStockEntity.fromMap(Map<String, dynamic>.from(row));
+  }
+
+  Future<List<ColdStorageLogEntity>> getColdStorageLogs() async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('cold_storage_logs')
+        .select('*')
+        .order('created_at', ascending: false)
+        .limit(20);
+    return rows
+        .map(
+          (row) => ColdStorageLogEntity.fromMap(Map<String, dynamic>.from(row)),
+        )
+        .toList();
+  }
+
+  Future<ColdStorageLogEntity> addColdStorageLog({
+    required double temperatureC,
+    int? humidityPercent,
+    String note = '',
+  }) async {
+    await _ensureAdmin();
+    final row = await _db
+        .from('cold_storage_logs')
+        .insert(<String, dynamic>{
+          'temperature_c': temperatureC,
+          'humidity_percent': ?humidityPercent,
+          'note': note.trim(),
+        })
+        .select('*')
+        .single();
+    return ColdStorageLogEntity.fromMap(Map<String, dynamic>.from(row));
   }
 
   Future<Map<String, num>> getDashboardStats() async {

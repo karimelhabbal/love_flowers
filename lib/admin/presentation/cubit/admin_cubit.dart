@@ -100,10 +100,12 @@ class AdminCubit extends Cubit<AdminState> {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final products = await _repository.getProducts();
     final stock = await _repository.getFlowerStock();
+    final logs = await _repository.getColdStorageLogs();
 
     String? error;
     products.fold((_) {}, (failure) => error = failure.message);
     stock.fold((_) {}, (failure) => error ??= failure.message);
+    logs.fold((_) {}, (failure) => error ??= failure.message);
     if (error != null) {
       emit(state.copyWith(status: AdminStatus.failure, message: error));
       return;
@@ -113,7 +115,38 @@ class AdminCubit extends Cubit<AdminState> {
         status: AdminStatus.ready,
         products: products.valueOrNull ?? const [],
         flowerStock: stock.valueOrNull ?? const [],
+        coldStorageLogs: logs.valueOrNull ?? const [],
       ),
+    );
+  }
+
+  Future<bool> addColdStorageLog({
+    required double temperatureC,
+    int? humidityPercent,
+    String note = '',
+  }) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.addColdStorageLog(
+      temperatureC: temperatureC,
+      humidityPercent: humidityPercent,
+      note: note,
+    );
+    return result.fold(
+      (log) {
+        emit(
+          state.copyWith(
+            status: AdminStatus.ready,
+            coldStorageLogs: [log, ...state.coldStorageLogs],
+          ),
+        );
+        return true;
+      },
+      (failure) {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
     );
   }
 

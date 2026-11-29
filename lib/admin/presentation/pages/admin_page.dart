@@ -175,6 +175,7 @@ class _AdminPageState extends State<AdminPage> {
                         5 => AdminInventoryView(
                           products: state.products,
                           flowerStock: state.flowerStock,
+                          coldStorageLogs: state.coldStorageLogs,
                         ),
                         6 => AdminDeliveryView(zones: state.zones),
                         _ => AdminBespokeOrdersView(

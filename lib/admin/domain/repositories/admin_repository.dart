@@ -4,6 +4,7 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+import '../entities/cold_storage_log.dart';
 import '../entities/flower_stock.dart';
 
 abstract interface class AdminRepository {
@@ -36,6 +37,14 @@ abstract interface class AdminRepository {
     String id,
     int quantity,
   );
+
+  Future<Result<List<ColdStorageLogEntity>>> getColdStorageLogs();
+
+  Future<Result<ColdStorageLogEntity>> addColdStorageLog({
+    required double temperatureC,
+    int? humidityPercent,
+    String note,
+  });
 
   Future<Result<List<DeliveryZoneEntity>>> getZones();
 
