@@ -140,6 +140,28 @@ class AppStrings {
       'يُحسب تلقائياً من سعر البيع والتكلفة.',
       'Calculated automatically from price and cost.',
     ],
+    'settings': ['الإعدادات', 'Settings'],
+    'storeSettings': ['إعدادات المتجر', 'Store settings'],
+    'storePreferences': ['تفضيلات المتجر', 'Store preferences'],
+    'storeInformation': ['معلومات المتجر', 'Store information'],
+    'currency': ['العملة', 'Currency'],
+    'currencyEgp': ['جنيه مصري (ج.م)', 'Egyptian pound (EGP)'],
+    'manageDeliveryZones': ['إدارة المناطق', 'Manage zones'],
+    'deliveryZones': ['مناطق التوصيل', 'Delivery zones'],
+    'operationalStandards': ['معايير التشغيل', 'Operational standards'],
+    'coldChainStandard': [
+      'سلسلة تبريد 2–8°م لكل التوصيلات',
+      'Cold chain 2–8°C for every delivery',
+    ],
+    'freshnessStandard': [
+      'ضمان نضارة 7 أيام من الاستلام',
+      '7-day freshness guarantee',
+    ],
+    'handcraftedStandard': [
+      'تنسيق يدوي عند الطلب داخل الاستوديو',
+      'Handcrafted to order in the studio',
+    ],
+    'adminAccount': ['حساب الإدارة', 'Admin account'],
     'reports': ['التقارير', 'Reports'],
     'reportsSubtitle': [
       'تحليل أداء المتجر من الطلبات المسلّمة',

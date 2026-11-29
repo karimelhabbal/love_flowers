@@ -79,6 +79,7 @@ abstract final class AppRoutes {
   static const adminDelivery = '/admin/delivery';
   static const adminBespokeOrders = '/admin/bespoke-orders';
   static const adminReports = '/admin/reports';
+  static const adminSettings = '/admin/settings';
 }
 
 class AppRouter {
@@ -288,6 +289,10 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.adminReports,
           builder: (context, state) => const AdminPage(initialTabIndex: 8),
+        ),
+        GoRoute(
+          path: AppRoutes.adminSettings,
+          builder: (context, state) => const AdminPage(initialTabIndex: 9),
         ),
         GoRoute(
           path: AppRoutes.admin,
