@@ -908,6 +908,15 @@ class AppStrings {
     'addressType': ['نوع العنوان', 'Address type'],
     'selectDeliveryZone': ['اختر منطقة التوصيل', 'Select delivery zone'],
     'changeDefault': ['تعيين كافتراضي', 'Set as default'],
+    'notificationsLoadError': [
+      'تعذّر تحميل الإشعارات. تحقق من الاتصال وحاول مرة أخرى.',
+      'Could not load notifications. Check your connection and try again.',
+    ],
+    'browseFlowers': ['تصفّح الزهور', 'Browse flowers'],
+    'pressBackAgainToExit': [
+      'اضغط زر الرجوع مرة أخرى للخروج',
+      'Press back again to exit',
+    ],
     'close': ['إغلاق', 'Close'],
     'footerTagline': [
       'زهور الحب — رعاية واهتمام بكل بتلة',

@@ -35,6 +35,25 @@ class NotificationsRemoteDataSource {
         .toList();
   }
 
+  Stream<List<AppNotification>> watchNotifications() {
+    if (_db.auth.currentUser == null) {
+      return Stream<List<AppNotification>>.value(const []);
+    }
+    return _db
+        .from('notifications')
+        .stream(primaryKey: ['id'])
+        .eq('customer_id', _userId)
+        .order('created_at', ascending: false)
+        .map(
+          (rows) => rows
+              .map(
+                (row) =>
+                    AppNotification.fromMap(Map<String, dynamic>.from(row)),
+              )
+              .toList(),
+        );
+  }
+
   Future<void> markAllRead() => _db
       .from('notifications')
       .update(<String, dynamic>{'is_read': true})

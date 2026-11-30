@@ -24,6 +24,19 @@ class AppNotification extends Equatable {
   String title(bool isArabic) => isArabic ? titleAr : titleEn;
   String body(bool isArabic) => isArabic ? bodyAr : bodyEn;
 
+  AppNotification copyWith({bool? isRead}) {
+    return AppNotification(
+      id: id,
+      titleAr: titleAr,
+      titleEn: titleEn,
+      bodyAr: bodyAr,
+      bodyEn: bodyEn,
+      isRead: isRead ?? this.isRead,
+      orderId: orderId,
+      createdAt: createdAt,
+    );
+  }
+
   factory AppNotification.fromMap(Map<String, dynamic> map) {
     return AppNotification(
       id: map['id'] as String? ?? '',
@@ -41,13 +54,13 @@ class AppNotification extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        titleAr,
-        titleEn,
-        bodyAr,
-        bodyEn,
-        isRead,
-        orderId,
-        createdAt,
-      ];
+    id,
+    titleAr,
+    titleEn,
+    bodyAr,
+    bodyEn,
+    isRead,
+    orderId,
+    createdAt,
+  ];
 }

@@ -126,138 +126,155 @@ class _AdminPageState extends State<AdminPage> {
     final s = AppStrings.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
 
-    return Scaffold(
-      appBar: wide
-          ? null
-          : AppBar(
-              title: Text('${s.t('dashboard')} · Love Flowers'),
-              actions: [
-                IconButton(
-                  onPressed: () => context.go('/home'),
-                  icon: const Icon(Icons.storefront_outlined),
-                  tooltip: s.t('shop'),
-                ),
-              ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_index != 0) {
+          context.go('/admin');
+        } else if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/home');
+        }
+      },
+      child: Scaffold(
+        appBar: wide
+            ? null
+            : AppBar(
+                title: Text('${s.t('dashboard')} · Love Flowers'),
+                actions: [
+                  IconButton(
+                    onPressed: () => context.go('/home'),
+                    icon: const Icon(Icons.storefront_outlined),
+                    tooltip: s.t('shop'),
+                  ),
+                ],
+              ),
+        body: Row(
+          children: [
+            if (wide)
+              _AdminSidebar(
+                selectedIndex: _index,
+                icons: _icons,
+                labels: _labels,
+                onDestinationSelected: (value) {
+                  _selectSection(value);
+                },
+                onSignOut: () => di.sl<AuthCubit>().signOut(),
+              ),
+            Expanded(
+              child: Column(
+                children: [
+                  if (wide) _AdminTopBar(title: s.t(_labels[_index])),
+                  Expanded(
+                    child: BlocBuilder<AdminCubit, AdminState>(
+                      builder: (context, state) {
+                        if (state.status == AdminStatus.loading ||
+                            state.status == AdminStatus.initial) {
+                          return const LoadingView();
+                        }
+                        if (state.status == AdminStatus.failure) {
+                          return ErrorView(
+                            message: state.message ?? s.t('errorGeneric'),
+                            onRetry: () => _loadSection(_index),
+                          );
+                        }
+                        return switch (_index) {
+                          0 => AdminDashboardView(
+                            stats: state.stats,
+                            orders: state.orders,
+                          ),
+                          1 => AdminProductsView(
+                            products: state.products,
+                            categories: state.categories,
+                          ),
+                          2 => AdminCategoriesView(
+                            categories: state.categories,
+                          ),
+                          3 => AdminOrdersView(
+                            orders: state.orders,
+                            isSaving: state.status == AdminStatus.saving,
+                            selectedOrderId: widget.selectedOrderId,
+                          ),
+                          4 => AdminCustomersView(customers: state.customers),
+                          5 => AdminInventoryView(
+                            products: state.products,
+                            flowerStock: state.flowerStock,
+                            coldStorageLogs: state.coldStorageLogs,
+                          ),
+                          6 => AdminDeliveryView(zones: state.zones),
+                          7 => AdminBespokeOrdersView(
+                            orders: state.orders,
+                            isSaving: state.status == AdminStatus.saving,
+                          ),
+                          8 => AdminReportsView(
+                            orders: state.orders,
+                            products: state.products,
+                          ),
+                          _ => AdminSettingsView(zones: state.zones),
+                        };
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
-      body: Row(
-        children: [
-          if (wide)
-            _AdminSidebar(
-              selectedIndex: _index,
-              icons: _icons,
-              labels: _labels,
-              onDestinationSelected: (value) {
-                _selectSection(value);
-              },
-              onSignOut: () => di.sl<AuthCubit>().signOut(),
-            ),
-          Expanded(
-            child: Column(
-              children: [
-                if (wide) _AdminTopBar(title: s.t(_labels[_index])),
-                Expanded(
-                  child: BlocBuilder<AdminCubit, AdminState>(
-                    builder: (context, state) {
-                      if (state.status == AdminStatus.loading ||
-                          state.status == AdminStatus.initial) {
-                        return const LoadingView();
-                      }
-                      if (state.status == AdminStatus.failure) {
-                        return ErrorView(
-                          message: state.message ?? s.t('errorGeneric'),
-                          onRetry: () => _loadSection(_index),
-                        );
-                      }
-                      return switch (_index) {
-                        0 => AdminDashboardView(
-                          stats: state.stats,
-                          orders: state.orders,
-                        ),
-                        1 => AdminProductsView(
-                          products: state.products,
-                          categories: state.categories,
-                        ),
-                        2 => AdminCategoriesView(categories: state.categories),
-                        3 => AdminOrdersView(
-                          orders: state.orders,
-                          isSaving: state.status == AdminStatus.saving,
-                          selectedOrderId: widget.selectedOrderId,
-                        ),
-                        4 => AdminCustomersView(customers: state.customers),
-                        5 => AdminInventoryView(
-                          products: state.products,
-                          flowerStock: state.flowerStock,
-                          coldStorageLogs: state.coldStorageLogs,
-                        ),
-                        6 => AdminDeliveryView(zones: state.zones),
-                        7 => AdminBespokeOrdersView(
-                          orders: state.orders,
-                          isSaving: state.status == AdminStatus.saving,
-                        ),
-                        8 => AdminReportsView(
-                          orders: state.orders,
-                          products: state.products,
-                        ),
-                        _ => AdminSettingsView(zones: state.zones),
-                      };
+          ],
+        ),
+        bottomNavigationBar: wide
+            ? null
+            : SafeArea(
+                top: false,
+                child: SizedBox(
+                  height: 128,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final itemWidth = constraints.maxWidth / 5;
+                      return Wrap(
+                        children: List.generate(_icons.length, (index) {
+                          final selected = _index == index;
+                          return SizedBox(
+                            width: itemWidth,
+                            height: 64,
+                            child: InkWell(
+                              onTap: () => _selectSection(index),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    _icons[index],
+                                    size: 20,
+                                    color: selected
+                                        ? AppColors.forest
+                                        : AppColors.muted,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    s.t(_labels[index]),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          fontSize: 9,
+                                          color: selected
+                                              ? AppColors.forest
+                                              : AppColors.muted,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      );
                     },
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: wide
-          ? null
-          : SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 128,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final itemWidth = constraints.maxWidth / 5;
-                    return Wrap(
-                      children: List.generate(_icons.length, (index) {
-                        final selected = _index == index;
-                        return SizedBox(
-                          width: itemWidth,
-                          height: 64,
-                          child: InkWell(
-                            onTap: () => _selectSection(index),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _icons[index],
-                                  size: 20,
-                                  color: selected
-                                      ? AppColors.forest
-                                      : AppColors.muted,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  s.t(_labels[index]),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.labelSmall
-                                      ?.copyWith(
-                                        fontSize: 9,
-                                        color: selected
-                                            ? AppColors.forest
-                                            : AppColors.muted,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                    );
-                  },
-                ),
               ),
-            ),
+      ),
     );
   }
 }
@@ -508,7 +525,7 @@ class _AdminTopBar extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '⌘K',
+                            'âŒکK',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 10,
@@ -533,13 +550,13 @@ class _AdminTopBar extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'عربي',
+              s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
           IconButton(
             tooltip: s.t('notifications'),
-            onPressed: () => context.go('/notifications'),
+            onPressed: () => context.push('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
           ),
           IconButton(

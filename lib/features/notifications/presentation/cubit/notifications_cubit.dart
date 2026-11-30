@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/app_notification.dart';
@@ -8,19 +10,71 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   NotificationsCubit(this._repository) : super(const NotificationsState());
 
   final NotificationsRepository _repository;
+  StreamSubscription<List<AppNotification>>? _subscription;
+
+  List<AppNotification> _sorted(List<AppNotification> items) {
+    final sorted = [...items];
+    sorted.sort((a, b) {
+      final left = a.createdAt;
+      final right = b.createdAt;
+      if (left == null && right == null) return 0;
+      if (left == null) return 1;
+      if (right == null) return -1;
+      return right.compareTo(left);
+    });
+    return sorted;
+  }
+
+  Future<void> subscribe() async {
+    await _subscription?.cancel();
+    emit(
+      state.copyWith(
+        status: state.items.isEmpty
+            ? NotificationsStatus.loading
+            : NotificationsStatus.ready,
+        clearMessage: true,
+      ),
+    );
+    try {
+      _subscription = _repository.watchNotifications().listen(
+        (items) {
+          emit(
+            NotificationsState(
+              status: NotificationsStatus.ready,
+              items: _sorted(items),
+            ),
+          );
+        },
+        onError: (Object error) {
+          emit(
+            state.copyWith(
+              status: NotificationsStatus.failure,
+              message: error.toString(),
+            ),
+          );
+        },
+      );
+    } catch (error) {
+      emit(
+        state.copyWith(
+          status: NotificationsStatus.failure,
+          message: error.toString(),
+        ),
+      );
+    }
+  }
 
   Future<void> load() async {
-    emit(state.copyWith(
-      status: NotificationsStatus.loading,
-      clearMessage: true,
-    ));
     final result = await _repository.getNotifications();
     result.fold(
       (items) => emit(
-        NotificationsState(status: NotificationsStatus.ready, items: items),
+        NotificationsState(
+          status: NotificationsStatus.ready,
+          items: _sorted(items),
+        ),
       ),
       (failure) => emit(
-        NotificationsState(
+        state.copyWith(
           status: NotificationsStatus.failure,
           message: failure.message,
         ),
@@ -28,32 +82,44 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     );
   }
 
+  Future<void> retry() => subscribe();
+
   Future<void> markAllRead() async {
+    if (state.items.isEmpty) return;
+    final previous = state.items;
+    emit(
+      state.copyWith(
+        items: state.items.map((item) => item.copyWith(isRead: true)).toList(),
+      ),
+    );
     final result = await _repository.markAllRead();
     result.fold(
-      (_) => emit(state.copyWith(
-        items: state.items.map((item) => item.isRead
-            ? item
-            : AppNotification(
-                id: item.id,
-                titleAr: item.titleAr,
-                titleEn: item.titleEn,
-                bodyAr: item.bodyAr,
-                bodyEn: item.bodyEn,
-                isRead: true,
-                orderId: item.orderId,
-                createdAt: item.createdAt,
-              )).toList(),
-      )),
-      (failure) => emit(state.copyWith(message: failure.message)),
+      (_) {},
+      (failure) =>
+          emit(state.copyWith(items: previous, message: failure.message)),
     );
   }
 
   Future<void> markRead(String id) async {
+    final previous = state.items;
+    emit(
+      state.copyWith(
+        items: state.items
+            .map((item) => item.id == id ? item.copyWith(isRead: true) : item)
+            .toList(),
+      ),
+    );
     final result = await _repository.markRead(id);
     result.fold(
-      (_) => load(),
-      (failure) => emit(state.copyWith(message: failure.message)),
+      (_) {},
+      (failure) =>
+          emit(state.copyWith(items: previous, message: failure.message)),
     );
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
   }
 }

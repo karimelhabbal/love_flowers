@@ -34,7 +34,7 @@ class HomePage extends StatelessWidget {
         BlocProvider.value(value: di.sl<HomeCubit>()..load()),
         BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
         BlocProvider.value(value: di.sl<CartCubit>()..load()),
-        BlocProvider.value(value: di.sl<NotificationsCubit>()..load()),
+        BlocProvider.value(value: di.sl<NotificationsCubit>()..subscribe()),
       ],
       child: const _HomeView(),
     );
@@ -195,7 +195,7 @@ class _HomeView extends StatelessWidget {
   String _occasionPath(String label, List<CategoryEntity> categories) {
     for (final category in categories) {
       final name = '${category.nameAr} ${category.nameEn}'.toLowerCase();
-      if (name.contains('occasion') || name.contains('مناسب')) {
+      if (name.contains('occasion') || name.contains('ظ…ظ†ط§ط³ط¨')) {
         return '/shop?category=${category.id}';
       }
     }
@@ -260,14 +260,14 @@ class _HomeHeader extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'عربي',
+              s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
           BlocBuilder<NotificationsCubit, NotificationsState>(
             builder: (context, notifications) => IconButton(
               tooltip: s.t('notifications'),
-              onPressed: () => context.go('/notifications'),
+              onPressed: () => context.push('/notifications'),
               icon: Badge(
                 isLabelVisible: notifications.unreadCount > 0,
                 label: Text('${notifications.unreadCount}'),

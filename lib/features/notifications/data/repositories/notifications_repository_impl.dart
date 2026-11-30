@@ -14,6 +14,10 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       runSafe(_remote.getNotifications);
 
   @override
+  Stream<List<AppNotification>> watchNotifications() =>
+      _remote.watchNotifications();
+
+  @override
   Future<Result<void>> markAllRead() => runSafe(_remote.markAllRead);
 
   @override
