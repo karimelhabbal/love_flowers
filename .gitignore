@@ -55,3 +55,6 @@ client_review/*.apk
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Local client demo artifacts and credentials
+demo_releases/

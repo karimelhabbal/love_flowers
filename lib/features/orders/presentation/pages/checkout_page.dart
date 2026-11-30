@@ -79,7 +79,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
               state.lastCreatedOrder != null) {
             await di.sl<CartCubit>().load();
             if (context.mounted) {
-              context.go('/orders/${state.lastCreatedOrder!.id}?placed=true');
+              context.pushReplacement(
+                '/orders/${state.lastCreatedOrder!.id}?placed=true',
+              );
             }
           } else if (state.status == OrdersStatus.failure &&
               state.message != null) {
@@ -133,18 +135,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         icon: Icons.location_on_outlined,
                         title: s.t('shippingAddress'),
                         trailing: TextButton(
-                          onPressed: () => context.go('/addresses'),
+                          onPressed: () => context.push('/addresses'),
                           child: Text(s.t('change')),
                         ),
                         child: address == null
                             ? _EmptyAddress(
-                                onTap: () => context.go('/addresses'),
+                                onTap: () => context.push('/addresses'),
                               )
                             : _AddressCard(
                                 address: address,
                                 zone: zone,
                                 isArabic: s.isArabic,
-                                onAddNew: () => context.go('/addresses'),
+                                onAddNew: () => context.push('/addresses'),
                               ),
                       ),
                       const SizedBox(height: 14),
@@ -679,16 +681,20 @@ class _DateChips extends StatelessWidget {
                           : DateFormat('EEEE', locale).format(days[index]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelLarge
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.forestDark,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       DateFormat('d MMMM', locale).format(days[index]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 10, color: AppColors.muted),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 10,
+                        color: AppColors.forestDark.withValues(alpha: 0.75),
+                      ),
                     ),
                   ],
                 ),
@@ -752,14 +758,18 @@ class _TimeSlotTile extends StatelessWidget {
                 children: [
                   Text(
                     '$title ($start)',
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.forestDark,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 10, color: AppColors.muted),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 10,
+                      color: AppColors.forestDark.withValues(alpha: 0.72),
+                    ),
                   ),
                 ],
               ),

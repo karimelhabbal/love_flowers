@@ -99,7 +99,7 @@ class _CartPageState extends State<CartPage> {
       goToLogin(context, returnTo: '/checkout');
       return;
     }
-    context.go('/checkout');
+    context.push('/checkout');
   }
 
   @override

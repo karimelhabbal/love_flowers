@@ -92,7 +92,7 @@ class _ProfileView extends StatelessWidget {
                                   icon: Icons.local_shipping_outlined,
                                   label: s.t('activeOrdersStat'),
                                   value: '${activeOrders.length}',
-                                  onTap: () => context.go('/orders'),
+                                  onTap: () => context.push('/orders'),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -101,7 +101,7 @@ class _ProfileView extends StatelessWidget {
                                   icon: Icons.favorite_border_rounded,
                                   label: s.t('savedBouquetsStat'),
                                   value: '${favorites.products.length}',
-                                  onTap: () => context.go('/favorites'),
+                                  onTap: () => context.push('/favorites'),
                                 ),
                               ),
                             ],
@@ -127,7 +127,7 @@ class _ProfileView extends StatelessWidget {
                               child: _QuickCard(
                                 icon: Icons.receipt_long_outlined,
                                 label: s.t('myOrders'),
-                                onTap: () => context.go('/orders'),
+                                onTap: () => context.push('/orders'),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -135,7 +135,7 @@ class _ProfileView extends StatelessWidget {
                               child: _QuickCard(
                                 icon: Icons.favorite_border_rounded,
                                 label: s.t('favorites'),
-                                onTap: () => context.go('/favorites'),
+                                onTap: () => context.push('/favorites'),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -143,7 +143,7 @@ class _ProfileView extends StatelessWidget {
                               child: _QuickCard(
                                 icon: Icons.location_on_outlined,
                                 label: s.t('addresses'),
-                                onTap: () => context.go('/addresses'),
+                                onTap: () => context.push('/addresses'),
                               ),
                             ),
                           ],
@@ -161,12 +161,14 @@ class _ProfileView extends StatelessWidget {
                               _SettingTile(
                                 icon: Icons.location_on_outlined,
                                 label: s.t('addresses'),
-                                onTap: () => context.go('/addresses'),
+                                onTap: () => context.push('/addresses'),
                               ),
                               _SettingTile(
                                 icon: Icons.translate_rounded,
                                 label: s.t('appLanguage'),
-                                value: s.isArabic ? 'العربية' : 'English',
+                                value: s.isArabic
+                                    ? 'ط§ظ„ط¹ط±ط¨ظٹط©'
+                                    : 'English',
                                 onTap: () => context
                                     .read<LocaleCubit>()
                                     .toggleLanguage(),
@@ -174,7 +176,7 @@ class _ProfileView extends StatelessWidget {
                               _SettingTile(
                                 icon: Icons.notifications_none_rounded,
                                 label: s.t('notificationsTitle'),
-                                onTap: () => context.go('/notifications'),
+                                onTap: () => context.push('/notifications'),
                               ),
                               _SettingTile(
                                 icon: Icons.eco_outlined,
@@ -350,13 +352,13 @@ class _ProfileHeader extends StatelessWidget {
         TextButton(
           onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
           child: Text(
-            s.isArabic ? 'EN' : 'عربي',
+            s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
         IconButton(
           tooltip: s.t('notifications'),
-          onPressed: () => context.go('/notifications'),
+          onPressed: () => context.push('/notifications'),
           icon: const Icon(Icons.notifications_none_rounded),
         ),
       ],
@@ -670,8 +672,9 @@ class _QuickCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Material(
-      color: AppColors.surfaceLow,
+      color: colors.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -680,7 +683,7 @@ class _QuickCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
           child: Column(
             children: [
-              Icon(icon, size: 22, color: AppColors.forest),
+              Icon(icon, size: 22, color: colors.primary),
               const SizedBox(height: 8),
               Text(
                 label,

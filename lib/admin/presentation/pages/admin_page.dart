@@ -213,38 +213,48 @@ class _AdminPageState extends State<AdminPage> {
           : SafeArea(
               top: false,
               child: SizedBox(
-                height: 72,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: List.generate(
-                      _icons.length,
-                      (index) => SizedBox(
-                        width: 76,
-                        child: InkWell(
-                          onTap: () => _selectSection(index),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                _icons[index],
-                                color: _index == index
-                                    ? AppColors.forest
-                                    : AppColors.muted,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                s.t(_labels[index]),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                            ],
+                height: 128,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final itemWidth = constraints.maxWidth / 5;
+                    return Wrap(
+                      children: List.generate(_icons.length, (index) {
+                        final selected = _index == index;
+                        return SizedBox(
+                          width: itemWidth,
+                          height: 64,
+                          child: InkWell(
+                            onTap: () => _selectSection(index),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  _icons[index],
+                                  size: 20,
+                                  color: selected
+                                      ? AppColors.forest
+                                      : AppColors.muted,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  s.t(_labels[index]),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        fontSize: 9,
+                                        color: selected
+                                            ? AppColors.forest
+                                            : AppColors.muted,
+                                      ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
+                        );
+                      }),
+                    );
+                  },
                 ),
               ),
             ),

@@ -51,6 +51,7 @@ class _ProductDetailsView extends StatefulWidget {
 class _ProductDetailsViewState extends State<_ProductDetailsView> {
   int _quantity = 1;
   bool _giftWrap = false;
+  bool _prefilled = false;
   final Set<String> _selectedOptionIds = <String>{};
   final Map<String, int> _flowerQuantities = <String, int>{};
   final Map<String, int> _addonQuantities = <String, int>{};
@@ -151,6 +152,33 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
     return true;
   }
 
+  void _applyDefaultCustomization(ProductCustomizationEntity customization) {
+    for (final flower in customization.flowers) {
+      final current = _flowerQuantities[flower.flowerTypeId] ?? 0;
+      if (current < flower.minQuantity) {
+        _flowerQuantities[flower.flowerTypeId] = flower.minQuantity;
+      }
+    }
+    for (final group in customization.groups) {
+      final needed = group.minSelections > 0
+          ? group.minSelections
+          : (group.isRequired ? 1 : 0);
+      if (needed == 0) continue;
+      final selected = group.options
+          .where((option) => _selectedOptionIds.contains(option.id))
+          .length;
+      if (selected >= needed) continue;
+      final target = group.maxSelections > 0
+          ? needed.clamp(0, group.maxSelections)
+          : needed;
+      var added = selected;
+      for (final option in group.options) {
+        if (added >= target) break;
+        if (_selectedOptionIds.add(option.id)) added++;
+      }
+    }
+  }
+
   Future<void> _addToCart({bool goToCart = false}) async {
     final state = context.read<ProductDetailsCubit>().state;
     final product = state.product;
@@ -215,6 +243,10 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
           );
         }
         final product = state.product!;
+        if (!_prefilled) {
+          _prefilled = true;
+          _applyDefaultCustomization(state.customization);
+        }
         final secondaryName = s.isArabic ? product.nameEn : product.nameAr;
         return Scaffold(
           appBar: AppBar(

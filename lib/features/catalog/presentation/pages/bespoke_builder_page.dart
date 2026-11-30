@@ -55,18 +55,6 @@ class _BespokeBuilderViewState extends State<_BespokeBuilderView> {
     super.dispose();
   }
 
-  void _selectBase(ProductEntity product) {
-    setState(() {
-      _selectedProductId = product.id;
-      _selectedOptions.clear();
-      _flowerQuantities.clear();
-      _addonQuantities.clear();
-      _giftMessage.clear();
-      _giftWrap = false;
-    });
-    context.read<ProductDetailsCubit>().load(product.id);
-  }
-
   void _changeBase() {
     setState(() {
       _selectedProductId = null;
@@ -283,7 +271,7 @@ class _BespokeBuilderViewState extends State<_BespokeBuilderView> {
             spacing: 14,
             itemBuilder: (context, index) => _BaseBouquetCard(
               product: products[index],
-              onTap: () => _selectBase(products[index]),
+              onTap: () => context.push('/product/${products[index].id}'),
             ),
           ),
         ),

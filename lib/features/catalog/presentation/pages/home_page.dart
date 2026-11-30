@@ -245,8 +245,10 @@ class _HomeHeader extends StatelessWidget {
                       ),
                       Text(
                         s.t('defaultDeliveryArea'),
-                        style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
                       ),
                     ],
                   ),
@@ -772,7 +774,8 @@ class _OccasionsGrid extends StatelessWidget {
                             item.$1,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelLarge,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: AppColors.ink),
                           ),
                         ),
                         Icon(

@@ -136,12 +136,20 @@ class ProductCard extends StatelessWidget {
                           const SizedBox(width: 6),
                           Tooltip(
                             message: s.t(
-                              product.inStock ? 'addToCart' : 'outOfStock',
+                              !product.inStock
+                                  ? 'outOfStock'
+                                  : product.allowCustomization
+                                  ? 'customizeBouquet'
+                                  : 'addToCart',
                             ),
                             child: IconButton.filled(
-                              onPressed: product.inStock ? onAdd : null,
-                              icon: const Icon(
-                                Icons.add_rounded,
+                              onPressed: product.inStock
+                                  ? (product.allowCustomization ? onTap : onAdd)
+                                  : null,
+                              icon: Icon(
+                                product.allowCustomization
+                                    ? Icons.tune_rounded
+                                    : Icons.add_rounded,
                                 color: AppColors.white,
                               ),
                               style: IconButton.styleFrom(
