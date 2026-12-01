@@ -6,7 +6,10 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../cart/presentation/cubit/cart_state.dart';
 import '../../domain/entities/address.dart';
@@ -47,6 +50,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
     ('20:30-23:30', s.t('nightSlot'), s.t('nightSlotNote')),
     ('09:00-12:00', s.t('morningSlot'), s.t('morningSlotNote')),
   ];
+
+  Future<bool> _ensurePhone() async {
+    final auth = di.sl<AuthCubit>();
+    if ((auth.state.user?.phone ?? '').trim().isNotEmpty) return true;
+    final s = AppStrings.read(context);
+    final phone = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s.t('phoneRequiredForOrder')),
+        content: Form(
+          key: formKey,
+          child: AppTextField(
+            label: s.t('phone'),
+            hint: s.t('phoneHint'),
+            controller: phone,
+            keyboardType: TextInputType.phone,
+            validator: (value) =>
+                Validators.phone(value, message: s.t('validationError')),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(s.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: Text(s.t('save')),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) {
+      phone.dispose();
+      return false;
+    }
+    final ok = await auth.updateProfile(phone: phone.text.trim());
+    phone.dispose();
+    return ok;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +398,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         const SizedBox(width: 12),
                         FilledButton.icon(
                           onPressed: canPlace
-                              ? () {
+                              ? () async {
+                                  if (!await _ensurePhone()) return;
+                                  if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(content: Text(s.t('processing'))),
                                   );

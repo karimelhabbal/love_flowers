@@ -11,6 +11,7 @@ import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/flower_mark.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -57,12 +58,18 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final cubit = di.sl<AuthCubit>();
-    final ok = await cubit.signIn(
-      email: _email.text,
-      password: _password.text,
-    );
+    final ok = await cubit.signIn(email: _email.text, password: _password.text);
     // Never navigate on a session that has no resolved profile/role.
     if (ok && mounted && cubit.state.isAuthenticated) {
+      context.go(_returnPath() ?? '/home');
+    }
+  }
+
+  Future<void> _googleSignIn() async {
+    final cubit = di.sl<AuthCubit>();
+    final ok = await cubit.signInWithGoogle();
+    if (!mounted) return;
+    if (ok && cubit.state.isAuthenticated) {
       context.go(_returnPath() ?? '/home');
     }
   }
@@ -87,17 +94,19 @@ class _LoginPageState extends State<LoginPage> {
       bloc: di.sl<AuthCubit>(),
       listener: (context, state) {
         if (state.status == AuthStatus.failure && state.errorCode != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(s.errorText(state.errorCode))),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(s.errorText(state.errorCode))));
         } else if (state.status == AuthStatus.emailConfirmationRequired) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(s.t('authEmailNotConfirmed'))),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(s.t('authEmailNotConfirmed'))));
         } else if (state.status == AuthStatus.profileMissing) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(s.t('authProfileMissing'))),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(s.t('authProfileMissing'))));
+        } else if (state.isAuthenticated) {
+          // Handles the session arriving from the Google OAuth deep link.
+          context.go(_returnPath() ?? '/home');
         }
       },
       builder: (context, state) {
@@ -149,9 +158,7 @@ class _LoginPageState extends State<LoginPage> {
                           children: [
                             Text(
                               s.t('authCheckEmail'),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
+                              style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(color: AppColors.ink),
                             ),
                             const SizedBox(height: 4),
@@ -170,7 +177,15 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 36),
+                    const SizedBox(height: 30),
+                    GoogleSignInButton(
+                      label: s.t('continueWithGoogle'),
+                      loading: state.isLoading,
+                      onPressed: _googleSignIn,
+                    ),
+                    const SizedBox(height: 18),
+                    AuthDivider(label: s.t('orContinueWithEmail')),
+                    const SizedBox(height: 18),
                     AppTextField(
                       label: s.t('email'),
                       hint: 'name@example.com',

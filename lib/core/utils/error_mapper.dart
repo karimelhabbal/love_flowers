@@ -10,6 +10,9 @@ Failure mapError(Object error) {
   if (error is EmailConfirmationRequiredException) {
     return AuthFailure(error.email, 'email_not_confirmed');
   }
+  if (error is GoogleSignInException) {
+    return AuthFailure(error.message, 'google_sign_in_failed');
+  }
 
   final text = error.toString();
   final lower = text.toLowerCase();

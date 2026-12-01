@@ -31,8 +31,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
     // Supabase also emits on token refresh. Do not replace a resolved profile
     // with metadata-only user data (which would briefly drop admin role).
-    if (state.status == AuthStatus.authenticated &&
-        state.user?.id == user.id) {
+    if (state.status == AuthStatus.authenticated && state.user?.id == user.id) {
       return;
     }
     unawaited(refreshProfile());
@@ -58,10 +57,7 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> signIn({required String email, required String password}) async {
     emit(
       state.copyWith(
         status: AuthStatus.loading,
@@ -71,8 +67,41 @@ class AuthCubit extends Cubit<AuthState> {
     );
     final result = await _repository.signIn(email: email, password: password);
     if (isClosed) return false;
+    return result.fold<Future<bool>>((authUser) => _finishSignIn(authUser), (
+      failure,
+    ) async {
+      _emitFailure(failure);
+      return false;
+    });
+  }
+
+  Future<bool> signInWithGoogle() async {
+    emit(
+      state.copyWith(
+        status: AuthStatus.loading,
+        clearMessage: true,
+        clearErrorCode: true,
+      ),
+    );
+    final result = await _repository.signInWithGoogle();
+    if (isClosed) return false;
     return result.fold<Future<bool>>(
-      (authUser) => _finishSignIn(authUser),
+      (launched) async {
+        if (!launched) {
+          _emitFailure(
+            const AuthFailure('Google sign-in failed', 'google_sign_in_failed'),
+          );
+          return false;
+        }
+        // On mobile the session arrives via the deep link listener. On web the
+        // redirect completes the flow and the listener refreshes the profile.
+        if (_repository.currentUser != null) {
+          await refreshProfile();
+        } else {
+          emit(const AuthState(status: AuthStatus.unauthenticated));
+        }
+        return true;
+      },
       (failure) async {
         _emitFailure(failure);
         return false;
@@ -100,23 +129,22 @@ class AuthCubit extends Cubit<AuthState> {
       phone: phone,
     );
     if (isClosed) return false;
-    return result.fold<Future<bool>>(
-      (authUser) => _finishSignIn(authUser),
-      (failure) async {
-        if (failure.code == 'email_not_confirmed') {
-          emit(
-            AuthState(
-              status: AuthStatus.emailConfirmationRequired,
-              pendingEmail: failure.message,
-              errorCode: failure.code,
-            ),
-          );
-        } else {
-          _emitFailure(failure);
-        }
-        return false;
-      },
-    );
+    return result.fold<Future<bool>>((authUser) => _finishSignIn(authUser), (
+      failure,
+    ) async {
+      if (failure.code == 'email_not_confirmed') {
+        emit(
+          AuthState(
+            status: AuthStatus.emailConfirmationRequired,
+            pendingEmail: failure.message,
+            errorCode: failure.code,
+          ),
+        );
+      } else {
+        _emitFailure(failure);
+      }
+      return false;
+    });
   }
 
   Future<bool> resendConfirmation(String email) async {

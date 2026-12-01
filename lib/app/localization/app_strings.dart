@@ -43,6 +43,7 @@ class AppStrings {
     'email_taken' => t('authEmailTaken'),
     'weak_password' => t('authWeakPassword'),
     'profile_missing' => t('authProfileMissing'),
+    'google_sign_in_failed' => t('authGoogleFailed'),
     'network' => t('networkError'),
     'permission_denied' => t('permissionDenied'),
     'not_found' => t('notFound'),
@@ -908,6 +909,29 @@ class AppStrings {
     'addressType': ['نوع العنوان', 'Address type'],
     'selectDeliveryZone': ['اختر منطقة التوصيل', 'Select delivery zone'],
     'changeDefault': ['تعيين كافتراضي', 'Set as default'],
+    'continueWithGoogle': ['المتابعة باستخدام Google', 'Continue with Google'],
+    'createWithGoogle': [
+      'إنشاء حساب باستخدام Google',
+      'Create account with Google',
+    ],
+    'orContinueWithEmail': [
+      'أو تابع بالبريد الإلكتروني',
+      'Or continue with email',
+    ],
+    'authGoogleFailed': [
+      'تعذّر بدء تسجيل الدخول باستخدام Google. تحقق من الإعدادات وحاول مرة أخرى.',
+      'Could not start Google sign-in. Check the configuration and try again.',
+    ],
+    'addPhone': ['إضافة رقم الهاتف', 'Add phone number'],
+    'completePhoneTitle': ['أكمل رقم هاتفك', 'Complete your phone number'],
+    'completePhoneBody': [
+      'نستخدم رقم الهاتف للتواصل بخصوص توصيل طلبك فقط.',
+      'We only use your phone number for delivery updates.',
+    ],
+    'phoneRequiredForOrder': [
+      'أضف رقم هاتفك لإتمام الطلب',
+      'Add your phone number to place the order',
+    ],
     'notificationsLoadError': [
       'تعذّر تحميل الإشعارات. تحقق من الاتصال وحاول مرة أخرى.',
       'Could not load notifications. Check your connection and try again.',

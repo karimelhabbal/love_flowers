@@ -9,6 +9,7 @@ import '../../../../app/localization/locale_cubit.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/theme_cubit.dart';
 import '../../../../core/utils/auth_navigation.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/directional_icons.dart';
 import '../../../favorites/presentation/cubit/favorites_cubit.dart';
@@ -106,6 +107,12 @@ class _ProfileView extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (user.phone.trim().isEmpty) ...[
+                            const SizedBox(height: 14),
+                            _CompletePhoneCard(
+                              onTap: () => _showPhoneDialog(context),
+                            ),
+                          ],
                           if (activeOrder != null) ...[
                             const SizedBox(height: 14),
                             _ActiveOrderCard(
@@ -167,7 +174,7 @@ class _ProfileView extends StatelessWidget {
                                 icon: Icons.translate_rounded,
                                 label: s.t('appLanguage'),
                                 value: s.isArabic
-                                    ? 'ط§ظ„ط¹ط±ط¨ظٹط©'
+                                    ? 'ط·آ§ط¸â€‍ط·آ¹ط·آ±ط·آ¨ط¸ظ¹ط·آ©'
                                     : 'English',
                                 onTap: () => context
                                     .read<LocaleCubit>()
@@ -277,6 +284,51 @@ class _ProfileView extends StatelessWidget {
     );
   }
 
+  Future<void> _showPhoneDialog(BuildContext context) async {
+    final s = AppStrings.read(context);
+    final phone = TextEditingController(
+      text: di.sl<AuthCubit>().state.user?.phone ?? '',
+    );
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.t('completePhoneTitle')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              s.t('completePhoneBody'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            AppTextField(
+              label: s.t('phone'),
+              hint: s.t('phoneHint'),
+              controller: phone,
+              keyboardType: TextInputType.phone,
+              validator: (value) =>
+                  Validators.phone(value, message: s.t('validationError')),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(s.t('cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(s.t('save')),
+          ),
+        ],
+      ),
+    );
+    if (saved == true) {
+      await di.sl<AuthCubit>().updateProfile(phone: phone.text.trim());
+    }
+    phone.dispose();
+  }
+
   Future<void> _showEditDialog(
     BuildContext context,
     String fullName,
@@ -352,7 +404,7 @@ class _ProfileHeader extends StatelessWidget {
         TextButton(
           onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
           child: Text(
-            s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
+            s.isArabic ? 'EN' : 'ط·آ¹ط·آ±ط·آ¨ط¸ظ¹',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
@@ -556,6 +608,60 @@ class _StatCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompletePhoneCard extends StatelessWidget {
+  const _CompletePhoneCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Material(
+      color: AppColors.secondaryContainer.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.phone_iphone_rounded,
+                color: AppColors.forest,
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.t('completePhoneTitle'),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.t('completePhoneBody'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: onTap,
+                child: Text(s.t('addPhone')),
               ),
             ],
           ),

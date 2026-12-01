@@ -6,8 +6,10 @@ abstract final class AppConstants {
   static const String appName = 'Love Flowers';
   static const String appNameAr = 'زهور الحب';
   static const String packageId = 'com.loveflowers.app';
-  static const String authRedirectUrl =
-      'com.loveflowers.app://reset-password';
+  static const String authRedirectUrl = 'com.loveflowers.app://reset-password';
+
+  /// Deep link used by the official Supabase Google OAuth flow.
+  static const String oauthRedirectUrl = 'com.loveflowers.app://login-callback';
 
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
@@ -55,5 +57,10 @@ abstract final class AppConstants {
   static const String productImagesBucket = 'product-images';
 
   static const int maxImageSizeMb = 8;
-  static const List<String> allowedImageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+  static const List<String> allowedImageExtensions = [
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+  ];
 }

@@ -15,6 +15,10 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// Launches the official Supabase Google OAuth flow. The session arrives
+  /// asynchronously through [authStateChanges].
+  Future<Result<bool>> signInWithGoogle();
+
   Future<Result<AppUser>> signUp({
     required String email,
     required String password,

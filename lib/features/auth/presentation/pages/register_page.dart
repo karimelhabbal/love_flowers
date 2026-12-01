@@ -10,6 +10,7 @@ import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/flower_mark.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -47,6 +48,15 @@ class _RegisterPageState extends State<RegisterPage> {
     return then == null ? path : '$path?then=${Uri.encodeComponent(then)}';
   }
 
+  Future<void> _googleSignIn() async {
+    final cubit = di.sl<AuthCubit>();
+    final ok = await cubit.signInWithGoogle();
+    if (!mounted) return;
+    if (ok && cubit.state.isAuthenticated) {
+      context.go(_returnPath() ?? '/home');
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final cubit = di.sl<AuthCubit>();
@@ -78,9 +88,11 @@ class _RegisterPageState extends State<RegisterPage> {
       bloc: di.sl<AuthCubit>(),
       listener: (context, state) {
         if (state.status == AuthStatus.failure && state.errorCode != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(s.errorText(state.errorCode))),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(s.errorText(state.errorCode))));
+        } else if (state.isAuthenticated) {
+          context.go(_returnPath() ?? '/home');
         }
       },
       builder: (context, state) {
@@ -108,7 +120,15 @@ class _RegisterPageState extends State<RegisterPage> {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
+                    GoogleSignInButton(
+                      label: s.t('createWithGoogle'),
+                      loading: state.isLoading,
+                      onPressed: _googleSignIn,
+                    ),
+                    const SizedBox(height: 18),
+                    AuthDivider(label: s.t('orContinueWithEmail')),
+                    const SizedBox(height: 18),
                     AppTextField(
                       label: s.t('fullName'),
                       hint: s.t('fullName'),

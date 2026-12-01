@@ -8,6 +8,15 @@ class ProfileMissingException implements Exception {
   String toString() => 'Signed-in account has no profile row';
 }
 
+class GoogleSignInException implements Exception {
+  const GoogleSignInException([this.message = 'Google sign-in failed']);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class EmailConfirmationRequiredException implements Exception {
   const EmailConfirmationRequiredException(this.email);
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -55,6 +56,19 @@ class AuthRemoteDataSource {
     return _userFromAuth(user);
   }
 
+  /// Official Supabase Google OAuth flow (browser / custom tab).
+  ///
+  /// The resulting session arrives through [authStateChanges] after the
+  /// provider redirects back to [AppConstants.oauthRedirectUrl].
+  Future<bool> signInWithGoogle() async {
+    final launched = await _db.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: kIsWeb ? null : AppConstants.oauthRedirectUrl,
+    );
+    if (!launched) throw const GoogleSignInException();
+    return true;
+  }
+
   Future<AppUser> signUp({
     required String email,
     required String password,
@@ -83,10 +97,7 @@ class AuthRemoteDataSource {
 
   /// Resends the existing sign-up confirmation email without creating another account.
   Future<void> resendConfirmation(String email) =>
-      _db.auth.resend(
-        type: OtpType.signup,
-        email: email.trim(),
-      );
+      _db.auth.resend(type: OtpType.signup, email: email.trim());
 
   Future<void> signOut() => _db.auth.signOut();
 
@@ -95,17 +106,42 @@ class AuthRemoteDataSource {
   Future<AppUser> getProfile() async {
     final authUser = _db.auth.currentUser;
     if (authUser == null) throw StateError('Not signed in');
-    final row = await _db
+    var row = await _db
         .from('profiles')
         .select('id, full_name, phone, avatar_url, role, created_at')
         .eq('id', authUser.id)
         .maybeSingle();
 
     if (row == null) throw const ProfileMissingException();
-    return _withEmail(
-      Map<String, dynamic>.from(row),
-      authUser.email ?? '',
-    );
+
+    // The database trigger owns profile creation. Google may provide a name
+    // or avatar that the trigger did not copy, so only fill empty values.
+    final metadata = authUser.userMetadata ?? const <String, dynamic>{};
+    final metadataName = (metadata['full_name'] ?? metadata['name'] ?? '')
+        .toString()
+        .trim();
+    final metadataAvatar = (metadata['avatar_url'] ?? metadata['picture'] ?? '')
+        .toString()
+        .trim();
+    final currentName = (row['full_name'] as String? ?? '').trim();
+    final currentAvatar = (row['avatar_url'] as String? ?? '').trim();
+    final patch = <String, dynamic>{
+      if (currentName.isEmpty && metadataName.isNotEmpty)
+        'full_name': metadataName,
+      if (currentAvatar.isEmpty && metadataAvatar.isNotEmpty)
+        'avatar_url': metadataAvatar,
+    };
+    if (patch.isNotEmpty) {
+      final updated = await _db
+          .from('profiles')
+          .update(patch)
+          .eq('id', authUser.id)
+          .select('id, full_name, phone, avatar_url, role, created_at')
+          .maybeSingle();
+      if (updated != null) row = updated;
+    }
+
+    return _withEmail(Map<String, dynamic>.from(row), authUser.email ?? '');
   }
 
   Future<AppUser> updateProfile({
@@ -131,20 +167,24 @@ class AuthRemoteDataSource {
   }
 
   Future<void> resetPassword(String email) => _db.auth.resetPasswordForEmail(
-        email.trim(),
-        redirectTo: AppConstants.authRedirectUrl,
-      );
+    email.trim(),
+    redirectTo: AppConstants.authRedirectUrl,
+  );
 
-  Future<void> updatePassword(String password) => _db.auth.updateUser(
-        UserAttributes(password: password),
-      );
+  Future<void> updatePassword(String password) =>
+      _db.auth.updateUser(UserAttributes(password: password));
 
-  AppUser _userFromAuth(User user) => AppUser(
-        id: user.id,
-        email: user.email ?? '',
-        fullName: user.userMetadata?['full_name'] as String? ?? '',
-        phone: user.userMetadata?['phone'] as String? ?? '',
-      );
+  AppUser _userFromAuth(User user) {
+    final metadata = user.userMetadata ?? const <String, dynamic>{};
+    return AppUser(
+      id: user.id,
+      email: user.email ?? '',
+      fullName: (metadata['full_name'] ?? metadata['name'] ?? '').toString(),
+      phone: (metadata['phone'] ?? '').toString(),
+      avatarUrl: (metadata['avatar_url'] ?? metadata['picture'] ?? '')
+          .toString(),
+    );
+  }
 
   AppUser _withEmail(Map<String, dynamic> map, String email) =>
       AppUser.fromMap(<String, dynamic>{...map, 'email': email});

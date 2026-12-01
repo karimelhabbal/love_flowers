@@ -28,8 +28,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Result<AppUser>> signIn({
     required String email,
     required String password,
-  }) =>
-      runSafe(() => _remote.signIn(email: email, password: password));
+  }) => runSafe(() => _remote.signIn(email: email, password: password));
+
+  @override
+  Future<Result<bool>> signInWithGoogle() => runSafe(_remote.signInWithGoogle);
 
   @override
   Future<Result<AppUser>> signUp({
@@ -37,13 +39,14 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String fullName,
     String? phone,
-  }) =>
-      runSafe(() => _remote.signUp(
-            email: email,
-            password: password,
-            fullName: fullName,
-            phone: phone,
-          ));
+  }) => runSafe(
+    () => _remote.signUp(
+      email: email,
+      password: password,
+      fullName: fullName,
+      phone: phone,
+    ),
+  );
 
   @override
   Future<Result<void>> signOut() => runSafe(_remote.signOut);
@@ -56,12 +59,13 @@ class AuthRepositoryImpl implements AuthRepository {
     String? fullName,
     String? phone,
     String? avatarUrl,
-  }) =>
-      runSafe(() => _remote.updateProfile(
-            fullName: fullName,
-            phone: phone,
-            avatarUrl: avatarUrl,
-          ));
+  }) => runSafe(
+    () => _remote.updateProfile(
+      fullName: fullName,
+      phone: phone,
+      avatarUrl: avatarUrl,
+    ),
+  );
 
   @override
   Future<Result<void>> resetPassword(String email) =>
