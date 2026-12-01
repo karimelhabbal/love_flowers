@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
@@ -40,6 +43,8 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
   late bool _isActive;
   late bool _isFeatured;
   late bool _allowCustomization;
+  bool _uploadingImage = false;
+  Uint8List? _previewBytes;
 
   @override
   void initState() {
@@ -124,6 +129,47 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
     final cost = double.tryParse(_cost.text.trim());
     if (price == null || cost == null || price <= 0 || cost <= 0) return '—';
     return '${(((price - cost) / price) * 100).round()}%';
+  }
+
+  Future<void> _pickImage() async {
+    final strings = AppStrings.read(context);
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1600,
+      imageQuality: 85,
+    );
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (mounted) {
+      setState(() {
+        _previewBytes = bytes;
+        _uploadingImage = true;
+      });
+    }
+    final path = await di.sl<AdminCubit>().uploadImage(
+      bytes: bytes,
+      fileName: picked.name,
+      folder: 'products',
+    );
+    if (!mounted) return;
+    setState(() {
+      _uploadingImage = false;
+      if (path != null) {
+        _imagePath.text = path;
+      } else {
+        _previewBytes = null;
+      }
+    });
+    final cubit = di.sl<AdminCubit>();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          path != null
+              ? strings.t('imageUploaded')
+              : (cubit.state.message ?? strings.t('imageUploadFailed')),
+        ),
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -502,7 +548,56 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
                               label: strings.t('imagePath'),
                               onChanged: (_) => setState(() {}),
                             ),
-                            if (_imagePath.text.trim().isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    onPressed: _uploadingImage
+                                        ? null
+                                        : _pickImage,
+                                    icon: _uploadingImage
+                                        ? const SizedBox.square(
+                                            dimension: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Icons.add_photo_alternate_outlined,
+                                            size: 18,
+                                          ),
+                                    label: Text(strings.t('chooseImage')),
+                                  ),
+                                ),
+                                if (_previewBytes != null ||
+                                    _imagePath.text.trim().isNotEmpty) ...[
+                                  const SizedBox(width: 8),
+                                  IconButton(
+                                    tooltip: strings.t('removeImage'),
+                                    onPressed: () => setState(() {
+                                      _previewBytes = null;
+                                      _imagePath.clear();
+                                    }),
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (_previewBytes != null) ...[
+                              const SizedBox(height: 12),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.memory(
+                                  _previewBytes!,
+                                  width: 120,
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ] else if (_imagePath.text.trim().isNotEmpty) ...[
                               const SizedBox(height: 12),
                               Align(
                                 alignment: AlignmentDirectional.centerStart,
@@ -553,7 +648,9 @@ class _AdminProductFormPageState extends State<AdminProductFormPage> {
                       buildWhen: (previous, current) =>
                           previous.status != current.status,
                       builder: (context, state) => FilledButton(
-                        onPressed: state.status == AdminStatus.saving
+                        onPressed:
+                            state.status == AdminStatus.saving ||
+                                _uploadingImage
                             ? null
                             : _save,
                         child: state.status == AdminStatus.saving

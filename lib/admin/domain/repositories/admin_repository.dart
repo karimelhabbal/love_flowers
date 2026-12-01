@@ -4,6 +4,9 @@ import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
+
+import 'dart:typed_data';
+
 import '../entities/cold_storage_log.dart';
 import '../entities/flower_stock.dart';
 
@@ -44,6 +47,12 @@ abstract interface class AdminRepository {
     required double temperatureC,
     int? humidityPercent,
     String note,
+  });
+
+  Future<Result<String>> uploadImage({
+    required Uint8List bytes,
+    required String fileName,
+    required String folder,
   });
 
   Future<Result<String>> createManualOrder({

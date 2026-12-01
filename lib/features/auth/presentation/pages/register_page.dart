@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
+import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/directional_icons.dart';
@@ -41,6 +42,11 @@ class _RegisterPageState extends State<RegisterPage> {
         : null;
   }
 
+  String _destination() => landingPathForRole(
+    isAdmin: di.sl<AuthCubit>().state.isAdmin,
+    returnPath: _returnPath(),
+  );
+
   String _authRoute(String path) {
     final then = _returnPath();
     return then == null ? path : '$path?then=${Uri.encodeComponent(then)}';
@@ -51,7 +57,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final ok = await cubit.signInWithGoogle();
     if (!mounted) return;
     if (ok && cubit.state.isAuthenticated) {
-      context.go(_returnPath() ?? '/home');
+      context.go(_destination());
     }
   }
 
@@ -65,7 +71,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
     if (!mounted) return;
     if (ok && cubit.state.isAuthenticated) {
-      context.go(_returnPath() ?? '/home');
+      context.go(_destination());
       return;
     }
     if (cubit.state.status == AuthStatus.emailConfirmationRequired) {
@@ -89,7 +95,7 @@ class _RegisterPageState extends State<RegisterPage> {
             context,
           ).showSnackBar(SnackBar(content: Text(s.errorText(state.errorCode))));
         } else if (state.isAuthenticated) {
-          context.go(_returnPath() ?? '/home');
+          context.go(_destination());
         }
       },
       builder: (context, state) {
@@ -152,7 +158,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     const SizedBox(height: 16),
                     AppTextField(
                       label: s.t('password'),
-                      hint: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
+                      hint: 'ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢ط·آ£ط¢آ¢ط£آ¢أ¢â‚¬ع‘ط¢آ¬ط·آ¢ط¢آ¢',
                       prefixIcon: Icons.lock_outline_rounded,
                       obscureText: _obscure,
                       controller: _password,

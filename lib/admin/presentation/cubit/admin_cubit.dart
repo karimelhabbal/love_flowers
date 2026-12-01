@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/admin_repository.dart';
@@ -94,6 +96,22 @@ class AdminCubit extends Cubit<AdminState> {
         state.copyWith(status: AdminStatus.failure, message: failure.message),
       ),
     );
+  }
+
+  Future<String?> uploadImage({
+    required Uint8List bytes,
+    required String fileName,
+    required String folder,
+  }) async {
+    final result = await _repository.uploadImage(
+      bytes: bytes,
+      fileName: fileName,
+      folder: folder,
+    );
+    return result.fold((path) => path, (failure) {
+      emit(state.copyWith(message: failure.message));
+      return null;
+    });
   }
 
   Future<void> loadManualOrderData() async {

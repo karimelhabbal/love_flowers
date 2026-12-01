@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -421,6 +423,35 @@ class AdminRemoteDataSource {
         .select('*')
         .single();
     return ColdStorageLogEntity.fromMap(Map<String, dynamic>.from(row));
+  }
+
+  Future<String> uploadImage({
+    required Uint8List bytes,
+    required String fileName,
+    required String folder,
+  }) async {
+    await _ensureAdmin();
+    final extension = fileName.contains('.')
+        ? fileName.split('.').last.toLowerCase()
+        : 'jpg';
+    final safeExtension = ['jpg', 'jpeg', 'png', 'webp'].contains(extension)
+        ? extension
+        : 'jpg';
+    final path =
+        '$folder/${DateTime.now().microsecondsSinceEpoch}.$safeExtension';
+    final contentType = switch (safeExtension) {
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
+    await _db.storage
+        .from(AppConstants.productImagesBucket)
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType, upsert: true),
+        );
+    return path;
   }
 
   Future<String> createManualOrder({

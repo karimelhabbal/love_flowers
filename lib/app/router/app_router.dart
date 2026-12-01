@@ -331,6 +331,13 @@ class AppRouter {
         ? value
         : null;
 
+    // Admins belong in the control room, never on the customer auth screens.
+    if (auth.isAdmin &&
+        (path == AppRoutes.login ||
+            path == AppRoutes.signIn ||
+            path == AppRoutes.register)) {
+      return AppRoutes.admin;
+    }
     // A session without a profile has no trustworthy role: stop safely.
     if (auth.status == AuthStatus.profileMissing && path != '/account-issue') {
       return '/account-issue';

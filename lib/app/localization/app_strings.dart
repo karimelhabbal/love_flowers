@@ -144,6 +144,17 @@ class AppStrings {
       'يُحسب تلقائياً من سعر البيع والتكلفة.',
       'Calculated automatically from price and cost.',
     ],
+    'deleteProductConfirm': [
+      'سيتم حذف المنتج من المتجر مع الاحتفاظ بسجل الطلبات. هل تريد المتابعة؟',
+      'The product will be removed from the store while order history is kept. Continue?',
+    ],
+    'chooseImage': ['اختيار صورة من الجهاز', 'Choose image from device'],
+    'removeImage': ['إزالة الصورة', 'Remove image'],
+    'imageUploaded': ['تم رفع الصورة بنجاح', 'Image uploaded successfully'],
+    'imageUploadFailed': [
+      'تعذّر رفع الصورة. تحقق من الاتصال وحاول مرة أخرى.',
+      'Could not upload the image. Check your connection and try again.',
+    ],
     'manualOrder': ['تسجيل طلب يدوي', 'Manual order'],
     'selectCustomer': ['اختر العميل', 'Select customer'],
     'orderProducts': ['منتجات الطلب', 'Order products'],

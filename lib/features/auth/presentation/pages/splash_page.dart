@@ -8,6 +8,7 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../app/di/injection_container.dart' as di;
+import '../cubit/auth_cubit.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -35,6 +36,10 @@ class _SplashPageState extends State<SplashPage>
 
   Future<void> _navigate() async {
     if (!mounted) return;
+    if (di.sl<AuthCubit>().state.isAdmin) {
+      context.go('/admin');
+      return;
+    }
     final prefs = di.sl<SharedPreferences>();
     final seen = prefs.getBool(AppConstants.onboardingPrefKey) ?? false;
     context.go(seen ? '/home' : '/onboarding');
@@ -88,26 +93,22 @@ class _SplashPageState extends State<SplashPage>
                   Text(
                     s.t('appName'),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                          color: AppColors.forestDark,
-                        ),
+                    style: Theme.of(context).textTheme.displayLarge
+                        ?.copyWith(color: AppColors.forestDark),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'LOVE FLOWERS — BOTANICAL ATELIER',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.sage,
-                          letterSpacing: 1.4,
-                        ),
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: AppColors.sage, letterSpacing: 1.4),
                   ),
                   const SizedBox(height: 20),
                   Text(
                     s.t('tagline'),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: AppColors.muted,
-                        ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: AppColors.muted),
                   ),
                   const SizedBox(height: 20),
                   Wrap(
@@ -169,11 +170,11 @@ class _SplashBenefit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: AppColors.sage),
-          const SizedBox(width: 5),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 18, color: AppColors.sage),
+      const SizedBox(width: 5),
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 }

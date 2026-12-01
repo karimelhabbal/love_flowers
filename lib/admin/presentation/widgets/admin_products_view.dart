@@ -370,15 +370,56 @@ class AdminProductsView extends StatelessWidget {
                                           tooltip: s.t('edit'),
                                         ),
                                         IconButton(
-                                          onPressed: () => di
-                                              .sl<AdminCubit>()
-                                              .deleteProduct(product.id),
+                                          onPressed: () async {
+                                            final confirmed =
+                                                await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (dialogContext) =>
+                                                      AlertDialog(
+                                                        title: Text(
+                                                          s.t('delete'),
+                                                        ),
+                                                        content: Text(
+                                                          s.t(
+                                                            'deleteProductConfirm',
+                                                          ),
+                                                        ),
+                                                        actions: [
+                                                          TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  dialogContext,
+                                                                  false,
+                                                                ),
+                                                            child: Text(
+                                                              s.t('cancel'),
+                                                            ),
+                                                          ),
+                                                          FilledButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  dialogContext,
+                                                                  true,
+                                                                ),
+                                                            child: Text(
+                                                              s.t('delete'),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                );
+                                            if (confirmed == true) {
+                                              await di
+                                                  .sl<AdminCubit>()
+                                                  .deleteProduct(product.id);
+                                            }
+                                          },
                                           icon: const Icon(
-                                            Icons.archive_outlined,
+                                            Icons.delete_outline_rounded,
                                             size: 18,
                                             color: AppColors.danger,
                                           ),
-                                          tooltip: s.t('archive'),
+                                          tooltip: s.t('delete'),
                                         ),
                                       ],
                                     ),

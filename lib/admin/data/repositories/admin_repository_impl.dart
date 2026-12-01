@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/error/result.dart';
 import '../../../core/utils/repository_guard.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
@@ -81,6 +83,15 @@ class AdminRepositoryImpl implements AdminRepository {
       humidityPercent: humidityPercent,
       note: note,
     ),
+  );
+
+  @override
+  Future<Result<String>> uploadImage({
+    required Uint8List bytes,
+    required String fileName,
+    required String folder,
+  }) => runSafe(
+    () => _remote.uploadImage(bytes: bytes, fileName: fileName, folder: folder),
   );
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:love_flowers/core/error/failures.dart';
 import 'package:love_flowers/core/error/result.dart';
+import 'package:love_flowers/core/utils/auth_navigation.dart';
 import 'package:love_flowers/features/auth/domain/entities/app_user.dart';
 import 'package:love_flowers/features/auth/domain/repositories/auth_repository.dart';
 import 'package:love_flowers/features/auth/presentation/cubit/auth_cubit.dart';
@@ -80,6 +81,22 @@ void main() {
 
     expect(saved, true);
     expect(cubit.state.user?.phone, '01001234567');
+  });
+
+  test('admins land in the control room, customers in the store', () {
+    expect(
+      landingPathForRole(isAdmin: true, returnPath: '/checkout'),
+      '/admin',
+    );
+    expect(
+      landingPathForRole(isAdmin: false, returnPath: '/checkout'),
+      '/checkout',
+    );
+    expect(landingPathForRole(isAdmin: false), '/home');
+    expect(
+      landingPathForRole(isAdmin: false, returnPath: '//evil.example'),
+      '/home',
+    );
   });
 
   test('signing out clears the session locally', () async {

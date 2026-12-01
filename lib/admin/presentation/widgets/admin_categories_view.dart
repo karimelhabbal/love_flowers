@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
@@ -32,6 +33,45 @@ class AdminCategoriesView extends StatelessWidget {
               AppTextField(label: '${s.t('name')} (EN)', controller: en),
               const SizedBox(height: 10),
               AppTextField(label: s.t('imagePath'), controller: image),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      maxWidth: 1600,
+                      imageQuality: 85,
+                    );
+                    if (picked == null) return;
+                    final bytes = await picked.readAsBytes();
+                    final path = await di.sl<AdminCubit>().uploadImage(
+                      bytes: bytes,
+                      fileName: picked.name,
+                      folder: 'categories',
+                    );
+                    if (path == null) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.t('imageUploadFailed'))),
+                        );
+                      }
+                      return;
+                    }
+                    image.text = path;
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.t('imageUploaded'))),
+                      );
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 18,
+                  ),
+                  label: Text(s.t('chooseImage')),
+                ),
+              ),
               const SizedBox(height: 10),
               AppTextField(
                 label: s.t('sort'),
