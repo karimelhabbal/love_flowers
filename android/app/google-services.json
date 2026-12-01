@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "74703000174",
+    "project_id": "general-shop-new",
+    "storage_bucket": "general-shop-new.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:74703000174:android:6ba15e9d8c3006a2e0cc7f",
+        "android_client_info": {
+          "package_name": "com.example.general_shop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtxs56rnoJOB2R8UzS4s1DfdZ_LFLDOWk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:74703000174:android:9674bf914d692446e0cc7f",
+        "android_client_info": {
+          "package_name": "com.loveflowers.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtxs56rnoJOB2R8UzS4s1DfdZ_LFLDOWk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

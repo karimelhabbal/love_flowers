@@ -9,6 +9,7 @@ import '../../admin/domain/repositories/admin_repository.dart';
 import '../../admin/presentation/cubit/admin_cubit.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/network/supabase_provider.dart';
+import '../../core/notifications/fcm_service.dart';
 import '../../features/catalog/data/datasources/product_row_decorator.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -83,12 +84,17 @@ Future<void> initDependencies() async {
   _registerAdmin();
 
   sl.registerLazySingleton<AppRouter>(AppRouter.new);
+  sl.registerLazySingleton(
+    () => FcmService(sl<SupabaseProvider>().client!, sl<AppRouter>()),
+  );
 
   await sl<AuthCubit>().start();
 }
 
 void _registerAuth() {
-  sl.registerLazySingleton(() => AuthRemoteDataSource(sl<SupabaseProvider>().client));
+  sl.registerLazySingleton(
+    () => AuthRemoteDataSource(sl<SupabaseProvider>().client),
+  );
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl<AuthRemoteDataSource>()),
   );
@@ -98,9 +104,9 @@ void _registerAuth() {
 void _registerCatalog() {
   sl.registerLazySingleton(
     () => CatalogRemoteDataSource(
-          sl<SupabaseProvider>().client,
-          sl<ProductRowDecorator>(),
-        ),
+      sl<SupabaseProvider>().client,
+      sl<ProductRowDecorator>(),
+    ),
   );
   sl.registerLazySingleton<CatalogRepository>(
     () => CatalogRepositoryImpl(sl<CatalogRemoteDataSource>()),
@@ -113,9 +119,9 @@ void _registerCatalog() {
 void _registerCart() {
   sl.registerLazySingleton(
     () => CartRemoteDataSource(
-          sl<SupabaseProvider>().client,
-          sl<ProductRowDecorator>(),
-        ),
+      sl<SupabaseProvider>().client,
+      sl<ProductRowDecorator>(),
+    ),
   );
   sl.registerLazySingleton<CartRepository>(
     () => CartRepositoryImpl(sl<CartRemoteDataSource>()),
@@ -126,9 +132,9 @@ void _registerCart() {
 void _registerFavorites() {
   sl.registerLazySingleton(
     () => FavoritesRemoteDataSource(
-          sl<SupabaseProvider>().client,
-          sl<ProductRowDecorator>(),
-        ),
+      sl<SupabaseProvider>().client,
+      sl<ProductRowDecorator>(),
+    ),
   );
   sl.registerLazySingleton<FavoritesRepository>(
     () => FavoritesRepositoryImpl(sl<FavoritesRemoteDataSource>()),
@@ -147,9 +153,9 @@ void _registerOrders() {
 
   sl.registerLazySingleton(
     () => OrdersRemoteDataSource(
-          sl<SupabaseProvider>().client,
-          sl<CartRemoteDataSource>(),
-        ),
+      sl<SupabaseProvider>().client,
+      sl<CartRemoteDataSource>(),
+    ),
   );
   sl.registerLazySingleton<OrdersRepository>(
     () => OrdersRepositoryImpl(sl<OrdersRemoteDataSource>()),
@@ -173,9 +179,9 @@ void _registerNotifications() {
 void _registerAdmin() {
   sl.registerLazySingleton(
     () => AdminRemoteDataSource(
-          sl<SupabaseProvider>().client,
-          sl<ProductRowDecorator>(),
-        ),
+      sl<SupabaseProvider>().client,
+      sl<ProductRowDecorator>(),
+    ),
   );
   sl.registerLazySingleton<AdminRepository>(
     () => AdminRepositoryImpl(sl<AdminRemoteDataSource>()),
