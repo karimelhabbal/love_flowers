@@ -44,6 +44,9 @@ class AppStrings {
     'weak_password' => t('authWeakPassword'),
     'profile_missing' => t('authProfileMissing'),
     'google_sign_in_failed' => t('authGoogleFailed'),
+    'email_address_invalid' => t('authEmailDomainInvalid'),
+    'email_rate_limit' => t('authEmailRateLimit'),
+    'signup_disabled' => t('authSignupDisabled'),
     'network' => t('networkError'),
     'permission_denied' => t('permissionDenied'),
     'not_found' => t('notFound'),
@@ -918,6 +921,19 @@ class AppStrings {
       'أو تابع بالبريد الإلكتروني',
       'Or continue with email',
     ],
+    'authEmailDomainInvalid': [
+      'أدخل بريدًا إلكترونيًا حقيقيًا مثل Gmail أو Outlook. العناوين مثل test.com أو example.com غير مدعومة.',
+      'Enter a real email such as Gmail or Outlook. test.com and example.com addresses are not supported.',
+    ],
+    'authEmailRateLimit': [
+      'تم إرسال رسائل تأكيد كثيرة. انتظر بعض الوقت (قد تصل إلى ساعة) أو استخدم Google لإنشاء الحساب.',
+      'Too many confirmation emails were sent. Wait a while (up to an hour) or use Google to create the account.',
+    ],
+    'authSignupDisabled': [
+      'إنشاء الحساب بالبريد متوقف حاليًا. استخدم Google أو تواصل معنا.',
+      'Email sign-up is currently disabled. Use Google or contact support.',
+    ],
+    'confirmEmail': ['تأكيد البريد الإلكتروني', 'Confirm your email'],
     'authGoogleFailed': [
       'تعذّر بدء تسجيل الدخول باستخدام Google. تحقق من الإعدادات وحاول مرة أخرى.',
       'Could not start Google sign-in. Check the configuration and try again.',

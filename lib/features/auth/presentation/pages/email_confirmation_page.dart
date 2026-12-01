@@ -50,13 +50,11 @@ class _EmailConfirmationPageState extends State<EmailConfirmationPage> {
     if (!mounted) return;
     if (success) {
       setState(() => _secondsRemaining = _resendDelay);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.t('authConfirmationResent'))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.t('authConfirmationResent'))));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.t('errorGeneric'))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.t('errorGeneric'))));
     }
   }
 
@@ -84,7 +82,7 @@ class _EmailConfirmationPageState extends State<EmailConfirmationPage> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(s.t('verificationCode')),
+            Text(s.t('confirmEmail')),
             const SizedBox(width: 8),
             const FlowerMark(size: 24),
           ],
@@ -228,8 +226,9 @@ class _EmailConfirmationPageState extends State<EmailConfirmationPage> {
                               children: [
                                 Text(
                                   s.t('confirmationNextStep'),
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
@@ -252,7 +251,7 @@ class _EmailConfirmationPageState extends State<EmailConfirmationPage> {
                     label: Text(
                       _secondsRemaining > 0
                           ? '${s.t('authResendConfirmation')} '
-                              '($_secondsRemaining ${s.t('secondsShort')})'
+                                '($_secondsRemaining ${s.t('secondsShort')})'
                           : s.t('authResendConfirmation'),
                     ),
                   ),
@@ -296,11 +295,10 @@ class _StatusPill extends StatelessWidget {
         color: selected ? AppColors.white : AppColors.muted,
       ),
       label: Text(label),
-      backgroundColor:
-          selected ? AppColors.forest : Theme.of(context).colorScheme.surface,
-      labelStyle: TextStyle(
-        color: selected ? AppColors.white : AppColors.ink,
-      ),
+      backgroundColor: selected
+          ? AppColors.forest
+          : Theme.of(context).colorScheme.surface,
+      labelStyle: TextStyle(color: selected ? AppColors.white : AppColors.ink),
       side: BorderSide.none,
     );
   }

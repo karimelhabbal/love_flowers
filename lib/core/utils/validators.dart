@@ -1,14 +1,37 @@
 class Validators {
   const Validators._();
 
-  static String? email(String? value, {required String message}) {
+  static String? email(
+    String? value, {
+    required String message,
+    String? domainMessage,
+  }) {
     if (value == null || value.trim().isEmpty) return message;
-    final regex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!regex.hasMatch(value.trim())) return message;
+    final trimmed = value.trim();
+    // Accept real-world addresses such as name+tag@example.store.
+    final regex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+    if (!regex.hasMatch(trimmed)) return message;
+    if (_isReservedDomain(trimmed)) return domainMessage ?? message;
     return null;
   }
 
-  static String? password(String? value, {required String message, int minLength = 6}) {
+  static bool _isReservedDomain(String email) {
+    final domain = email.split('@').last.toLowerCase();
+    return domain == 'test.com' ||
+        domain == 'localhost' ||
+        domain.endsWith('.test') ||
+        domain.endsWith('.invalid') ||
+        domain.endsWith('.example') ||
+        domain == 'example.com' ||
+        domain == 'example.net' ||
+        domain == 'example.org';
+  }
+
+  static String? password(
+    String? value, {
+    required String message,
+    int minLength = 6,
+  }) {
     if (value == null || value.trim().length < minLength) return message;
     return null;
   }

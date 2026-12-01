@@ -195,6 +195,7 @@ class _LoginPageState extends State<LoginPage> {
                       validator: (value) => Validators.email(
                         value,
                         message: s.t('validationError'),
+                        domainMessage: s.t('authEmailDomainInvalid'),
                       ),
                     ),
                     const SizedBox(height: 18),

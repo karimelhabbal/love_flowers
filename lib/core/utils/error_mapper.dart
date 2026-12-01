@@ -30,6 +30,19 @@ Failure mapError(Object error) {
       lower.contains('email_not_confirmed')) {
     return AuthFailure(text, 'email_not_confirmed');
   }
+  if (lower.contains('email_address_invalid') ||
+      (lower.contains('email address') && lower.contains('invalid'))) {
+    return AuthFailure(text, 'email_address_invalid');
+  }
+  if (lower.contains('over_email_send_rate_limit') ||
+      lower.contains('email rate limit') ||
+      lower.contains('email_send_rate_limit')) {
+    return AuthFailure(text, 'email_rate_limit');
+  }
+  if (lower.contains('signup_disabled') ||
+      lower.contains('signups not allowed')) {
+    return AuthFailure(text, 'signup_disabled');
+  }
   if (lower.contains('invalid login credentials') ||
       lower.contains('invalid_credentials')) {
     return AuthFailure(text, 'invalid_credentials');

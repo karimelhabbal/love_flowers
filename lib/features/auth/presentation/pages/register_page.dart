@@ -22,7 +22,6 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _phone = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
@@ -30,7 +29,6 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void dispose() {
     _name.dispose();
-    _phone.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -64,7 +62,6 @@ class _RegisterPageState extends State<RegisterPage> {
       email: _email.text,
       password: _password.text,
       fullName: _name.text,
-      phone: _phone.text,
     );
     if (!mounted) return;
     if (ok && cubit.state.isAuthenticated) {
@@ -141,32 +138,21 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
-                      label: s.t('phone'),
-                      hint: s.t('phoneHint'),
-                      prefixIcon: Icons.phone_outlined,
-                      keyboardType: TextInputType.phone,
-                      controller: _phone,
-                      validator: (value) => Validators.phone(
-                        value,
-                        message: s.t('validationError'),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
                       label: s.t('email'),
-                      hint: 'name@example.com',
+                      hint: 'name@gmail.com',
                       prefixIcon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
                       controller: _email,
                       validator: (value) => Validators.email(
                         value,
                         message: s.t('validationError'),
+                        domainMessage: s.t('authEmailDomainInvalid'),
                       ),
                     ),
                     const SizedBox(height: 16),
                     AppTextField(
                       label: s.t('password'),
-                      hint: '••••••••',
+                      hint: 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢',
                       prefixIcon: Icons.lock_outline_rounded,
                       obscureText: _obscure,
                       controller: _password,

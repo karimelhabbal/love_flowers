@@ -79,6 +79,7 @@ class AuthRemoteDataSource {
     final response = await _db.auth.signUp(
       email: trimmedEmail,
       password: password,
+      emailRedirectTo: kIsWeb ? null : AppConstants.oauthRedirectUrl,
       data: <String, dynamic>{
         'full_name': fullName.trim(),
         'phone': phone?.trim(),
