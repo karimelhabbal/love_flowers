@@ -280,8 +280,7 @@ class _CartItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final custom =
-        item.selections.isNotEmpty || item.variantName(s.isArabic).isNotEmpty;
+    final custom = item.selections.isNotEmpty;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,

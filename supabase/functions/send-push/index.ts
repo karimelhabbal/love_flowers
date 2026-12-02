@@ -147,7 +147,10 @@ async function sendToToken(
     if (
       response.status === 404 ||
       responseBody.includes('UNREGISTERED') ||
-      responseBody.includes('registration-token-not-registered')
+      responseBody.includes('registration-token-not-registered') ||
+      (response.status === 400 &&
+        (responseBody.includes('INVALID_ARGUMENT') ||
+          responseBody.includes('invalid argument')))
     ) {
       return 'invalid';
     }
