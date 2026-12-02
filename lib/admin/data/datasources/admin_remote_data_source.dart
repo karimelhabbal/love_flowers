@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,6 +12,7 @@ import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
+import '../../domain/entities/media_item.dart';
 
 class AdminRemoteDataSource {
   AdminRemoteDataSource(this._client, this._decorator);
@@ -452,6 +454,264 @@ class AdminRemoteDataSource {
           fileOptions: FileOptions(contentType: contentType, upsert: true),
         );
     return path;
+  }
+
+  Future<List<MediaItem>> getMediaItems() async {
+    await _ensureAdmin();
+    final productRows = await _db
+        .from('product_images')
+        .select(
+          'id, product_id, storage_path, is_primary, sort_order, '
+          'products(name_ar, name_en)',
+        )
+        .order('sort_order');
+    final categoryRows = await _db
+        .from('categories')
+        .select('id, name_ar, name_en, image_path');
+    final flowerRows = await _db
+        .from('flower_types')
+        .select('id, name_ar, name_en, image_path');
+
+    final items = <MediaItem>[];
+    for (final raw in productRows) {
+      final row = Map<String, dynamic>.from(raw);
+      final product = row['products'] is Map
+          ? Map<String, dynamic>.from(row['products'] as Map)
+          : const <String, dynamic>{};
+      final path = (row['storage_path'] as String? ?? '').trim();
+      if (path.isEmpty) continue;
+      items.add(
+        MediaItem(
+          id: row['id'] as String,
+          ownerId: row['product_id'] as String,
+          type: MediaOwnerType.product,
+          ownerNameAr: product['name_ar'] as String? ?? '',
+          ownerNameEn: product['name_en'] as String? ?? '',
+          storagePath: path,
+          isPrimary: row['is_primary'] as bool? ?? false,
+          sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        ),
+      );
+    }
+    for (final raw in categoryRows) {
+      final row = Map<String, dynamic>.from(raw);
+      final path = (row['image_path'] as String? ?? '').trim();
+      if (path.isEmpty) continue;
+      items.add(
+        MediaItem(
+          id: row['id'] as String,
+          ownerId: row['id'] as String,
+          type: MediaOwnerType.category,
+          ownerNameAr: row['name_ar'] as String? ?? '',
+          ownerNameEn: row['name_en'] as String? ?? '',
+          storagePath: path,
+        ),
+      );
+    }
+    for (final raw in flowerRows) {
+      final row = Map<String, dynamic>.from(raw);
+      final path = (row['image_path'] as String? ?? '').trim();
+      if (path.isEmpty) continue;
+      items.add(
+        MediaItem(
+          id: row['id'] as String,
+          ownerId: row['id'] as String,
+          type: MediaOwnerType.flowerType,
+          ownerNameAr: row['name_ar'] as String? ?? '',
+          ownerNameEn: row['name_en'] as String? ?? '',
+          storagePath: path,
+        ),
+      );
+    }
+
+    items.sort((a, b) {
+      final byType = a.type.index.compareTo(b.type.index);
+      if (byType != 0) return byType;
+      return a.ownerNameEn.compareTo(b.ownerNameEn);
+    });
+    return items;
+  }
+
+  Future<List<MediaOwnerOption>> getFlowerTypeOwners() async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('flower_types')
+        .select('id, name_ar, name_en')
+        .order('name_ar');
+    return rows
+        .map(
+          (row) => MediaOwnerOption(
+            id: row['id'] as String,
+            nameAr: row['name_ar'] as String? ?? '',
+            nameEn: row['name_en'] as String? ?? '',
+          ),
+        )
+        .toList();
+  }
+
+  Future<String> addMedia({
+    required MediaOwnerType type,
+    required String ownerId,
+    required String storagePath,
+    bool isPrimary = false,
+  }) async {
+    await _ensureAdmin();
+    switch (type) {
+      case MediaOwnerType.product:
+        if (isPrimary) {
+          await _db
+              .from('product_images')
+              .update({'is_primary': false})
+              .eq('product_id', ownerId);
+        }
+        final maxSort = await _db
+            .from('product_images')
+            .select('sort_order')
+            .eq('product_id', ownerId)
+            .order('sort_order', ascending: false)
+            .limit(1)
+            .maybeSingle();
+        final sortOrder = ((maxSort?['sort_order'] as num?)?.toInt() ?? -1) + 1;
+        await _db.from('product_images').insert({
+          'product_id': ownerId,
+          'storage_path': storagePath,
+          'is_primary': isPrimary,
+          'sort_order': sortOrder,
+          'alt_text_ar': null,
+          'alt_text_en': null,
+        });
+        return storagePath;
+      case MediaOwnerType.category:
+        return _setSingleImage(
+          table: 'categories',
+          ownerId: ownerId,
+          storagePath: storagePath,
+        );
+      case MediaOwnerType.flowerType:
+        return _setSingleImage(
+          table: 'flower_types',
+          ownerId: ownerId,
+          storagePath: storagePath,
+        );
+    }
+  }
+
+  Future<String> _setSingleImage({
+    required String table,
+    required String ownerId,
+    required String storagePath,
+  }) async {
+    final existing = await _db
+        .from(table)
+        .select('image_path')
+        .eq('id', ownerId)
+        .maybeSingle();
+    final oldPath = (existing?['image_path'] as String? ?? '').trim();
+    final updated = await _db
+        .from(table)
+        .update({'image_path': storagePath})
+        .eq('id', ownerId)
+        .select('id');
+    if (updated.isEmpty) {
+      throw StateError('Image owner not found');
+    }
+    if (oldPath.isNotEmpty && oldPath != storagePath) {
+      await _deleteStorageIfUnused(oldPath);
+    }
+    return storagePath;
+  }
+
+  Future<void> replaceMedia({
+    required MediaItem item,
+    required String storagePath,
+  }) async {
+    await _ensureAdmin();
+    switch (item.type) {
+      case MediaOwnerType.product:
+        final updated = await _db
+            .from('product_images')
+            .update({'storage_path': storagePath})
+            .eq('id', item.id)
+            .select('id');
+        if (updated.isEmpty) throw StateError('Image not found');
+      case MediaOwnerType.category:
+        final updated = await _db
+            .from('categories')
+            .update({'image_path': storagePath})
+            .eq('id', item.ownerId)
+            .select('id');
+        if (updated.isEmpty) throw StateError('Image owner not found');
+      case MediaOwnerType.flowerType:
+        final updated = await _db
+            .from('flower_types')
+            .update({'image_path': storagePath})
+            .eq('id', item.ownerId)
+            .select('id');
+        if (updated.isEmpty) throw StateError('Image owner not found');
+    }
+    if (item.storagePath != storagePath) {
+      await _deleteStorageIfUnused(item.storagePath);
+    }
+  }
+
+  Future<void> deleteMedia(MediaItem item) async {
+    await _ensureAdmin();
+    switch (item.type) {
+      case MediaOwnerType.product:
+        await _db.from('product_images').delete().eq('id', item.id);
+        if (item.isPrimary) {
+          final next = await _db
+              .from('product_images')
+              .select('id')
+              .eq('product_id', item.ownerId)
+              .order('sort_order')
+              .limit(1)
+              .maybeSingle();
+          if (next != null) {
+            await _db
+                .from('product_images')
+                .update({'is_primary': true})
+                .eq('id', next['id'] as String);
+          }
+        }
+      case MediaOwnerType.category:
+        await _db
+            .from('categories')
+            .update({'image_path': ''})
+            .eq('id', item.ownerId);
+      case MediaOwnerType.flowerType:
+        await _db
+            .from('flower_types')
+            .update({'image_path': ''})
+            .eq('id', item.ownerId);
+    }
+    await _deleteStorageIfUnused(item.storagePath);
+  }
+
+  Future<void> _deleteStorageIfUnused(String path) async {
+    final normalized = path.trim();
+    if (normalized.isEmpty) return;
+    final checks = await Future.wait([
+      _db
+          .from('product_images')
+          .select('id')
+          .eq('storage_path', normalized)
+          .limit(1),
+      _db.from('categories').select('id').eq('image_path', normalized).limit(1),
+      _db
+          .from('flower_types')
+          .select('id')
+          .eq('image_path', normalized)
+          .limit(1),
+    ]);
+    if (checks.any((rows) => rows.isNotEmpty)) return;
+    try {
+      await _db.storage.from(AppConstants.productImagesBucket).remove([
+        normalized,
+      ]);
+    } catch (error) {
+      developer.log('Storage cleanup failed for $normalized: $error');
+    }
   }
 
   Future<String> createManualOrder({

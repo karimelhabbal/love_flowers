@@ -9,6 +9,7 @@ import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
+import '../../domain/entities/media_item.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
 
@@ -93,6 +94,40 @@ class AdminRepositoryImpl implements AdminRepository {
   }) => runSafe(
     () => _remote.uploadImage(bytes: bytes, fileName: fileName, folder: folder),
   );
+
+  @override
+  Future<Result<List<MediaItem>>> getMediaItems() =>
+      runSafe(_remote.getMediaItems);
+
+  @override
+  Future<Result<List<MediaOwnerOption>>> getFlowerTypeOwners() =>
+      runSafe(_remote.getFlowerTypeOwners);
+
+  @override
+  Future<Result<String>> addMedia({
+    required MediaOwnerType type,
+    required String ownerId,
+    required String storagePath,
+    bool isPrimary = false,
+  }) => runSafe(
+    () => _remote.addMedia(
+      type: type,
+      ownerId: ownerId,
+      storagePath: storagePath,
+      isPrimary: isPrimary,
+    ),
+  );
+
+  @override
+  Future<Result<void>> replaceMedia({
+    required MediaItem item,
+    required String storagePath,
+  }) =>
+      runSafe(() => _remote.replaceMedia(item: item, storagePath: storagePath));
+
+  @override
+  Future<Result<void>> deleteMedia(MediaItem item) =>
+      runSafe(() => _remote.deleteMedia(item));
 
   @override
   Future<Result<String>> createManualOrder({

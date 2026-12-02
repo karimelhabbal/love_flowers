@@ -18,6 +18,7 @@ import '../widgets/admin_customers_view.dart';
 import '../widgets/admin_dashboard_view.dart';
 import '../widgets/admin_delivery_view.dart';
 import '../widgets/admin_inventory_view.dart';
+import '../widgets/admin_media_view.dart';
 import '../widgets/admin_orders_view.dart';
 import '../widgets/admin_products_view.dart';
 import '../widgets/admin_reports_view.dart';
@@ -47,6 +48,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.auto_awesome_outlined,
     Icons.analytics_outlined,
     Icons.settings_outlined,
+    Icons.photo_library_outlined,
   ];
 
   static const _labels = [
@@ -60,6 +62,7 @@ class _AdminPageState extends State<AdminPage> {
     'bespokeOrders',
     'reports',
     'settings',
+    'mediaLibrary',
   ];
 
   static const _paths = [
@@ -73,6 +76,7 @@ class _AdminPageState extends State<AdminPage> {
     '/admin/bespoke-orders',
     '/admin/reports',
     '/admin/settings',
+    '/admin/media',
   ];
 
   void _loadSection(int index) {
@@ -98,6 +102,8 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadDashboard();
       case 9:
         cubit.loadZones();
+      case 10:
+        cubit.loadMedia();
     }
   }
 
@@ -142,7 +148,7 @@ class _AdminPageState extends State<AdminPage> {
         appBar: wide
             ? null
             : AppBar(
-                title: Text('${s.t('dashboard')} · Love Flowers'),
+                title: Text('${s.t('dashboard')} آ· Love Flowers'),
                 actions: [
                   IconButton(
                     onPressed: () => context.go('/home'),
@@ -212,7 +218,8 @@ class _AdminPageState extends State<AdminPage> {
                             orders: state.orders,
                             products: state.products,
                           ),
-                          _ => AdminSettingsView(zones: state.zones),
+                          9 => AdminSettingsView(zones: state.zones),
+                          _ => const AdminMediaView(),
                         };
                       },
                     ),
@@ -227,7 +234,7 @@ class _AdminPageState extends State<AdminPage> {
             : SafeArea(
                 top: false,
                 child: SizedBox(
-                  height: 128,
+                  height: 192,
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final itemWidth = constraints.maxWidth / 5;
@@ -525,7 +532,7 @@ class _AdminTopBar extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'âŒکK',
+                            'أ¢إ’ع©K',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   fontSize: 10,
@@ -550,7 +557,7 @@ class _AdminTopBar extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'عربي',
+              s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

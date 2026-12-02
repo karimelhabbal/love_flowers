@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/media_item.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/orders/domain/entities/address.dart';
@@ -112,6 +113,108 @@ class AdminCubit extends Cubit<AdminState> {
       emit(state.copyWith(message: failure.message));
       return null;
     });
+  }
+
+  Future<void> loadMedia() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getMediaItems();
+    final owners = await _repository.getFlowerTypeOwners();
+    String? error;
+    result.fold((_) {}, (failure) => error = failure.message);
+    owners.fold((_) {}, (failure) => error ??= failure.message);
+    if (error != null) {
+      emit(state.copyWith(status: AdminStatus.failure, message: error));
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: AdminStatus.ready,
+        mediaItems: result.valueOrNull ?? const [],
+        flowerTypeOwners: owners.valueOrNull ?? const [],
+      ),
+    );
+  }
+
+  Future<bool> addMediaItem({
+    required MediaOwnerType type,
+    required String ownerId,
+    required Uint8List bytes,
+    required String fileName,
+    bool isPrimary = false,
+  }) async {
+    final folder = switch (type) {
+      MediaOwnerType.product => 'products',
+      MediaOwnerType.category => 'categories',
+      MediaOwnerType.flowerType => 'flowers',
+    };
+    final path = await uploadImage(
+      bytes: bytes,
+      fileName: fileName,
+      folder: folder,
+    );
+    if (path == null) return false;
+    final result = await _repository.addMedia(
+      type: type,
+      ownerId: ownerId,
+      storagePath: path,
+      isPrimary: isPrimary,
+    );
+    return result.fold(
+      (_) async {
+        await loadMedia();
+        return true;
+      },
+      (failure) async {
+        emit(state.copyWith(message: failure.message));
+        return false;
+      },
+    );
+  }
+
+  Future<bool> replaceMediaItem({
+    required MediaItem item,
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    final folder = switch (item.type) {
+      MediaOwnerType.product => 'products',
+      MediaOwnerType.category => 'categories',
+      MediaOwnerType.flowerType => 'flowers',
+    };
+    final path = await uploadImage(
+      bytes: bytes,
+      fileName: fileName,
+      folder: folder,
+    );
+    if (path == null) return false;
+    final result = await _repository.replaceMedia(
+      item: item,
+      storagePath: path,
+    );
+    return result.fold(
+      (_) async {
+        await loadMedia();
+        return true;
+      },
+      (failure) async {
+        emit(state.copyWith(message: failure.message));
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteMediaItem(MediaItem item) async {
+    final result = await _repository.deleteMedia(item);
+    return result.fold(
+      (_) async {
+        await loadMedia();
+        return true;
+      },
+      (failure) async {
+        emit(state.copyWith(message: failure.message));
+        return false;
+      },
+    );
   }
 
   Future<void> loadManualOrderData() async {

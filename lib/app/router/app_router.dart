@@ -82,6 +82,7 @@ abstract final class AppRoutes {
   static const adminBespokeOrders = '/admin/bespoke-orders';
   static const adminReports = '/admin/reports';
   static const adminSettings = '/admin/settings';
+  static const adminMedia = '/admin/media';
 }
 
 class AppRouter {

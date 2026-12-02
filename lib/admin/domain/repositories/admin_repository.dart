@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import '../entities/cold_storage_log.dart';
 import '../entities/flower_stock.dart';
+import '../entities/media_item.dart';
 
 abstract interface class AdminRepository {
   Future<Result<List<ProductEntity>>> getProducts();
@@ -54,6 +55,24 @@ abstract interface class AdminRepository {
     required String fileName,
     required String folder,
   });
+
+  Future<Result<List<MediaItem>>> getMediaItems();
+
+  Future<Result<List<MediaOwnerOption>>> getFlowerTypeOwners();
+
+  Future<Result<String>> addMedia({
+    required MediaOwnerType type,
+    required String ownerId,
+    required String storagePath,
+    bool isPrimary = false,
+  });
+
+  Future<Result<void>> replaceMedia({
+    required MediaItem item,
+    required String storagePath,
+  });
+
+  Future<Result<void>> deleteMedia(MediaItem item);
 
   Future<Result<String>> createManualOrder({
     required String customerId,
