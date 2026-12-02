@@ -333,37 +333,54 @@ class _AdminMediaViewState extends State<AdminMediaView> {
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final title = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.t('mediaLibrary'),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        s.t('manageImages'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.muted),
+                      ),
+                    ],
+                  );
+                  final upload = FilledButton.icon(
+                    onPressed: _busyId == null ? () => _uploadNew(state) : null,
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(
+                      _busyId == 'upload'
+                          ? s.t('uploadingImage')
+                          : s.t('uploadImage'),
+                    ),
+                  );
+                  if (constraints.maxWidth < 520) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          s.t('mediaLibrary'),
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          s.t('manageImages'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                        title,
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: upload,
                         ),
                       ],
-                    ),
-                  ),
-                  FilledButton.icon(
-                    onPressed: _busyId == null ? () => _uploadNew(state) : null,
-                    icon: _busyId == 'upload'
-                        ? const SizedBox.square(
-                            dimension: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.add_photo_alternate_outlined),
-                    label: Text(s.t('uploadImage')),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 12),
+                      upload,
+                    ],
+                  );
+                },
               ),
             ),
             Padding(
