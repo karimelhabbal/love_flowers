@@ -550,7 +550,7 @@ class _AdminTopBar extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
+              s.isArabic ? 'EN' : 'عربي',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

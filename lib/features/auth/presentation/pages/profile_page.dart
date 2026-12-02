@@ -173,9 +173,7 @@ class _ProfileView extends StatelessWidget {
                               _SettingTile(
                                 icon: Icons.translate_rounded,
                                 label: s.t('appLanguage'),
-                                value: s.isArabic
-                                    ? 'ط·آ§ط¸â€‍ط·آ¹ط·آ±ط·آ¨ط¸ظ¹ط·آ©'
-                                    : 'English',
+                                value: s.isArabic ? 'العربية' : 'English',
                                 onTap: () => context
                                     .read<LocaleCubit>()
                                     .toggleLanguage(),
@@ -404,7 +402,7 @@ class _ProfileHeader extends StatelessWidget {
         TextButton(
           onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
           child: Text(
-            s.isArabic ? 'EN' : 'ط·آ¹ط·آ±ط·آ¨ط¸ظ¹',
+            s.isArabic ? 'EN' : 'عربي',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),

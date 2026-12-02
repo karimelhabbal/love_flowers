@@ -195,7 +195,7 @@ class _HomeView extends StatelessWidget {
   String _occasionPath(String label, List<CategoryEntity> categories) {
     for (final category in categories) {
       final name = '${category.nameAr} ${category.nameEn}'.toLowerCase();
-      if (name.contains('occasion') || name.contains('ظ…ظ†ط§ط³ط¨')) {
+      if (name.contains('occasion') || name.contains('مناسب')) {
         return '/shop?category=${category.id}';
       }
     }
@@ -260,7 +260,7 @@ class _HomeHeader extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
+              s.isArabic ? 'EN' : 'عربي',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
