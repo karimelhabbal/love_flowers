@@ -190,12 +190,16 @@ class _OrderCard extends StatelessWidget {
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '· ${s.t('cashOnDelivery')}',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                  Expanded(
+                    child: Text(
+                      '· ${s.t('cashOnDelivery')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.muted),
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   _StatusPill(status: order.status),
                 ],
               ),

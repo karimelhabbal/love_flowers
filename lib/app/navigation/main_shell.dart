@@ -116,19 +116,22 @@ class _MainShellState extends State<MainShell> {
           final wideLayout = constraints.maxWidth >= 900;
           return Scaffold(
             body: wideLayout
-                ? Row(
-                    children: [
-                      _navigationRail(context, s, index),
-                      const VerticalDivider(width: 1),
-                      Expanded(
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1200),
-                            child: widget.child,
+                ? SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        _navigationRail(context, s, index),
+                        const VerticalDivider(width: 1),
+                        Expanded(
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1200),
+                              child: widget.child,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   )
                 : widget.child,
             bottomNavigationBar: wideLayout
@@ -141,15 +144,18 @@ class _MainShellState extends State<MainShell> {
   }
 
   Widget _bottomNavigationBar(BuildContext context, AppStrings s, int index) =>
-      NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (value) => context.go(_paths[value]),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        height: 72,
-        indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
-        destinations: List.generate(5, (i) => _destination(s, i)),
+      SafeArea(
+        top: false,
+        child: NavigationBar(
+          selectedIndex: index,
+          onDestinationSelected: (value) => context.go(_paths[value]),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          height: 72,
+          indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
+          destinations: List.generate(5, (i) => _destination(s, i)),
+        ),
       );
 
   Widget _navigationRail(BuildContext context, AppStrings s, int index) =>

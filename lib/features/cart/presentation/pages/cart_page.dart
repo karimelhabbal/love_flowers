@@ -612,7 +612,7 @@ class _CheckoutBar extends StatelessWidget {
         20,
         12,
         20,
-        12 + MediaQuery.of(context).padding.bottom,
+        12 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
         color: AppColors.white,

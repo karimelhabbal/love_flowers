@@ -87,19 +87,19 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
 
   String _fallbackImage(ProductEntity product) {
     final name = '${product.nameEn} ${product.nameAr}'.toLowerCase();
-    if (name.contains('orchid') || name.contains('أوركيد')) {
+    if (name.contains('orchid') || name.contains('ط£ظˆط±ظƒظٹط¯')) {
       return AppConstants.orchidArrangementAsset;
     }
     if (name.contains('tulip') ||
         name.contains('peony') ||
-        name.contains('توليب') ||
-        name.contains('بيوني')) {
+        name.contains('طھظˆظ„ظٹط¨') ||
+        name.contains('ط¨ظٹظˆظ†ظٹ')) {
       return AppConstants.pastelBouquetAsset;
     }
     if (name.contains('velvet') ||
         name.contains('red rose') ||
-        name.contains('أحمر') ||
-        name.contains('مخمل')) {
+        name.contains('ط£ط­ظ…ط±') ||
+        name.contains('ظ…ط®ظ…ظ„')) {
       return AppConstants.redVelvetRosesAsset;
     }
     return AppConstants.whiteRoseBouquetAsset;
@@ -1300,7 +1300,7 @@ class _BottomBar extends StatelessWidget {
         16,
         10,
         16,
-        10 + MediaQuery.of(context).padding.bottom,
+        10 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
         color: AppColors.white,

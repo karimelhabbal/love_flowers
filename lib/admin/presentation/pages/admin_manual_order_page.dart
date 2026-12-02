@@ -26,7 +26,7 @@ class _AdminManualOrderPageState extends State<AdminManualOrderPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _city = TextEditingController(text: 'القاهرة');
+  final _city = TextEditingController(text: 'ط§ظ„ظ‚ط§ظ‡ط±ط©');
   final _district = TextEditingController();
   final _street = TextEditingController();
   final _building = TextEditingController();
@@ -401,7 +401,7 @@ class _AdminManualOrderPageState extends State<AdminManualOrderPage> {
               20,
               12,
               20,
-              12 + MediaQuery.of(context).padding.bottom,
+              12 + MediaQuery.viewPaddingOf(context).bottom,
             ),
             decoration: BoxDecoration(
               color: AppColors.white,

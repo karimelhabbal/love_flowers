@@ -148,7 +148,7 @@ class _AdminPageState extends State<AdminPage> {
         appBar: wide
             ? null
             : AppBar(
-                title: Text('${s.t('dashboard')} آ· Love Flowers'),
+                title: Text('${s.t('dashboard')} · Love Flowers'),
                 actions: [
                   IconButton(
                     onPressed: () => context.go('/home'),

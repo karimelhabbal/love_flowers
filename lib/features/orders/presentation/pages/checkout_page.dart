@@ -357,7 +357,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       20,
                       12,
                       20,
-                      12 + MediaQuery.of(context).padding.bottom,
+                      12 + MediaQuery.viewPaddingOf(context).bottom,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.white,
@@ -642,7 +642,7 @@ class _AddressCard extends StatelessWidget {
                 ),
               ),
               Text(
-                zone == null ? '—' : s.money(zone!.fee),
+                zone == null ? 'â€”' : s.money(zone!.fee),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: AppColors.forest,
                   fontWeight: FontWeight.w700,
