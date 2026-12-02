@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import '../entities/cold_storage_log.dart';
 import '../entities/flower_stock.dart';
+import '../entities/flower_type.dart';
 import '../entities/media_item.dart';
 
 abstract interface class AdminRepository {
@@ -59,6 +60,12 @@ abstract interface class AdminRepository {
   Future<Result<List<MediaItem>>> getMediaItems();
 
   Future<Result<List<MediaOwnerOption>>> getFlowerTypeOwners();
+
+  Future<Result<List<FlowerTypeEntity>>> getFlowerTypes();
+
+  Future<Result<FlowerTypeEntity>> saveFlowerType(FlowerTypeEntity flower);
+
+  Future<Result<void>> deleteFlowerType(String id);
 
   Future<Result<String>> addMedia({
     required MediaOwnerType type,

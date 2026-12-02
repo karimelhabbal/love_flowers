@@ -9,6 +9,7 @@ import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
+import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
@@ -103,6 +104,17 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<Result<List<MediaOwnerOption>>> getFlowerTypeOwners() =>
       runSafe(_remote.getFlowerTypeOwners);
 
+  @override
+  Future<Result<List<FlowerTypeEntity>>> getFlowerTypes() =>
+      runSafe(_remote.getFlowerTypes);
+
+  @override
+  Future<Result<FlowerTypeEntity>> saveFlowerType(FlowerTypeEntity flower) =>
+      runSafe(() => _remote.saveFlowerType(flower));
+
+  @override
+  Future<Result<void>> deleteFlowerType(String id) =>
+      runSafe(() => _remote.deleteFlowerType(id));
   @override
   Future<Result<String>> addMedia({
     required MediaOwnerType type,

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
@@ -132,6 +133,52 @@ class AdminCubit extends Cubit<AdminState> {
         mediaItems: result.valueOrNull ?? const [],
         flowerTypeOwners: owners.valueOrNull ?? const [],
       ),
+    );
+  }
+
+  Future<void> loadFlowerTypes() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getFlowerTypes();
+    result.fold(
+      (items) =>
+          emit(state.copyWith(status: AdminStatus.ready, flowerTypes: items)),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
+    );
+  }
+
+  Future<bool> saveFlowerType(FlowerTypeEntity flower) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveFlowerType(flower);
+    return result.fold(
+      (_) async {
+        await loadFlowerTypes();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteFlowerType(String id) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.deleteFlowerType(id);
+    return result.fold(
+      (_) async {
+        await loadFlowerTypes();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
     );
   }
 

@@ -12,6 +12,7 @@ import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
+import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 
 class AdminRemoteDataSource {
@@ -425,6 +426,69 @@ class AdminRemoteDataSource {
         .select('*')
         .single();
     return ColdStorageLogEntity.fromMap(Map<String, dynamic>.from(row));
+  }
+
+  Future<List<FlowerTypeEntity>> getFlowerTypes() async {
+    await _ensureAdmin();
+    final rows = await _db.from('flower_types').select('*').order('sort_order');
+    return rows
+        .map((row) => _flowerTypeFromMap(Map<String, dynamic>.from(row)))
+        .toList();
+  }
+
+  FlowerTypeEntity _flowerTypeFromMap(Map<String, dynamic> map) {
+    return FlowerTypeEntity(
+      id: map['id'] as String? ?? '',
+      nameAr: map['name_ar'] as String? ?? '',
+      nameEn: map['name_en'] as String? ?? '',
+      slug: map['slug'] as String? ?? '',
+      basePrice: (map['base_price_egp'] as num?)?.toDouble() ?? 0,
+      imagePath: map['image_path'] as String? ?? '',
+      isActive: map['is_active'] as bool? ?? true,
+      sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Future<FlowerTypeEntity> saveFlowerType(FlowerTypeEntity flower) async {
+    await _ensureAdmin();
+    final payload = <String, dynamic>{
+      'name_ar': flower.nameAr.trim(),
+      'name_en': flower.nameEn.trim(),
+      'base_price_egp': flower.basePrice,
+      'image_path': flower.imagePath.trim(),
+      'is_active': flower.isActive,
+      'sort_order': flower.sortOrder,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    final row = flower.id.isEmpty
+        ? await _db
+              .from('flower_types')
+              .insert({...payload, 'slug': _slugFor(flower.nameEn)})
+              .select('*')
+              .single()
+        : await _db
+              .from('flower_types')
+              .update(payload)
+              .eq('id', flower.id)
+              .select('*')
+              .single();
+    return _flowerTypeFromMap(Map<String, dynamic>.from(row));
+  }
+
+  String _slugFor(String value) {
+    final slug = value
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp('[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    return slug.isEmpty
+        ? 'flower-${DateTime.now().millisecondsSinceEpoch}'
+        : slug;
+  }
+
+  Future<void> deleteFlowerType(String id) async {
+    await _ensureAdmin();
+    await _db.from('flower_types').delete().eq('id', id);
   }
 
   Future<String> uploadImage({

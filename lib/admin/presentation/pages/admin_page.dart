@@ -18,6 +18,7 @@ import '../widgets/admin_customers_view.dart';
 import '../widgets/admin_dashboard_view.dart';
 import '../widgets/admin_delivery_view.dart';
 import '../widgets/admin_inventory_view.dart';
+import '../widgets/admin_flower_types_view.dart';
 import '../widgets/admin_media_view.dart';
 import '../widgets/admin_orders_view.dart';
 import '../widgets/admin_products_view.dart';
@@ -49,6 +50,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.analytics_outlined,
     Icons.settings_outlined,
     Icons.photo_library_outlined,
+    Icons.spa_outlined,
   ];
 
   static const _labels = [
@@ -63,6 +65,7 @@ class _AdminPageState extends State<AdminPage> {
     'reports',
     'settings',
     'mediaLibrary',
+    'flowerTypes',
   ];
 
   static const _paths = [
@@ -77,6 +80,14 @@ class _AdminPageState extends State<AdminPage> {
     '/admin/reports',
     '/admin/settings',
     '/admin/media',
+    '/admin/flower-types',
+  ];
+
+  static const _groups = [
+    ('overviewGroup', [0, 8]),
+    ('storefrontGroup', [1, 2, 10, 11]),
+    ('salesGroup', [3, 7, 4]),
+    ('operationsGroup', [5, 6, 9]),
   ];
 
   void _loadSection(int index) {
@@ -104,6 +115,8 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadZones();
       case 10:
         cubit.loadMedia();
+      case 11:
+        cubit.loadFlowerTypes();
     }
   }
 
@@ -130,14 +143,14 @@ class _AdminPageState extends State<AdminPage> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= 1024;
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_index != 0) {
-          context.go('/admin');
+          _selectSection(0);
         } else if (context.canPop()) {
           context.pop();
         } else {
@@ -145,28 +158,73 @@ class _AdminPageState extends State<AdminPage> {
         }
       },
       child: Scaffold(
+        backgroundColor: AppColors.surfaceLow,
+        drawer: wide
+            ? null
+            : Drawer(
+                width: 304,
+                backgroundColor: AppColors.cream,
+                child: _AdminNavigation(
+                  selectedIndex: _index,
+                  icons: _icons,
+                  labels: _labels.map(s.t).toList(),
+                  groups: const {
+                    'overviewGroup': [0, 8],
+                    'storefrontGroup': [1, 2, 10, 11],
+                    'salesGroup': [3, 7, 4],
+                    'operationsGroup': [5, 6, 9],
+                  },
+                  onSelect: (index) {
+                    Navigator.of(context).pop();
+                    _selectSection(index);
+                  },
+                  onSignOut: () => di.sl<AuthCubit>().signOut(),
+                ),
+              ),
         appBar: wide
             ? null
             : AppBar(
-                title: Text('${s.t('dashboard')} · Love Flowers'),
+                backgroundColor: AppColors.cream,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.t(_labels[_index]),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      s.t('adminSubtitle'),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: AppColors.muted, fontSize: 10),
+                    ),
+                  ],
+                ),
                 actions: [
                   IconButton(
+                    tooltip: s.t('notifications'),
+                    onPressed: () => context.push('/notifications'),
+                    icon: const Icon(Icons.notifications_none_rounded),
+                  ),
+                  IconButton(
+                    tooltip: s.t('shop'),
                     onPressed: () => context.go('/home'),
                     icon: const Icon(Icons.storefront_outlined),
-                    tooltip: s.t('shop'),
                   ),
+                  const SizedBox(width: 4),
                 ],
               ),
         body: Row(
           children: [
             if (wide)
-              _AdminSidebar(
+              _AdminNavigation(
                 selectedIndex: _index,
                 icons: _icons,
-                labels: _labels,
-                onDestinationSelected: (value) {
-                  _selectSection(value);
-                },
+                labels: _labels.map(s.t).toList(),
+                groups: {for (final group in _groups) group.$1: group.$2},
+                onSelect: _selectSection,
                 onSignOut: () => di.sl<AuthCubit>().signOut(),
               ),
             Expanded(
@@ -174,54 +232,57 @@ class _AdminPageState extends State<AdminPage> {
                 children: [
                   if (wide) _AdminTopBar(title: s.t(_labels[_index])),
                   Expanded(
-                    child: BlocBuilder<AdminCubit, AdminState>(
-                      builder: (context, state) {
-                        if (state.status == AdminStatus.loading ||
-                            state.status == AdminStatus.initial) {
-                          return const LoadingView();
-                        }
-                        if (state.status == AdminStatus.failure) {
-                          return ErrorView(
-                            message: state.message ?? s.t('errorGeneric'),
-                            onRetry: () => _loadSection(_index),
-                          );
-                        }
-                        return switch (_index) {
-                          0 => AdminDashboardView(
-                            stats: state.stats,
-                            orders: state.orders,
-                          ),
-                          1 => AdminProductsView(
-                            products: state.products,
-                            categories: state.categories,
-                          ),
-                          2 => AdminCategoriesView(
-                            categories: state.categories,
-                          ),
-                          3 => AdminOrdersView(
-                            orders: state.orders,
-                            isSaving: state.status == AdminStatus.saving,
-                            selectedOrderId: widget.selectedOrderId,
-                          ),
-                          4 => AdminCustomersView(customers: state.customers),
-                          5 => AdminInventoryView(
-                            products: state.products,
-                            flowerStock: state.flowerStock,
-                            coldStorageLogs: state.coldStorageLogs,
-                          ),
-                          6 => AdminDeliveryView(zones: state.zones),
-                          7 => AdminBespokeOrdersView(
-                            orders: state.orders,
-                            isSaving: state.status == AdminStatus.saving,
-                          ),
-                          8 => AdminReportsView(
-                            orders: state.orders,
-                            products: state.products,
-                          ),
-                          9 => AdminSettingsView(zones: state.zones),
-                          _ => const AdminMediaView(),
-                        };
-                      },
+                    child: ClipRect(
+                      child: BlocBuilder<AdminCubit, AdminState>(
+                        builder: (context, state) {
+                          if (state.status == AdminStatus.loading ||
+                              state.status == AdminStatus.initial) {
+                            return const LoadingView();
+                          }
+                          if (state.status == AdminStatus.failure) {
+                            return ErrorView(
+                              message: state.message ?? s.t('errorGeneric'),
+                              onRetry: () => _loadSection(_index),
+                            );
+                          }
+                          return switch (_index) {
+                            0 => AdminDashboardView(
+                              stats: state.stats,
+                              orders: state.orders,
+                            ),
+                            1 => AdminProductsView(
+                              products: state.products,
+                              categories: state.categories,
+                            ),
+                            2 => AdminCategoriesView(
+                              categories: state.categories,
+                            ),
+                            3 => AdminOrdersView(
+                              orders: state.orders,
+                              isSaving: state.status == AdminStatus.saving,
+                              selectedOrderId: widget.selectedOrderId,
+                            ),
+                            4 => AdminCustomersView(customers: state.customers),
+                            5 => AdminInventoryView(
+                              products: state.products,
+                              flowerStock: state.flowerStock,
+                              coldStorageLogs: state.coldStorageLogs,
+                            ),
+                            6 => AdminDeliveryView(zones: state.zones),
+                            7 => AdminBespokeOrdersView(
+                              orders: state.orders,
+                              isSaving: state.status == AdminStatus.saving,
+                            ),
+                            8 => AdminReportsView(
+                              orders: state.orders,
+                              products: state.products,
+                            ),
+                            9 => AdminSettingsView(zones: state.zones),
+                            10 => const AdminMediaView(),
+                            _ => const AdminFlowerTypesView(),
+                          };
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -229,76 +290,26 @@ class _AdminPageState extends State<AdminPage> {
             ),
           ],
         ),
-        bottomNavigationBar: wide
-            ? null
-            : SafeArea(
-                top: false,
-                child: SizedBox(
-                  height: 192,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final itemWidth = constraints.maxWidth / 5;
-                      return Wrap(
-                        children: List.generate(_icons.length, (index) {
-                          final selected = _index == index;
-                          return SizedBox(
-                            width: itemWidth,
-                            height: 64,
-                            child: InkWell(
-                              onTap: () => _selectSection(index),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    _icons[index],
-                                    size: 20,
-                                    color: selected
-                                        ? AppColors.forest
-                                        : AppColors.muted,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    s.t(_labels[index]),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall
-                                        ?.copyWith(
-                                          fontSize: 9,
-                                          color: selected
-                                              ? AppColors.forest
-                                              : AppColors.muted,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      );
-                    },
-                  ),
-                ),
-              ),
       ),
     );
   }
 }
 
-class _AdminSidebar extends StatelessWidget {
-  const _AdminSidebar({
+class _AdminNavigation extends StatelessWidget {
+  const _AdminNavigation({
     required this.selectedIndex,
     required this.icons,
     required this.labels,
-    required this.onDestinationSelected,
+    required this.groups,
+    required this.onSelect,
     required this.onSignOut,
   });
 
   final int selectedIndex;
   final List<IconData> icons;
   final List<String> labels;
-  final ValueChanged<int> onDestinationSelected;
+  final Map<String, List<int>> groups;
+  final ValueChanged<int> onSelect;
   final VoidCallback onSignOut;
 
   @override
@@ -307,23 +318,26 @@ class _AdminSidebar extends StatelessWidget {
     return Container(
       width: 288,
       decoration: BoxDecoration(
-        color: AppColors.surfaceLow,
+        color: AppColors.cream,
         border: BorderDirectional(
           end: BorderSide(color: AppColors.sand.withValues(alpha: 0.8)),
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 16, 20),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 18),
             child: Row(
               children: [
                 Container(
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: AppColors.forestDark,
+                    gradient: const LinearGradient(
+                      colors: [AppColors.forestDark, AppColors.forest],
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
+                    ),
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: const Icon(
@@ -356,54 +370,64 @@ class _AdminSidebar extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: AppColors.success,
-                    shape: BoxShape.circle,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.secondaryContainer.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: AppColors.success,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 7),
-                Text(
-                  s.t('adminWorkspace'),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
-                ),
-              ],
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      s.t('adminWorkspace'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                  Text(
+                    s.t('online'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.success,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 12),
-              itemCount: labels.length,
-              itemBuilder: (context, index) {
-                final selected = selectedIndex == index;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: ListTile(
-                    selected: selected,
-                    selectedTileColor: AppColors.forestDark,
-                    selectedColor: AppColors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+            child: ListView(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 12),
+              children: [
+                for (final entry in groups.entries) ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      10,
+                      14,
+                      10,
+                      6,
                     ),
-                    leading: Icon(icons[index], size: 20),
-                    title: Text(
-                      s.t(labels[index]),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: selected ? AppColors.white : AppColors.ink,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                    child: Text(
+                      s.t(entry.key).toUpperCase(),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.muted,
+                        letterSpacing: 0.6,
+                        fontSize: 9,
                       ),
                     ),
-                    onTap: () => onDestinationSelected(index),
                   ),
-                );
-              },
+                  for (final index in entry.value) _navItem(context, index),
+                ],
+              ],
             ),
           ),
           BlocBuilder<AuthCubit, AuthState>(
@@ -415,21 +439,18 @@ class _AdminSidebar extends StatelessWidget {
                 margin: const EdgeInsets.all(12),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.cream,
+                  color: AppColors.surfaceLow,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: AppColors.sand.withValues(alpha: 0.8),
-                  ),
                 ),
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 17,
-                      backgroundColor: AppColors.secondaryContainer,
+                      radius: 18,
+                      backgroundColor: AppColors.forest,
                       child: Text(
                         initial.toUpperCase(),
                         style: const TextStyle(
-                          color: AppColors.forestDark,
+                          color: AppColors.white,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -440,7 +461,7 @@ class _AdminSidebar extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user?.displayName ?? s.t('admin'),
+                            name.isEmpty ? s.t('admin') : name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelLarge,
@@ -470,6 +491,34 @@ class _AdminSidebar extends StatelessWidget {
       ),
     );
   }
+
+  Widget _navItem(BuildContext context, int index) {
+    final selected = selectedIndex == index;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: ListTile(
+        dense: true,
+        selected: selected,
+        selectedTileColor: AppColors.forest,
+        selectedColor: AppColors.white,
+        iconColor: selected ? AppColors.white : AppColors.sage,
+        textColor: selected ? AppColors.white : AppColors.ink,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        leading: Icon(icons[index], size: 19),
+        title: Text(
+          labels[index],
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: selected ? AppColors.white : AppColors.ink,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+        trailing: selected
+            ? const Icon(Icons.chevron_right_rounded, size: 16)
+            : null,
+        onTap: () => onSelect(index),
+      ),
+    );
+  }
 }
 
 class _AdminTopBar extends StatelessWidget {
@@ -482,8 +531,8 @@ class _AdminTopBar extends StatelessWidget {
     final s = AppStrings.of(context);
     final locale = s.isArabic ? 'ar_EG' : 'en_US';
     return Container(
-      height: 80,
-      padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 0),
+      height: 84,
+      padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 24, 0),
       decoration: BoxDecoration(
         color: AppColors.cream,
         border: Border(
@@ -492,17 +541,28 @@ class _AdminTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                s.t('adminSubtitle'),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.muted, fontSize: 10),
+              ),
+            ],
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 28),
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
+                constraints: const BoxConstraints(maxWidth: 360),
                 child: Material(
                   color: AppColors.surfaceLow,
                   borderRadius: BorderRadius.circular(999),
@@ -547,7 +607,7 @@ class _AdminTopBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Text(
             DateFormat('EEEE d MMMM', locale).format(DateTime.now()),
             style: Theme.of(context).textTheme.bodySmall
@@ -557,7 +617,7 @@ class _AdminTopBar extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'ط¹ط±ط¨ظٹ',
+              s.isArabic ? 'EN' : 'ط·آ¹ط·آ±ط·آ¨ط¸ظ¹',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
