@@ -74,5 +74,21 @@ void main() {
       final failure = mapError(Exception('AuthException 422: signup_disabled'));
       expect(failure.code, 'signup_disabled');
     });
+
+    test('maps a rejected reuse of the old password', () {
+      final failure = mapError(
+        Exception(
+          'AuthException 422: New password should be different from the old password.',
+        ),
+      );
+      expect(failure.code, 'same_password');
+    });
+
+    test('maps the reauthentication requirement', () {
+      final failure = mapError(
+        Exception('AuthException 400: Password update requires reauthentication'),
+      );
+      expect(failure.code, 'reauthentication_needed');
+    });
   });
 }

@@ -65,6 +65,14 @@ Failure mapError(Object error) {
       lower.contains('weak_password')) {
     return AuthFailure(text, 'weak_password');
   }
+  if (lower.contains('same_password') ||
+      lower.contains('should be different from the old')) {
+    return AuthFailure(text, 'same_password');
+  }
+  if (lower.contains('reauthentication') ||
+      lower.contains('reauthentication_needed')) {
+    return AuthFailure(text, 'reauthentication_needed');
+  }
   if (text.contains('AuthException')) {
     return AuthFailure(text, 'auth');
   }

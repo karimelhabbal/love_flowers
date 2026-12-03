@@ -42,6 +42,8 @@ class AppStrings {
     'invalid_credentials' => t('invalidCredentials'),
     'email_taken' => t('authEmailTaken'),
     'weak_password' => t('authWeakPassword'),
+    'same_password' => t('authSamePassword'),
+    'reauthentication_needed' => t('authReauthNeeded'),
     'profile_missing' => t('authProfileMissing'),
     'google_sign_in_failed' => t('authGoogleFailed'),
     'email_address_invalid' => t('authEmailDomainInvalid'),
@@ -698,6 +700,19 @@ class AppStrings {
       'This email is already registered',
     ],
     'authWeakPassword': ['كلمة المرور ضعيفة جداً', 'Password is too weak'],
+    'authSamePassword': [
+      'الكلمة الجديدة لازم تختلف عن القديمة',
+      'Choose a password different from the old one',
+    ],
+    'authReauthNeeded': [
+      'سجّل دخولك من جديد ثم حاول مرة أخرى',
+      'Please sign in again and retry',
+    ],
+    'invalidResetLink': [
+      'رابط التعيين غير صالح أو منتهي. اطلب رابطاً جديداً للمتابعة.',
+      'This reset link is invalid or has expired. Request a new one to continue.',
+    ],
+    'requestNewLink': ['اطلب رابطاً جديداً', 'Request a new link'],
     'authProfileMissing': [
       'حسابك غير مكتمل البيانات. تواصل مع الإدارة أو حاول مرة أخرى.',
       'Your account profile is missing. Contact support or try again.',

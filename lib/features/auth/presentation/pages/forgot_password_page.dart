@@ -34,11 +34,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final s = AppStrings.read(context);
-    final ok = await di.sl<AuthCubit>().resetPassword(_email.text.trim());
+    final cubit = di.sl<AuthCubit>();
+    final ok = await cubit.resetPassword(_email.text.trim());
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(s.t(ok ? 'resetLinkSent' : 'errorGeneric')),
+        content: Text(
+          ok ? s.t('resetLinkSent') : s.errorText(cubit.state.errorCode),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -91,18 +94,33 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ),
                 const SizedBox(height: 24),
                 BlocBuilder<AuthCubit, AuthState>(
-                  builder: (context, state) => ElevatedButton(
-                    onPressed: state.isLoading ? null : _submit,
-                    child: state.isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(s.t('sendResetLink')),
+                  builder: (context, state) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ElevatedButton(
+                        onPressed: state.isLoading ? null : _submit,
+                        child: state.isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(s.t('sendResetLink')),
+                      ),
+                      if (state.status == AuthStatus.failure &&
+                          state.errorCode != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          s.errorText(state.errorCode),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.danger),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],

@@ -35,23 +35,76 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final s = AppStrings.read(context);
-    final ok = await di.sl<AuthCubit>().updatePassword(_password.text);
+    final cubit = di.sl<AuthCubit>();
+    final ok = await cubit.updatePassword(_password.text);
     if (!mounted) return;
     if (ok) {
       // A recovery session must not remain signed in after the password is
       // changed; sign out so the new password is actually required.
-      await di.sl<AuthCubit>().signOut();
+      await cubit.signOut();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(s.t('passwordUpdated'))),
       );
       context.go('/login');
+      return;
     }
+    // A failed update must never leave the user staring at an unchanged form.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(s.errorText(cubit.state.errorCode))),
+    );
+  }
+
+  Widget _invalidLink(BuildContext context, AppStrings s) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: s.t('back'),
+          onPressed: () => context.go('/login'),
+          icon: Icon(DirectionalIcons.back(context)),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const FlowerMark(size: 88),
+              const SizedBox(height: 24),
+              Text(
+                s.t('resetPassword'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displayMedium,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                s.t('invalidResetLink'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 28),
+              ElevatedButton(
+                onPressed: () => context.go('/forgot-password'),
+                child: Text(s.t('requestNewLink')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    // Reaching this route without a recovery session means the link was used,
+    // expired or opened on a different device. Do not show a form that can only
+    // fail with an opaque "not authenticated" error.
+    if (di.sl<AuthCubit>().state.status == AuthStatus.unauthenticated) {
+      return _invalidLink(context, s);
+    }
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -126,18 +179,33 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 const SizedBox(height: 24),
                 BlocBuilder<AuthCubit, AuthState>(
                   bloc: di.sl<AuthCubit>(),
-                  builder: (context, state) => ElevatedButton(
-                    onPressed: state.isLoading ? null : _submit,
-                    child: state.isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.white,
-                            ),
-                          )
-                        : Text(s.t('updatePassword')),
+                  builder: (context, state) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ElevatedButton(
+                        onPressed: state.isLoading ? null : _submit,
+                        child: state.isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.white,
+                                ),
+                              )
+                            : Text(s.t('updatePassword')),
+                      ),
+                      if (state.status == AuthStatus.failure &&
+                          state.errorCode != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          s.errorText(state.errorCode),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppColors.danger),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],
