@@ -1,0 +1,53 @@
+-- Indexes
+-- Generated from the linked Supabase project by supabase/schema/dump_schema.js
+-- Do not edit by hand: re-run the dump instead.
+
+CREATE INDEX flower_inventory_branch_idx ON public.branch_flower_inventory USING btree (branch_id, flower_type_id);
+CREATE UNIQUE INDEX one_default_branch ON public.branches USING btree (is_default) WHERE (is_default = true);
+CREATE INDEX cart_item_addons_item_idx ON public.cart_item_addons USING btree (cart_item_id);
+CREATE INDEX cart_item_flowers_item_idx ON public.cart_item_flowers USING btree (cart_item_id);
+CREATE INDEX cart_item_options_item_idx ON public.cart_item_options USING btree (cart_item_id);
+CREATE INDEX cart_items_cart_idx ON public.cart_items USING btree (cart_id);
+CREATE INDEX idx_cart_items_cart ON public.cart_items USING btree (cart_id);
+CREATE INDEX carts_customer_idx ON public.carts USING btree (customer_id);
+CREATE UNIQUE INDEX carts_one_active_per_customer_branch ON public.carts USING btree (customer_id, branch_id) WHERE (is_active = true);
+CREATE INDEX idx_carts_customer_active ON public.carts USING btree (customer_id) WHERE (is_active = true);
+CREATE INDEX cold_storage_logs_created_at_idx ON public.cold_storage_logs USING btree (created_at DESC);
+CREATE INDEX customer_addresses_customer_idx ON public.customer_addresses USING btree (customer_id);
+CREATE UNIQUE INDEX customer_addresses_one_default ON public.customer_addresses USING btree (customer_id) WHERE (is_default = true);
+CREATE INDEX idx_customer_addresses_customer ON public.customer_addresses USING btree (customer_id);
+CREATE INDEX delivery_zones_branch_idx ON public.delivery_zones USING btree (branch_id, is_active, sort_order);
+CREATE INDEX device_tokens_user_idx ON public.device_tokens USING btree (user_id);
+CREATE INDEX favorites_customer_idx ON public.favorites USING btree (customer_id);
+CREATE INDEX idx_favorites_customer ON public.favorites USING btree (customer_id);
+CREATE INDEX flower_types_active_idx ON public.flower_types USING btree (is_active, sort_order);
+CREATE INDEX inventory_variant_idx ON public.inventory USING btree (variant_id);
+CREATE INDEX notifications_customer_created_idx ON public.notifications USING btree (customer_id, created_at DESC);
+CREATE UNIQUE INDEX order_reservation_flower_uidx ON public.order_inventory_reservations USING btree (order_id, flower_inventory_id) WHERE (flower_inventory_id IS NOT NULL);
+CREATE UNIQUE INDEX order_reservation_inventory_uidx ON public.order_inventory_reservations USING btree (order_id, inventory_id) WHERE (inventory_id IS NOT NULL);
+CREATE INDEX order_reservations_order_idx ON public.order_inventory_reservations USING btree (order_id);
+CREATE INDEX order_item_addons_item_idx ON public.order_item_addons USING btree (order_item_id);
+CREATE INDEX order_item_flowers_item_idx ON public.order_item_flowers USING btree (order_item_id);
+CREATE INDEX order_item_options_item_idx ON public.order_item_options USING btree (order_item_id);
+CREATE INDEX idx_order_items_order ON public.order_items USING btree (order_id);
+CREATE INDEX order_items_order_idx ON public.order_items USING btree (order_id);
+CREATE INDEX idx_order_status_history_order ON public.order_status_history USING btree (order_id);
+CREATE INDEX order_status_history_order_idx ON public.order_status_history USING btree (order_id, created_at);
+CREATE INDEX idx_orders_customer_created ON public.orders USING btree (customer_id, created_at DESC);
+CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, created_at DESC);
+CREATE INDEX orders_branch_status_idx ON public.orders USING btree (branch_id, status, created_at DESC);
+CREATE UNIQUE INDEX orders_customer_checkout_key_uidx ON public.orders USING btree (customer_id, checkout_key) WHERE (checkout_key IS NOT NULL);
+CREATE INDEX orders_customer_idx ON public.orders USING btree (customer_id, created_at DESC);
+CREATE INDEX orders_number_idx ON public.orders USING btree (order_number);
+CREATE INDEX product_addons_product_idx ON public.product_addons USING btree (product_id, sort_order);
+CREATE INDEX product_components_product_idx ON public.product_components USING btree (product_id);
+CREATE INDEX product_flower_options_product_idx ON public.product_flower_options USING btree (product_id, sort_order);
+CREATE UNIQUE INDEX one_primary_image_per_product ON public.product_images USING btree (product_id) WHERE (is_primary = true);
+CREATE INDEX product_images_product_idx ON public.product_images USING btree (product_id, sort_order);
+CREATE INDEX option_groups_product_idx ON public.product_option_groups USING btree (product_id, sort_order);
+CREATE INDEX product_options_group_idx ON public.product_options USING btree (group_id, sort_order);
+CREATE UNIQUE INDEX one_default_variant_per_product ON public.product_variants USING btree (product_id) WHERE (is_default = true);
+CREATE INDEX product_variants_product_idx ON public.product_variants USING btree (product_id);
+CREATE INDEX products_active_idx ON public.products USING btree (is_active, sort_order);
+CREATE UNIQUE INDEX products_barcode_key ON public.products USING btree (barcode) WHERE (barcode IS NOT NULL);
+CREATE INDEX products_category_idx ON public.products USING btree (category_id);

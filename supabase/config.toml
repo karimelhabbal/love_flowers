@@ -1,0 +1,41 @@
+# Supabase CLI project configuration for Love Flowers.
+#
+# Only the fields required by the CLI are set here. Local development
+# (`supabase start`) still needs Docker; schema extraction and migration
+# workflows work against the linked remote project.
+project_id = "love_flowers"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "https://kdkgkkoscqexgegrukez.supabase.co"
+additional_redirect_urls = [
+  "com.loveflowers.app://login-callback",
+  "com.loveflowers.app://reset-password",
+]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true

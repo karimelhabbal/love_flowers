@@ -1,0 +1,57 @@
+-- Foreign keys
+-- Generated from the linked Supabase project by supabase/schema/dump_schema.js
+-- Do not edit by hand: re-run the dump instead.
+
+alter table "public"."branch_flower_inventory" add constraint "branch_flower_inventory_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT;
+alter table "public"."branch_flower_inventory" add constraint "branch_flower_inventory_flower_type_id_fkey" FOREIGN KEY (flower_type_id) REFERENCES flower_types(id) ON DELETE RESTRICT;
+alter table "public"."cart_item_addons" add constraint "cart_item_addons_addon_variant_id_fkey" FOREIGN KEY (addon_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
+alter table "public"."cart_item_addons" add constraint "cart_item_addons_cart_item_id_fkey" FOREIGN KEY (cart_item_id) REFERENCES cart_items(id) ON DELETE CASCADE;
+alter table "public"."cart_item_flowers" add constraint "cart_item_flowers_cart_item_id_fkey" FOREIGN KEY (cart_item_id) REFERENCES cart_items(id) ON DELETE CASCADE;
+alter table "public"."cart_item_flowers" add constraint "cart_item_flowers_flower_type_id_fkey" FOREIGN KEY (flower_type_id) REFERENCES flower_types(id) ON DELETE RESTRICT;
+alter table "public"."cart_item_options" add constraint "cart_item_options_cart_item_id_fkey" FOREIGN KEY (cart_item_id) REFERENCES cart_items(id) ON DELETE CASCADE;
+alter table "public"."cart_item_options" add constraint "cart_item_options_option_id_fkey" FOREIGN KEY (option_id) REFERENCES product_options(id) ON DELETE RESTRICT;
+alter table "public"."cart_items" add constraint "cart_items_cart_id_fkey" FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE;
+alter table "public"."cart_items" add constraint "cart_items_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT;
+alter table "public"."cart_items" add constraint "cart_items_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
+alter table "public"."carts" add constraint "carts_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT;
+alter table "public"."carts" add constraint "carts_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table "public"."categories" add constraint "categories_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE RESTRICT;
+alter table "public"."cold_storage_logs" add constraint "cold_storage_logs_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE SET NULL;
+alter table "public"."cold_storage_logs" add constraint "cold_storage_logs_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES auth.users(id) ON DELETE SET NULL;
+alter table "public"."customer_addresses" add constraint "customer_addresses_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table "public"."customer_addresses" add constraint "customer_addresses_zone_id_fkey" FOREIGN KEY (zone_id) REFERENCES delivery_zones(id) ON DELETE RESTRICT;
+alter table "public"."delivery_zones" add constraint "delivery_zones_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT;
+alter table "public"."device_tokens" add constraint "device_tokens_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table "public"."favorites" add constraint "favorites_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES profiles(id) ON DELETE CASCADE;
+alter table "public"."favorites" add constraint "favorites_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+alter table "public"."inventory" add constraint "inventory_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT;
+alter table "public"."inventory" add constraint "inventory_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
+alter table "public"."notification_deliveries" add constraint "notification_deliveries_notification_id_fkey" FOREIGN KEY (notification_id) REFERENCES notifications(id) ON DELETE CASCADE;
+alter table "public"."notifications" add constraint "notifications_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+alter table "public"."notifications" add constraint "notifications_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+alter table "public"."order_inventory_reservations" add constraint "order_inventory_reservations_flower_inventory_id_fkey" FOREIGN KEY (flower_inventory_id) REFERENCES branch_flower_inventory(id) ON DELETE RESTRICT;
+alter table "public"."order_inventory_reservations" add constraint "order_inventory_reservations_inventory_id_fkey" FOREIGN KEY (inventory_id) REFERENCES inventory(id) ON DELETE RESTRICT;
+alter table "public"."order_inventory_reservations" add constraint "order_inventory_reservations_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+alter table "public"."order_item_addons" add constraint "order_item_addons_order_item_id_fkey" FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE;
+alter table "public"."order_item_flowers" add constraint "order_item_flowers_order_item_id_fkey" FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE;
+alter table "public"."order_item_options" add constraint "order_item_options_order_item_id_fkey" FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE;
+alter table "public"."order_items" add constraint "order_items_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+alter table "public"."order_items" add constraint "order_items_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
+alter table "public"."order_items" add constraint "order_items_variant_id_fkey" FOREIGN KEY (variant_id) REFERENCES product_variants(id) ON DELETE SET NULL;
+alter table "public"."order_status_history" add constraint "order_status_history_changed_by_fkey" FOREIGN KEY (changed_by) REFERENCES profiles(id) ON DELETE SET NULL;
+alter table "public"."order_status_history" add constraint "order_status_history_order_id_fkey" FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+alter table "public"."orders" add constraint "orders_address_id_fkey" FOREIGN KEY (address_id) REFERENCES customer_addresses(id) ON DELETE SET NULL;
+alter table "public"."orders" add constraint "orders_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT;
+alter table "public"."orders" add constraint "orders_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+alter table "public"."product_addons" add constraint "product_addons_addon_variant_id_fkey" FOREIGN KEY (addon_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
+alter table "public"."product_addons" add constraint "product_addons_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+alter table "public"."product_components" add constraint "product_components_flower_type_id_fkey" FOREIGN KEY (flower_type_id) REFERENCES flower_types(id) ON DELETE RESTRICT;
+alter table "public"."product_components" add constraint "product_components_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+alter table "public"."product_flower_options" add constraint "product_flower_options_flower_type_id_fkey" FOREIGN KEY (flower_type_id) REFERENCES flower_types(id) ON DELETE RESTRICT;
+alter table "public"."product_flower_options" add constraint "product_flower_options_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+alter table "public"."product_images" add constraint "product_images_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+alter table "public"."product_option_groups" add constraint "product_option_groups_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+alter table "public"."product_options" add constraint "product_options_group_id_fkey" FOREIGN KEY (group_id) REFERENCES product_option_groups(id) ON DELETE CASCADE;
+alter table "public"."product_variants" add constraint "product_variants_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT;
+alter table "public"."products" add constraint "products_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT;
+alter table "public"."profiles" add constraint "profiles_id_fkey" FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE;
