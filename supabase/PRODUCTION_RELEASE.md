@@ -59,6 +59,22 @@ list is exactly `productPublicColumns` in
 `lib/features/catalog/data/datasources/product_columns.dart`, same order, and
 `cost_egp` is the only column withheld.
 
+Validated on a throwaway copy of the schema (never on production):
+
+```
+node supabase/schema/verify_rebuild.js --with-migration
+  applying 20261203150000_restrict_product_cost.sql on the rebuilt database
+  9 statements applied
+  ok   anon_cost = false            ok   admin sees one cost row: 1
+  ok   customer_cost = false        ok   admin cost value: 150
+  ok   customer_name = true         ok   customer sees no cost rows: 0
+  ok   anon_view = false            ok   customer can read granted columns: 1
+  ok   customer_view = true         ok   customer select(*) is rejected: true
+```
+
+The migration applies cleanly on top of the real schema and produces exactly the
+intended access matrix.
+
 ## 3. Applying it
 
 Prerequisite: the build that selects explicit columns is live (section 4).

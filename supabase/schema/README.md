@@ -54,6 +54,9 @@ switches the script to an unverified TLS channel, which the pooler needs.
 ```bash
 npm install @electric-sql/pglite          # dev-only, not vendored
 PGLITE_ROOT=<dir with node_modules> node supabase/schema/verify_rebuild.js
+
+# Also replay the pending migration on the throwaway copy and assert its effect.
+PGLITE_ROOT=<dir with node_modules> node supabase/schema/verify_rebuild.js --with-migration
 ```
 
 `verify_rebuild.js` creates the platform stubs the application depends on
@@ -65,6 +68,13 @@ then executes every file in order and reports each failure.
 Last run: 605 statements, 0 failures, 5 skipped (extensions PGlite does not
 ship). The rebuilt database contains the same object counts as production:
 33 tables, 82 policies, 15 functions, 21 triggers, 99 indexes.
+
+With `--with-migration`, `20261203150000_restrict_product_cost.sql` is then
+applied to the copy and checked end to end: `cost_egp` unreadable for `anon` and
+`authenticated`, granted columns still readable, the view readable by
+`authenticated` only, an admin row returning the real cost (150.00), a customer
+getting zero rows, and `select *` on `products` rejected with `permission
+denied`. All pass.
 
 This proves the snapshot is self-consistent. It does not replace a rebuild on a
 real Supabase project, which is the only place with genuine `auth`, `storage`,

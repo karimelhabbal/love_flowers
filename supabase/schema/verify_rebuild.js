@@ -51,8 +51,12 @@ create table if not exists auth.users (
   email text,
   raw_user_meta_data jsonb default '{}'::jsonb
 );
-create or replace function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
-create or replace function auth.role() returns text language sql stable as $$ select null::text $$;
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+create or replace function auth.role() returns text language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.role', true), '')
+$$;
 create or replace function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
 
 create schema if not exists storage;
@@ -303,6 +307,101 @@ async function main() {
   console.log('\nrebuilt object counts:', counts.rows[0]);
   console.log(`statements executed: ${executed}, skipped (extension gaps): ${skipped.length}, failures: ${failures.length}`);
   for (const s of skipped) console.log(`  skipped ${s.file}: ${s.statement}`);
+
+  // --with-migration also replays a pending migration on the throwaway database
+  // and asserts the privilege change, which is how a migration is validated
+  // without touching the real project.
+  if (process.argv.includes('--with-migration')) {
+    const file = path.join(
+      DIR,
+      '..',
+      'migrations',
+      '20261203150000_restrict_product_cost.sql'
+    );
+    console.log(`\napplying ${path.basename(file)} on the rebuilt database`);
+    let applied = 0;
+    for (const statement of splitStatements(fs.readFileSync(file, 'utf8'))) {
+      try {
+        await db.exec(statement);
+        applied += 1;
+      } catch (error) {
+        failures.push({ file: path.basename(file), statement: describe(statement), error: error.message.split('\n')[0] });
+      }
+    }
+    console.log(`  ${applied} statements applied`);
+
+    const checks = await db.query(`
+      select has_column_privilege('anon', 'public.products', 'cost_egp', 'select') as anon_cost,
+             has_column_privilege('authenticated', 'public.products', 'cost_egp', 'select') as customer_cost,
+             has_column_privilege('authenticated', 'public.products', 'name_ar', 'select') as customer_name,
+             has_table_privilege('anon', 'public.admin_product_costs', 'select') as anon_view,
+             has_table_privilege('authenticated', 'public.admin_product_costs', 'select') as customer_view
+    `);
+    const r = checks.rows[0];
+    const expected = {
+      anon_cost: false,
+      customer_cost: false,
+      customer_name: true,
+      anon_view: false,
+      customer_view: true,
+    };
+    for (const [key, want] of Object.entries(expected)) {
+      const ok = r[key] === want;
+      console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${key} = ${r[key]} (expected ${want})`);
+      if (!ok) failures.push({ file: 'privilege check', statement: key, error: `got ${r[key]}` });
+    }
+
+    // Behavioural check: an admin reads the cost, a customer reads nothing, and a
+    // customer's select(*) on products is rejected.
+    const adminId = '11111111-1111-1111-1111-111111111111';
+    const customerId = '22222222-2222-2222-2222-222222222222';
+    // Inserting into auth.users fires the application trigger, which creates the
+    // profile rows. Promoting one of them then needs service_role, exactly as in
+    // production.
+    await db.exec(`
+      insert into auth.users (id) values ('${adminId}'), ('${customerId}');
+      select set_config('request.jwt.claim.role', 'service_role', false);
+      update public.profiles set role = 'admin' where id = '${adminId}';
+      select set_config('request.jwt.claim.role', '', false);
+      insert into public.products (id, name_ar, name_en, slug, product_type, is_active, cost_egp)
+        values ('33333333-3333-3333-3333-333333333333', 'ورد', 'Rose', 'rose',
+                'bouquet', true, 150.00);
+    `);
+
+    const asUser = async (sub, sql) => {
+      await db.exec(
+        `reset role; select set_config('request.jwt.claim.sub', '${sub}', false); set role authenticated;`
+      );
+      try {
+        return (await db.query(sql)).rows;
+      } finally {
+        await db.exec('reset role');
+      }
+    };
+    const expect = (label, actual, wanted) => {
+      const ok = JSON.stringify(actual) === JSON.stringify(wanted);
+      console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${label}: ${JSON.stringify(actual)}`);
+      if (!ok) failures.push({ file: 'behaviour', statement: label, error: `got ${JSON.stringify(actual)}` });
+    };
+
+    const adminRows = await asUser(adminId, 'select product_id, cost_egp from public.admin_product_costs');
+    expect('admin sees one cost row', adminRows.length, 1);
+    expect('admin cost value', Number(adminRows[0].cost_egp), 150);
+
+    const customerRows = await asUser(customerId, 'select product_id from public.admin_product_costs');
+    expect('customer sees no cost rows', customerRows.length, 0);
+
+    const visible = await asUser(customerId, 'select name_ar from public.products');
+    expect('customer can read granted columns', visible.length, 1);
+
+    let blocked = false;
+    try {
+      await asUser(customerId, 'select * from public.products');
+    } catch (error) {
+      blocked = /permission denied/.test(error.message);
+    }
+    expect('customer select(*) is rejected', blocked, true);
+  }
 
   if (failures.length) {
     console.log('\nfailures:');
