@@ -24,23 +24,26 @@ enum OrderStatus {
 
   /// Matches private.validate_order_status_transition() in the Supabase backend.
   List<OrderStatus> get allowedNextStatuses => switch (this) {
-        OrderStatus.pending => const [OrderStatus.confirmed, OrderStatus.cancelled],
-        OrderStatus.confirmed => const [OrderStatus.preparing, OrderStatus.cancelled],
-        OrderStatus.preparing => const [OrderStatus.ready],
-        OrderStatus.ready => const [OrderStatus.outForDelivery],
-        OrderStatus.outForDelivery => const [OrderStatus.delivered],
-        OrderStatus.delivered || OrderStatus.cancelled => const [],
-      };
+    OrderStatus.pending => const [OrderStatus.confirmed, OrderStatus.cancelled],
+    OrderStatus.confirmed => const [
+      OrderStatus.preparing,
+      OrderStatus.cancelled,
+    ],
+    OrderStatus.preparing => const [OrderStatus.ready],
+    OrderStatus.ready => const [OrderStatus.outForDelivery],
+    OrderStatus.outForDelivery => const [OrderStatus.delivered],
+    OrderStatus.delivered || OrderStatus.cancelled => const [],
+  };
 
   int get stepIndex => switch (this) {
-        OrderStatus.pending => 0,
-        OrderStatus.confirmed => 1,
-        OrderStatus.preparing => 2,
-        OrderStatus.ready => 3,
-        OrderStatus.outForDelivery => 4,
-        OrderStatus.delivered => 5,
-        OrderStatus.cancelled => 0,
-      };
+    OrderStatus.pending => 0,
+    OrderStatus.confirmed => 1,
+    OrderStatus.preparing => 2,
+    OrderStatus.ready => 3,
+    OrderStatus.outForDelivery => 4,
+    OrderStatus.delivered => 5,
+    OrderStatus.cancelled => 0,
+  };
 }
 
 class OrderItemEntity extends Equatable {
@@ -81,18 +84,18 @@ class OrderItemEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        productId,
-        productNameAr,
-        productNameEn,
-        imageUrl,
-        quantity,
-        unitPrice,
-        lineTotal,
-        giftMessage,
-        giftWrap,
-        customizationLines,
-      ];
+    id,
+    productId,
+    productNameAr,
+    productNameEn,
+    imageUrl,
+    quantity,
+    unitPrice,
+    lineTotal,
+    giftMessage,
+    giftWrap,
+    customizationLines,
+  ];
 
   factory OrderItemEntity.fromMap(Map<String, dynamic> map) {
     final variantAr = map['variant_name_ar'] as String? ?? '';
@@ -202,6 +205,8 @@ class OrderEntity extends Equatable {
     this.deliveryDate = '',
     this.deliveryTimeSlot = '',
     this.discount = 0,
+    this.fulfillmentType = 'delivery',
+    this.pickupBranchId = '',
   });
 
   final String id;
@@ -225,6 +230,10 @@ class OrderEntity extends Equatable {
   final String deliveryDate;
   final String deliveryTimeSlot;
   final double discount;
+  final String fulfillmentType;
+  final String pickupBranchId;
+
+  bool get isPickup => fulfillmentType == 'pickup';
 
   factory OrderEntity.fromMap(Map<String, dynamic> map) {
     final itemList = <OrderItemEntity>[];
@@ -232,7 +241,9 @@ class OrderEntity extends Equatable {
     if (rawItems is List) {
       for (final item in rawItems) {
         if (item is Map) {
-          itemList.add(OrderItemEntity.fromMap(Map<String, dynamic>.from(item)));
+          itemList.add(
+            OrderItemEntity.fromMap(Map<String, dynamic>.from(item)),
+          );
         }
       }
     }
@@ -261,6 +272,8 @@ class OrderEntity extends Equatable {
       deliveryFee: (map['delivery_fee_egp'] as num?)?.toDouble() ?? 0,
       total: (map['total_egp'] as num?)?.toDouble() ?? 0,
       discount: (map['discount_egp'] as num?)?.toDouble() ?? 0,
+      fulfillmentType: map['fulfillment_type'] as String? ?? 'delivery',
+      pickupBranchId: map['pickup_branch_id'] as String? ?? '',
       paymentMethod: map['payment_method'] as String? ?? 'cash_on_delivery',
       paymentStatus: map['payment_status'] as String? ?? '',
       orderNumber: map['order_number'] as String? ?? '',
@@ -299,22 +312,24 @@ class OrderEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        customerId,
-        status,
-        subtotal,
-        deliveryFee,
-        total,
-        discount,
-        paymentMethod,
-        paymentStatus,
-        orderNumber,
-        addressSnapshot,
-        giftSnapshot,
-        deliveryInstructions,
-        createdAt,
-        updatedAt,
-        items,
-        events,
-      ];
+    id,
+    customerId,
+    status,
+    subtotal,
+    deliveryFee,
+    total,
+    discount,
+    fulfillmentType,
+    pickupBranchId,
+    paymentMethod,
+    paymentStatus,
+    orderNumber,
+    addressSnapshot,
+    giftSnapshot,
+    deliveryInstructions,
+    createdAt,
+    updatedAt,
+    items,
+    events,
+  ];
 }

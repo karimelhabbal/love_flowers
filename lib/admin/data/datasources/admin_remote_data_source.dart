@@ -288,6 +288,24 @@ class AdminRemoteDataSource {
         .toList();
   }
 
+  Future<void> setOrderFulfillment({
+    required String orderId,
+    required String fulfillmentType,
+    required double deliveryFee,
+    String? pickupBranchId,
+  }) async {
+    await _ensureAdmin();
+    await _db.rpc<dynamic>(
+      'admin_set_order_fulfillment',
+      params: <String, dynamic>{
+        'p_order_id': orderId,
+        'p_fulfillment_type': fulfillmentType,
+        'p_delivery_fee': deliveryFee,
+        'p_pickup_branch_id': pickupBranchId,
+      },
+    );
+  }
+
   Future<OrderEntity> setOrderStatus(String orderId, OrderStatus status) async {
     await _ensureAdmin();
     await _db.rpc<dynamic>(

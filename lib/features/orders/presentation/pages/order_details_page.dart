@@ -656,17 +656,25 @@ class _DeliveryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            _DetailLine(
-              icon: Icons.home_outlined,
-              title: s.t('shippingAddress'),
-              body: address.isEmpty ? s.t('noDeliveryAddress') : address,
-            ),
-            if (window.isNotEmpty)
+            if (order.isPickup)
               _DetailLine(
-                icon: Icons.schedule_rounded,
-                title: s.t('expectedDelivery'),
-                body: window,
+                icon: Icons.storefront_outlined,
+                title: s.t('pickupFromStore'),
+                body: s.t('pickupFromStoreBody'),
+              )
+            else ...[
+              _DetailLine(
+                icon: Icons.home_outlined,
+                title: s.t('shippingAddress'),
+                body: address.isEmpty ? s.t('noDeliveryAddress') : address,
               ),
+              if (window.isNotEmpty)
+                _DetailLine(
+                  icon: Icons.schedule_rounded,
+                  title: s.t('expectedDelivery'),
+                  body: window,
+                ),
+            ],
             if (order.deliveryInstructions.isNotEmpty)
               _DetailLine(
                 icon: Icons.notes_rounded,

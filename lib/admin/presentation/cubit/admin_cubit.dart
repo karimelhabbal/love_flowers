@@ -550,4 +550,31 @@ class AdminCubit extends Cubit<AdminState> {
       },
     );
   }
+
+  Future<bool> setOrderFulfillment({
+    required String orderId,
+    required String fulfillmentType,
+    required double deliveryFee,
+    String? pickupBranchId,
+  }) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.setOrderFulfillment(
+      orderId: orderId,
+      fulfillmentType: fulfillmentType,
+      deliveryFee: deliveryFee,
+      pickupBranchId: pickupBranchId,
+    );
+    return result.fold(
+      (_) async {
+        await loadOrders();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
 }

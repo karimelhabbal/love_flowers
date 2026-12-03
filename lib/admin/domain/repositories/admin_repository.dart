@@ -32,6 +32,13 @@ abstract interface class AdminRepository {
     OrderStatus status,
   );
 
+  Future<Result<void>> setOrderFulfillment({
+    required String orderId,
+    required String fulfillmentType,
+    required double deliveryFee,
+    String? pickupBranchId,
+  });
+
   Future<Result<List<AppUser>>> getCustomers();
 
   Future<Result<Map<String, num>>> getDashboardStats();

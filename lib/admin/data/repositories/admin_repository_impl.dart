@@ -53,6 +53,21 @@ class AdminRepositoryImpl implements AdminRepository {
   ) => runSafe(() => _remote.setOrderStatus(orderId, status));
 
   @override
+  Future<Result<void>> setOrderFulfillment({
+    required String orderId,
+    required String fulfillmentType,
+    required double deliveryFee,
+    String? pickupBranchId,
+  }) => runSafe(
+    () => _remote.setOrderFulfillment(
+      orderId: orderId,
+      fulfillmentType: fulfillmentType,
+      deliveryFee: deliveryFee,
+      pickupBranchId: pickupBranchId,
+    ),
+  );
+
+  @override
   Future<Result<List<AppUser>>> getCustomers() => runSafe(_remote.getCustomers);
 
   @override

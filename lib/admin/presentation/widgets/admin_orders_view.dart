@@ -339,7 +339,7 @@ class AdminOrderList extends StatelessWidget {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          '${order.items.length} ${s.t('items')} · ${s.t(order.status.labelKey)}',
+                          '${order.items.length} ${s.t('items')} ط·آ¢ط¢آ· ${s.t(order.status.labelKey)}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -380,11 +380,24 @@ class AdminOrderDetailsPanel extends StatefulWidget {
 
 class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
   late OrderStatus _nextStatus;
+  late String _fulfillmentType;
+  late TextEditingController _feeController;
+  bool _savingFulfillment = false;
 
   @override
   void initState() {
     super.initState();
     _nextStatus = widget.order.status;
+    _fulfillmentType = widget.order.fulfillmentType;
+    _feeController = TextEditingController(
+      text: widget.order.deliveryFee.toStringAsFixed(0),
+    );
+  }
+
+  @override
+  void dispose() {
+    _feeController.dispose();
+    super.dispose();
   }
 
   @override
@@ -392,6 +405,10 @@ class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.order.status != widget.order.status) {
       _nextStatus = widget.order.status;
+    }
+    if (oldWidget.order.fulfillmentType != widget.order.fulfillmentType) {
+      _fulfillmentType = widget.order.fulfillmentType;
+      _feeController.text = widget.order.deliveryFee.toStringAsFixed(0);
     }
   }
 
@@ -455,6 +472,84 @@ class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
             ),
             const SizedBox(height: 16),
             _OrderDetailSection(
+              title: s.t('fulfillmentType'),
+              icon: Icons.storefront_outlined,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: Text(s.t('deliverToCustomer')),
+                        selected: _fulfillmentType == 'delivery',
+                        onSelected: (_) => setState(() {
+                          _fulfillmentType = 'delivery';
+                        }),
+                      ),
+                      ChoiceChip(
+                        label: Text(s.t('pickupFromStore')),
+                        selected: _fulfillmentType == 'pickup',
+                        onSelected: (_) => setState(() {
+                          _fulfillmentType = 'pickup';
+                          _feeController.text = '0';
+                        }),
+                      ),
+                    ],
+                  ),
+                  if (_fulfillmentType == 'delivery') ...[
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _feeController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: s.t('deliveryFeeAdmin'),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: _savingFulfillment
+                        ? null
+                        : () async {
+                            final fee = _fulfillmentType == 'pickup'
+                                ? 0.0
+                                : double.tryParse(_feeController.text.trim()) ??
+                                      0;
+                            setState(() => _savingFulfillment = true);
+                            final ok = await di
+                                .sl<AdminCubit>()
+                                .setOrderFulfillment(
+                                  orderId: widget.order.id,
+                                  fulfillmentType: _fulfillmentType,
+                                  deliveryFee: fee,
+                                );
+                            if (!context.mounted) return;
+                            setState(() => _savingFulfillment = false);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? s.t('fulfillmentUpdated')
+                                      : s.t('errorGeneric'),
+                                ),
+                              ),
+                            );
+                          },
+                    icon: _savingFulfillment
+                        ? const SizedBox.square(
+                            dimension: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.save_outlined, size: 17),
+                    label: Text(s.t('saveFulfillment')),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            _OrderDetailSection(
               title: s.t('deliveryAddressDetails'),
               icon: Icons.location_on_outlined,
               child: Column(
@@ -477,7 +572,7 @@ class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
                         [
                           order.deliveryDate,
                           order.deliveryTimeSlot,
-                        ].where((value) => value.isNotEmpty).join(' · '),
+                        ].where((value) => value.isNotEmpty).join(' ط·آ¢ط¢آ· '),
                       ),
                     ),
                 ],
@@ -501,11 +596,11 @@ class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${item.name(s.isArabic)} × ${item.quantity}',
+                                      '${item.name(s.isArabic)} ط·آ£أ¢â‚¬â€‌ ${item.quantity}',
                                     ),
                                     for (final line in item.customizationLines)
                                       Text(
-                                        '• $line',
+                                        'ط£آ¢أ¢â€ڑآ¬ط¢آ¢ $line',
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall,
