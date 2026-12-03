@@ -158,12 +158,14 @@ class _AdminPageState extends State<AdminPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.surfaceLow,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.darkCanvas
+            : AppColors.surfaceLow,
         drawer: wide
             ? null
             : Drawer(
                 width: 304,
-                backgroundColor: AppColors.cream,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 child: _AdminNavigation(
                   selectedIndex: _index,
                   icons: _icons,
@@ -184,7 +186,7 @@ class _AdminPageState extends State<AdminPage> {
         appBar: wide
             ? null
             : AppBar(
-                backgroundColor: AppColors.cream,
+                backgroundColor: Theme.of(context).colorScheme.surface,
                 surfaceTintColor: Colors.transparent,
                 elevation: 0,
                 title: Column(
@@ -318,7 +320,7 @@ class _AdminNavigation extends StatelessWidget {
     return Container(
       width: 288,
       decoration: BoxDecoration(
-        color: AppColors.cream,
+        color: Theme.of(context).colorScheme.surface,
         border: BorderDirectional(
           end: BorderSide(color: AppColors.sand.withValues(alpha: 0.8)),
         ),
@@ -534,7 +536,7 @@ class _AdminTopBar extends StatelessWidget {
       height: 84,
       padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 24, 0),
       decoration: BoxDecoration(
-        color: AppColors.cream,
+        color: Theme.of(context).colorScheme.surface,
         border: Border(
           bottom: BorderSide(color: AppColors.sand.withValues(alpha: 0.8)),
         ),

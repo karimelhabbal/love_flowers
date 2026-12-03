@@ -35,7 +35,6 @@ class _AddressesPageState extends State<AddressesPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
@@ -491,7 +490,6 @@ class _AddressFormPageState extends State<AddressFormPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(

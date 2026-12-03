@@ -87,19 +87,19 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
 
   String _fallbackImage(ProductEntity product) {
     final name = '${product.nameEn} ${product.nameAr}'.toLowerCase();
-    if (name.contains('orchid') || name.contains('ط£ظˆط±ظƒظٹط¯')) {
+    if (name.contains('orchid') || name.contains('أوركيد')) {
       return AppConstants.orchidArrangementAsset;
     }
     if (name.contains('tulip') ||
         name.contains('peony') ||
-        name.contains('طھظˆظ„ظٹط¨') ||
-        name.contains('ط¨ظٹظˆظ†ظٹ')) {
+        name.contains('توليب') ||
+        name.contains('بيوني')) {
       return AppConstants.pastelBouquetAsset;
     }
     if (name.contains('velvet') ||
         name.contains('red rose') ||
-        name.contains('ط£ط­ظ…ط±') ||
-        name.contains('ظ…ط®ظ…ظ„')) {
+        name.contains('أحمر') ||
+        name.contains('مخمل')) {
       return AppConstants.redVelvetRosesAsset;
     }
     return AppConstants.whiteRoseBouquetAsset;
@@ -250,7 +250,6 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
         final secondaryName = s.isArabic ? product.nameEn : product.nameAr;
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: AppColors.cream,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             centerTitle: true,
@@ -600,7 +599,10 @@ class _PriceRow extends StatelessWidget {
         Text(
           s.money(product.effectivePrice),
           style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(color: AppColors.forest, fontWeight: FontWeight.w700),
+              ?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
         ),
       ],
     );
@@ -1303,10 +1305,10 @@ class _BottomBar extends StatelessWidget {
         10 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.elevatedSurface,
         boxShadow: [
           BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.08),
+            color: context.chromeShadow,
             blurRadius: 18,
             offset: const Offset(0, -4),
           ),
@@ -1332,7 +1334,7 @@ class _BottomBar extends StatelessWidget {
                   child: Text(
                     s.money(total),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.forest,
+                      color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

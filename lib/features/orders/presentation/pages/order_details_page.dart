@@ -50,7 +50,6 @@ class _OrderDetailsView extends StatelessWidget {
     final locale = s.isArabic ? 'ar_EG' : 'en_US';
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(

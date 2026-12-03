@@ -74,7 +74,8 @@ class _HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return ColoredBox(
-      color: AppColors.cream,
+      // Matches the active theme: cream in light, canvas in dark.
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         bottom: false,
         child: BlocBuilder<HomeCubit, HomeState>(
@@ -582,15 +583,22 @@ class _BespokeBanner extends StatelessWidget {
                   children: [
                     Text(
                       s.t('stylingWorkshop'),
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      // The banner keeps its approved light-green gradient in
+                      // both themes, so the copy must stay dark to remain
+                      // readable in dark mode.
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.forestDark,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       s.t('stylingWorkshopBody'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.forestDark.withValues(alpha: 0.75),
+                      ),
                     ),
                     const SizedBox(height: 10),
                     FilledButton.tonalIcon(

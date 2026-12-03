@@ -120,7 +120,7 @@ class _SearchViewState extends State<_SearchView> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.cream,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -141,7 +141,6 @@ class _SearchViewState extends State<_SearchView> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         toolbarHeight: 72,

@@ -350,6 +350,7 @@ class AppStrings {
     'giftWrap': ['تغليف هدايا فاخر', 'Premium gift wrapping'],
     'addGiftCard': ['إضافة بطاقة هدية', 'Add a gift card'],
     'deliveryInstructions': ['تعليمات التوصيل', 'Delivery instructions'],
+    'notes': ['ملاحظات', 'Notes'],
     'giftMessage': ['رسالة الإهداء', 'Gift message'],
     'addresses': ['العناوين', 'Addresses'],
     'addAddress': ['إضافة عنوان', 'Add Address'],

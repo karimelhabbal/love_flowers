@@ -26,7 +26,7 @@ class _AdminManualOrderPageState extends State<AdminManualOrderPage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _city = TextEditingController(text: 'ط§ظ„ظ‚ط§ظ‡ط±ط©');
+  final _city = TextEditingController(text: 'القاهرة');
   final _district = TextEditingController();
   final _street = TextEditingController();
   final _building = TextEditingController();
@@ -146,7 +146,6 @@ class _AdminManualOrderPageState extends State<AdminManualOrderPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(

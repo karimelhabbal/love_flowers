@@ -113,7 +113,6 @@ class _ListingView extends StatelessWidget {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
@@ -247,7 +246,15 @@ class _FilterBar extends StatelessWidget {
             label: Text(s.t('sort')),
             onPressed: onFilter,
             side: BorderSide.none,
-            backgroundColor: AppColors.surfaceLow,
+            backgroundColor: context.isDarkMode
+                ? AppColors.darkSurface
+                : AppColors.surfaceLow,
+            labelStyle: TextStyle(
+              color: context.isDarkMode ? AppColors.darkText : AppColors.ink,
+            ),
+            iconTheme: IconThemeData(
+              color: context.isDarkMode ? AppColors.darkText : AppColors.ink,
+            ),
             shape: const StadiumBorder(),
           ),
           const SizedBox(width: 6),

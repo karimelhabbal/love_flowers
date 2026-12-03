@@ -437,3 +437,17 @@ class AppTheme {
     );
   }
 }
+
+/// Theme-aware chrome colors for surfaces that float above the page
+/// (bottom action bars, sheets). Light mode keeps the approved palette;
+/// dark mode swaps in the dark surface instead of a white panel.
+extension AppSurfaceColors on BuildContext {
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+
+  Color get elevatedSurface =>
+      isDarkMode ? AppColors.darkSurface : AppColors.white;
+
+  Color get chromeShadow => isDarkMode
+      ? Colors.black.withValues(alpha: 0.45)
+      : AppColors.ink.withValues(alpha: 0.08);
+}

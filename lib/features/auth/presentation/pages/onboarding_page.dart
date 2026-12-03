@@ -178,8 +178,18 @@ class _OnboardingSlide extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Chip(
-                        avatar: const Icon(Icons.eco_outlined, size: 17),
+                        avatar: const Icon(
+                          Icons.eco_outlined,
+                          size: 17,
+                          color: AppColors.forest,
+                        ),
                         label: Text(s.t('freshCutBenefit')),
+                        // The chip keeps a cream background in dark mode, so
+                        // the label must not follow the light theme text color.
+                        labelStyle: const TextStyle(
+                          color: AppColors.forestDark,
+                          fontWeight: FontWeight.w600,
+                        ),
                         backgroundColor: AppColors.cream.withValues(alpha: 0.94),
                         side: BorderSide.none,
                       ),

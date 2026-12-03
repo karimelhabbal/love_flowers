@@ -51,7 +51,6 @@ class _OrdersPageState extends State<OrdersPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -264,7 +263,7 @@ class _OrderCard extends StatelessWidget {
                         s.money(order.total),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
-                              color: AppColors.forest,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
                             ),
                       ),

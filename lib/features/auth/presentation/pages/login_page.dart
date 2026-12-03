@@ -207,7 +207,7 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 18),
                     AppTextField(
                       label: s.t('password'),
-                      hint: 'ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢ط£آ¢أ¢â€ڑآ¬ط¢آ¢',
+                      hint: '••••••••',
                       prefixIcon: Icons.lock_outline_rounded,
                       obscureText: _obscure,
                       controller: _password,

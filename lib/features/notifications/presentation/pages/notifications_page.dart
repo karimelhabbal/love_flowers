@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
-import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../cubit/notifications_cubit.dart';
@@ -44,7 +43,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: AppColors.cream,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(

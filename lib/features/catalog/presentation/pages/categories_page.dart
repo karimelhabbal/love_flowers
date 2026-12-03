@@ -50,7 +50,8 @@ class _CategoriesView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return ColoredBox(
-      color: AppColors.cream,
+      // Matches the active theme: cream in light, canvas in dark.
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: SafeArea(
         bottom: false,
         child: BlocBuilder<HomeCubit, HomeState>(
@@ -290,8 +291,13 @@ class _OccasionPills extends StatelessWidget {
           label: Text(occasions[index]),
           onPressed: () => onTap(occasions[index]),
           side: BorderSide.none,
-          backgroundColor: AppColors.surfaceLow,
-          labelStyle: const TextStyle(fontSize: 12),
+          backgroundColor: context.isDarkMode
+              ? AppColors.darkSurface
+              : AppColors.surfaceLow,
+          labelStyle: TextStyle(
+            fontSize: 12,
+            color: context.isDarkMode ? AppColors.darkText : AppColors.ink,
+          ),
           shape: const StadiumBorder(),
         ),
       ),

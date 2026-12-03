@@ -615,10 +615,10 @@ class _CheckoutBar extends StatelessWidget {
         12 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.elevatedSurface,
         boxShadow: [
           BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.08),
+            color: context.chromeShadow,
             blurRadius: 18,
             offset: const Offset(0, -4),
           ),
@@ -641,7 +641,7 @@ class _CheckoutBar extends StatelessWidget {
                   child: Text(
                     s.money(total),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.forest,
+                      color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
