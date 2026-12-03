@@ -5,9 +5,13 @@ import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._remote);
+  AuthRepositoryImpl(this._remote, {this.beforeSignOut});
 
   final AuthRemoteDataSource _remote;
+
+  /// Optional device cleanup (FCM token) wired from the composition root.
+  /// Sign-out must still succeed when this fails.
+  final Future<void> Function()? beforeSignOut;
 
   @override
   Stream<AppUser?> get authStateChanges => _remote.authStateChanges;
@@ -49,7 +53,14 @@ class AuthRepositoryImpl implements AuthRepository {
   );
 
   @override
-  Future<Result<void>> signOut() => runSafe(_remote.signOut);
+  Future<Result<void>> signOut() async {
+    try {
+      await beforeSignOut?.call();
+    } catch (_) {
+      // Never block a sign-out on device cleanup.
+    }
+    return runSafe(_remote.signOut);
+  }
 
   @override
   Future<Result<AppUser>> getProfile() => runSafe(_remote.getProfile);

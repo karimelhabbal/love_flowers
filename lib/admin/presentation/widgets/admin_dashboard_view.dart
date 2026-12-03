@@ -50,8 +50,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     final stats = widget.stats;
     final orders = _filteredOrders();
     // KPIs must follow the selected range; showing global totals above a
-    // filtered order list is misleading.
-    final rangeRevenue = orders.fold<double>(
+    // filtered order list is misleading. Cancelled orders never count as
+    // sales, matching the reports screen and the server-side revenue rule.
+    final billableOrders = orders
+        .where((order) => order.status != OrderStatus.cancelled)
+        .toList();
+    final rangeRevenue = billableOrders.fold<double>(
       0,
       (sum, order) => sum + order.total,
     );

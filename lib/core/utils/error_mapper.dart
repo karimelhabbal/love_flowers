@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../error/failures.dart';
 import '../../features/auth/domain/entities/auth_exceptions.dart';
 
@@ -14,7 +16,14 @@ Failure mapError(Object error) {
     return AuthFailure(error.message, 'google_sign_in_failed');
   }
 
-  final text = error.toString();
+  // Never surface the provider wrapper (class name, SQLSTATE, hint) to users.
+  // PostgrestException carries the readable message from RPC raises such as
+  // 'Insufficient stock'.
+  final text = error is PostgrestException
+      ? error.message
+      : error is AuthException
+      ? error.message
+      : error.toString();
   final lower = text.toLowerCase();
 
   if (text.contains('Supabase is not configured')) {

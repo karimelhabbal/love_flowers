@@ -34,9 +34,39 @@ class _CheckoutPageState extends State<CheckoutPage> {
   void initState() {
     super.initState();
     _instructions = TextEditingController();
+    _timeSlot = _firstAvailableSlot(_deliveryDate);
     di.sl<OrdersCubit>().startNewCheckoutAttempt();
     di.sl<CartCubit>().load();
     di.sl<AddressCubit>().load();
+  }
+
+  static const _slotStarts = ['18:00-21:00', '20:30-23:30', '09:00-12:00'];
+
+  /// A slot that already started today can no longer be promised.
+  bool _isSlotAvailable(DateTime date, String slot) {
+    final parts = slot.split('-').first.split(':');
+    if (parts.length != 2) return true;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return true;
+    final start = DateTime(date.year, date.month, date.day, hour, minute);
+    return start.isAfter(DateTime.now());
+  }
+
+  String _firstAvailableSlot(DateTime date) {
+    for (final slot in _slotStarts) {
+      if (_isSlotAvailable(date, slot)) return slot;
+    }
+    return _slotStarts.first;
+  }
+
+  void _selectDate(DateTime date) {
+    setState(() {
+      _deliveryDate = date;
+      if (!_isSlotAvailable(date, _timeSlot)) {
+        _timeSlot = _firstAvailableSlot(date);
+      }
+    });
   }
 
   @override
@@ -102,7 +132,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final s = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Column(
@@ -208,8 +237,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             _DateChips(
                               selected: _deliveryDate,
                               isArabic: s.isArabic,
-                              onSelect: (date) =>
-                                  setState(() => _deliveryDate = date),
+                              onSelect: _selectDate,
                             ),
                             const SizedBox(height: 14),
                             Text(
@@ -225,6 +253,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   title: slot.$2,
                                   subtitle: slot.$3,
                                   selected: _timeSlot == slot.$1,
+                                  enabled: _isSlotAvailable(
+                                    _deliveryDate,
+                                    slot.$1,
+                                  ),
                                   onTap: () =>
                                       setState(() => _timeSlot = slot.$1),
                                 ),
@@ -351,6 +383,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       cart.items.isNotEmpty &&
                       zone != null &&
                       !belowMinimum &&
+                      _isSlotAvailable(_deliveryDate, _timeSlot) &&
                       orderState.status != OrdersStatus.creating;
                   return Container(
                     padding: EdgeInsets.fromLTRB(
@@ -360,10 +393,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       12 + MediaQuery.viewPaddingOf(context).bottom,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.elevatedSurface,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.ink.withValues(alpha: 0.08),
+                          color: context.chromeShadow,
                           blurRadius: 18,
                           offset: const Offset(0, -4),
                         ),
@@ -387,7 +420,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   s.money(cart.subtotal + deliveryFee),
                                   style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(
-                                        color: AppColors.forest,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
                                         fontWeight: FontWeight.w700,
                                       ),
                                 ),
@@ -642,9 +677,9 @@ class _AddressCard extends StatelessWidget {
                 ),
               ),
               Text(
-                zone == null ? 'â€”' : s.money(zone!.fee),
+                zone == null ? '—' : s.money(zone!.fee),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.forest,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -768,20 +803,24 @@ class _TimeSlotTile extends StatelessWidget {
     required this.subtitle,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
 
   final String start;
   final String title;
   final String subtitle;
   final bool selected;
+  final bool enabled;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: selected
@@ -827,6 +866,7 @@ class _TimeSlotTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -10,9 +10,15 @@ class HomeCubit extends Cubit<HomeState> {
 
   Future<void> load() async {
     emit(state.copyWith(status: HomeStatus.loading, clearMessage: true));
-    final categories = await _repository.getCategories();
-    final featured = await _repository.getFeatured();
-    final arrivals = await _repository.getNewArrivals();
+    // Start the three reads together; awaiting them in order keeps the types
+    // while avoiding three sequential round trips.
+    final categoriesFuture = _repository.getCategories();
+    final featuredFuture = _repository.getFeatured();
+    final arrivalsFuture = _repository.getNewArrivals();
+
+    final categories = await categoriesFuture;
+    final featured = await featuredFuture;
+    final arrivals = await arrivalsFuture;
 
     String? error;
     categories.fold((_) {}, (failure) => error = failure.message);

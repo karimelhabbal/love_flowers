@@ -22,6 +22,7 @@ class FcmService {
   StreamSubscription<AuthState>? _authSubscription;
   StreamSubscription<String>? _tokenSubscription;
   StreamSubscription<RemoteMessage>? _openedSubscription;
+  String? _currentToken;
 
   Future<void> start() async {
     final messaging = FirebaseMessaging.instance;
@@ -64,6 +65,7 @@ class FcmService {
   }
 
   Future<void> _saveToken(String token) async {
+    _currentToken = token;
     if (_client.auth.currentUser == null) return;
     final platform = kIsWeb ? 'web' : defaultTargetPlatform.name;
     try {
@@ -73,6 +75,19 @@ class FcmService {
       );
     } catch (error) {
       debugPrint('FCM token registration failed: $error');
+    }
+  }
+
+  /// Removes this device's token while the session is still valid, so a
+  /// signed-out phone stops receiving that account's order notifications.
+  Future<void> unregisterCurrentDevice() async {
+    final token = _currentToken;
+    if (token == null || token.isEmpty) return;
+    if (_client.auth.currentUser == null) return;
+    try {
+      await _client.from('device_tokens').delete().eq('token', token);
+    } catch (error) {
+      debugPrint('FCM token cleanup failed: $error');
     }
   }
 

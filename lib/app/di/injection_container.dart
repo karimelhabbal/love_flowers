@@ -84,9 +84,12 @@ Future<void> initDependencies() async {
   _registerAdmin();
 
   sl.registerLazySingleton<AppRouter>(AppRouter.new);
-  sl.registerLazySingleton(
-    () => FcmService(sl<SupabaseProvider>().client!, sl<AppRouter>()),
-  );
+  final supabaseClient = sl<SupabaseProvider>().client;
+  if (supabaseClient != null) {
+    sl.registerLazySingleton(
+      () => FcmService(supabaseClient, sl<AppRouter>()),
+    );
+  }
 
   await sl<AuthCubit>().start();
 }
@@ -96,7 +99,14 @@ void _registerAuth() {
     () => AuthRemoteDataSource(sl<SupabaseProvider>().client),
   );
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(sl<AuthRemoteDataSource>()),
+    () => AuthRepositoryImpl(
+      sl<AuthRemoteDataSource>(),
+      beforeSignOut: () {
+        // FCM is only registered on Android when Supabase is configured.
+        if (!sl.isRegistered<FcmService>()) return Future<void>.value();
+        return sl<FcmService>().unregisterCurrentDevice();
+      },
+    ),
   );
   sl.registerLazySingleton(() => AuthCubit(sl<AuthRepository>()));
 }

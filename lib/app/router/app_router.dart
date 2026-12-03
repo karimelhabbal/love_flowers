@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -91,6 +93,9 @@ class AppRouter {
     _router = GoRouter(
       initialLocation: '/',
       debugLogDiagnostics: false,
+      // Re-run the guard whenever the session changes, otherwise a sign-out or
+      // an expired token leaves the user on a protected screen.
+      refreshListenable: _AuthRefresh(sl<AuthCubit>()),
       redirect: _redirect,
       errorBuilder: (context, state) {
         final s = AppStrings.of(context);
@@ -371,5 +376,20 @@ class AppRouter {
       return safeReturn(state.uri.queryParameters['then']) ?? AppRoutes.home;
     }
     return null;
+  }
+}
+
+/// Bridges [AuthCubit] state changes to GoRouter's `refreshListenable`.
+class _AuthRefresh extends ChangeNotifier {
+  _AuthRefresh(AuthCubit cubit) {
+    _subscription = cubit.stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<AuthState> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
   }
 }
