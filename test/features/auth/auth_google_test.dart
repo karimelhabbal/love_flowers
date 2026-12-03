@@ -26,6 +26,8 @@ void main() {
     repository = MockAuthRepository();
     when(() => repository.authStateChanges)
         .thenAnswer((_) => const Stream.empty());
+    when(() => repository.passwordRecoveryEvents)
+        .thenAnswer((_) => const Stream<bool>.empty());
     when(() => repository.currentUser).thenReturn(null);
     cubit = AuthCubit(repository);
   });

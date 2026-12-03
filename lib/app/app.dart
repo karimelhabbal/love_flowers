@@ -37,6 +37,11 @@ class _LoveFlowersAppState extends State<LoveFlowersApp> {
         if (recovering) sl<AppRouter>().router.go(AppRoutes.resetPassword);
       },
     );
+    // Supabase may exchange the link before this listener exists. AuthCubit is
+    // constructed during DI, so it records the event even on a cold start.
+    if (sl<AuthCubit>().sawPasswordRecovery) {
+      sl<AppRouter>().router.go(AppRoutes.resetPassword);
+    }
   }
 
   @override

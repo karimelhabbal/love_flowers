@@ -10,11 +10,23 @@ import 'auth_state.dart';
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this._repository) : super(const AuthState()) {
     _subscription = _repository.authStateChanges.listen(_onAuthChanged);
+    // The recovery deep link can be exchanged by Supabase before the app widget
+    // subscribes to its own stream. Remember it here, at composition time, so
+    // the router can still open the reset screen after the first frame.
+    _recoverySubscription = _repository.passwordRecoveryEvents.listen(
+      (recovering) {
+        if (recovering) sawPasswordRecovery = true;
+      },
+    );
   }
 
   final AuthRepository _repository;
   StreamSubscription<AppUser?>? _subscription;
+  StreamSubscription<bool>? _recoverySubscription;
   bool _started = false;
+
+  /// True once a password-recovery session has been observed.
+  bool sawPasswordRecovery = false;
 
   /// Restores the session and the authoritative role on cold start.
   Future<void> start() async {
@@ -292,6 +304,7 @@ class AuthCubit extends Cubit<AuthState> {
   @override
   Future<void> close() {
     _subscription?.cancel();
+    _recoverySubscription?.cancel();
     return super.close();
   }
 }
