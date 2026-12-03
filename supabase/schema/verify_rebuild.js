@@ -17,6 +17,9 @@ const fs = require('fs');
 const path = require('path');
 
 const DIR = __dirname;
+// Migrations at or after this version are not in the snapshot yet. They are
+// replayed by --with-migration so they can be checked before production.
+const PENDING_FROM = '20261203150000';
 const EXPECTED = [
   '01_extensions.sql',
   '02_schemas.sql',
@@ -308,34 +311,40 @@ async function main() {
   console.log(`statements executed: ${executed}, skipped (extension gaps): ${skipped.length}, failures: ${failures.length}`);
   for (const s of skipped) console.log(`  skipped ${s.file}: ${s.statement}`);
 
-  // --with-migration also replays a pending migration on the throwaway database
-  // and asserts the privilege change, which is how a migration is validated
-  // without touching the real project.
+  // --with-migration also replays every pending migration on the throwaway
+  // database and asserts the resulting privileges, which is how a migration is
+  // validated without touching the real project.
   if (process.argv.includes('--with-migration')) {
-    const file = path.join(
-      DIR,
-      '..',
-      'migrations',
-      '20261203150000_restrict_product_cost.sql'
-    );
-    console.log(`\napplying ${path.basename(file)} on the rebuilt database`);
-    let applied = 0;
-    for (const statement of splitStatements(fs.readFileSync(file, 'utf8'))) {
-      try {
-        await db.exec(statement);
-        applied += 1;
-      } catch (error) {
-        failures.push({ file: path.basename(file), statement: describe(statement), error: error.message.split('\n')[0] });
+    const migrationDir = path.join(DIR, '..', 'migrations');
+    const pending = fs
+      .readdirSync(migrationDir)
+      .filter((name) => name.endsWith('.sql') && name.slice(0, 14) >= PENDING_FROM)
+      .sort();
+    console.log(`\npending migrations: ${pending.join(', ')}`);
+    for (const name of pending) {
+      let applied = 0;
+      for (const statement of splitStatements(
+        fs.readFileSync(path.join(migrationDir, name), 'utf8')
+      )) {
+        try {
+          await db.exec(statement);
+          applied += 1;
+        } catch (error) {
+          failures.push({ file: name, statement: describe(statement), error: error.message.split('\n')[0] });
+        }
       }
+      console.log(`  ${name}: ${applied} statements applied`);
     }
-    console.log(`  ${applied} statements applied`);
 
     const checks = await db.query(`
       select has_column_privilege('anon', 'public.products', 'cost_egp', 'select') as anon_cost,
              has_column_privilege('authenticated', 'public.products', 'cost_egp', 'select') as customer_cost,
              has_column_privilege('authenticated', 'public.products', 'name_ar', 'select') as customer_name,
              has_table_privilege('anon', 'public.admin_product_costs', 'select') as anon_view,
-             has_table_privilege('authenticated', 'public.admin_product_costs', 'select') as customer_view
+             has_table_privilege('authenticated', 'public.admin_product_costs', 'select') as customer_view,
+             has_function_privilege('anon', 'public.dispatch_fcm_push()', 'execute') as anon_dispatch,
+             has_function_privilege('authenticated', 'public.notify_order_events()', 'execute') as customer_notify,
+             has_function_privilege('service_role', 'public.dispatch_fcm_push()', 'execute') as service_dispatch
     `);
     const r = checks.rows[0];
     const expected = {
@@ -344,6 +353,9 @@ async function main() {
       customer_name: true,
       anon_view: false,
       customer_view: true,
+      anon_dispatch: false,
+      customer_notify: false,
+      service_dispatch: true,
     };
     for (const [key, want] of Object.entries(expected)) {
       const ok = r[key] === want;
