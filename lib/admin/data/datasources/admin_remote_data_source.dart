@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
+import '../../../features/catalog/data/datasources/product_columns.dart';
 import '../../../features/catalog/data/datasources/product_row_decorator.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
@@ -44,11 +45,51 @@ class AdminRemoteDataSource {
     await _ensureAdmin();
     final rows = await _db
         .from('products')
-        .select('*')
+        .select(productPublicColumns)
         .order('created_at', ascending: false);
-    return _decorator.decorate(
+    final products = await _decorator.decorate(
       rows.map((row) => Map<String, dynamic>.from(row)).toList(),
     );
+    final costs = await _productCosts(
+      products.map((product) => product.id).toList(),
+    );
+    if (costs.isEmpty) return products;
+    return [
+      for (final product in products)
+        product.copyWith(costEgp: costs[product.id] ?? product.costEgp),
+    ];
+  }
+
+  /// Internal unit costs live behind an admin-only view so the storefront
+  /// column can stay unreadable for customers. Until the migration that
+  /// creates the view is applied, fall back to the column itself.
+  Future<Map<String, double?>> _productCosts(List<String> productIds) async {
+    if (productIds.isEmpty) return const <String, double?>{};
+    try {
+      final rows = await _db
+          .from('admin_product_costs')
+          .select('product_id, cost_egp')
+          .inFilter('product_id', productIds);
+      return _costsFromRows(rows, 'product_id');
+    } catch (_) {
+      try {
+        final rows = await _db
+            .from('products')
+            .select('id, cost_egp')
+            .inFilter('id', productIds);
+        return _costsFromRows(rows, 'id');
+      } catch (_) {
+        return const <String, double?>{};
+      }
+    }
+  }
+
+  Map<String, double?> _costsFromRows(List<dynamic> rows, String idColumn) {
+    return <String, double?>{
+      for (final raw in rows)
+        if (raw is Map && raw[idColumn] is String)
+          raw[idColumn] as String: (raw['cost_egp'] as num?)?.toDouble(),
+    };
   }
 
   Future<ProductEntity> saveProduct(ProductEntity product) async {
@@ -60,7 +101,11 @@ class AdminRemoteDataSource {
     final Map<String, dynamic> row;
     if (product.id.isEmpty) {
       row = Map<String, dynamic>.from(
-        await _db.from('products').insert(payload).select('*').single(),
+        await _db
+            .from('products')
+            .insert(payload)
+            .select(productPublicColumns)
+            .single(),
       );
     } else {
       row = Map<String, dynamic>.from(
@@ -68,7 +113,7 @@ class AdminRemoteDataSource {
             .from('products')
             .update(payload)
             .eq('id', product.id)
-            .select('*')
+            .select(productPublicColumns)
             .single(),
       );
     }
@@ -179,7 +224,9 @@ class AdminRemoteDataSource {
 
     final decorated = await _decorator.decorate([row]);
     if (decorated.isEmpty) throw StateError('Could not reload product');
-    return decorated.first;
+    // The cost column is not part of the public select, so restore the value
+    // that was just written instead of showing an empty margin.
+    return decorated.first.copyWith(costEgp: product.costEgp);
   }
 
   Future<void> deleteProduct(String id) async {
@@ -806,17 +853,31 @@ class AdminRemoteDataSource {
 
   Future<Map<String, num>> getDashboardStats() async {
     await _ensureAdmin();
+    final branch = await _db
+        .from('branches')
+        .select('id')
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .limit(1)
+        .maybeSingle();
+    final branchId = branch?['id'] as String?;
+
     final results = await Future.wait([
       _db.from('orders').select('total_egp, status'),
       _db.from('products').select('id'),
-      _db.from('profiles').select('id'),
-      _db.from('inventory').select('quantity, reserved_quantity'),
+      _db.from('profiles').select('id, role'),
+      branchId == null
+          ? Future<List<dynamic>>.value(const <dynamic>[])
+          : _db
+                .from('inventory')
+                .select('quantity, reserved_quantity')
+                .eq('branch_id', branchId),
     ]);
 
-    final orders = results[0] as List;
-    final products = results[1] as List;
-    final profiles = results[2] as List;
-    final inventory = results[3] as List;
+    final orders = results[0];
+    final products = results[1];
+    final profiles = results[2];
+    final inventory = results[3];
 
     num revenue = 0;
     for (final row in orders) {
@@ -824,6 +885,7 @@ class AdminRemoteDataSource {
         revenue += (row['total_egp'] as num?) ?? 0;
       }
     }
+    // Stock is per branch; counting every branch would overstate low stock.
     final lowStock = inventory.where((row) {
       final available =
           ((row['quantity'] as num?) ?? 0) -
@@ -834,7 +896,8 @@ class AdminRemoteDataSource {
     return <String, num>{
       'revenue': revenue,
       'orders': orders.length,
-      'customers': profiles.length,
+      // Profiles also contains the owner/admin account.
+      'customers': profiles.where((row) => row['role'] == 'customer').length,
       'products': products.length,
       'lowStock': lowStock,
     };

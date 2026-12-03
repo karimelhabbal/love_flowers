@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:love_flowers/core/constants/app_constants.dart';
+import 'package:love_flowers/features/catalog/data/datasources/product_columns.dart';
 
 /// Read-only checks against the real Supabase project. They verify the
 /// integration contract that the Flutter client depends on. No data is
@@ -41,7 +42,6 @@ void main() {
     const tables = [
       'branches',
       'categories',
-      'products',
       'product_variants',
       'product_images',
       'product_option_groups',
@@ -57,7 +57,26 @@ void main() {
           await request('GET', '/rest/v1/$table?select=*&limit=0');
       expect(status, 200, reason: '$table: $body');
     }
+
+    // `products` is read through an explicit column list because `cost_egp`
+    // is not granted to customers.
+    final (productStatus, productBody) = await request(
+      'GET',
+      '/rest/v1/products?select=$productPublicColumns&limit=0',
+    );
+    expect(productStatus, 200, reason: productBody);
   });
+
+  test(
+    'internal product cost is not readable with the publishable key',
+    () async {
+      final (status, body) =
+          await request('GET', '/rest/v1/products?select=cost_egp&limit=1');
+      expect(status, 401, reason: 'cost_egp must not be readable: $body');
+    },
+    skip: 'Enable after applying '
+        'supabase/migrations/20261203150000_restrict_product_cost.sql',
+  );
 
   test('customer-scoped tables deny anonymous access', () async {
     const tables = [

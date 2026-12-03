@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/network/storage_urls.dart';
 import '../../domain/entities/product.dart';
+import 'product_columns.dart';
 
 /// Attaches data from product_variants, product_images, inventory and
 /// categories to `products` rows. Those tables hold the real price, images,
@@ -21,7 +22,7 @@ class ProductRowDecorator {
     if (ids.isEmpty) return const <ProductEntity>[];
     final rows = await _db
         .from('products')
-        .select('*')
+        .select(productPublicColumns)
         .inFilter('id', ids)
         .order('sort_order');
     return decorate(

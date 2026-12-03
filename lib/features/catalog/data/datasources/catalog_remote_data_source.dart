@@ -5,6 +5,7 @@ import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_customization.dart';
 import '../../domain/repositories/catalog_repository.dart';
+import 'product_columns.dart';
 import 'product_row_decorator.dart';
 
 class CatalogRemoteDataSource {
@@ -38,7 +39,7 @@ class CatalogRemoteDataSource {
     int offset = 0,
     bool includeInactive = false,
   }) async {
-    dynamic request = _db.from('products').select('*');
+    dynamic request = _db.from('products').select(productPublicColumns);
     if (!includeInactive) request = request.eq('is_active', true);
     if (categoryId != null && categoryId.isNotEmpty) {
       request = request.eq('category_id', categoryId);
@@ -78,16 +79,22 @@ class CatalogRemoteDataSource {
 
     var products = await _decorator.decorate(mappedRows);
     if (sortByPrice) {
+      // `price` holds the compare-at price when a discount exists, so sorting
+      // on it would rank a discounted bouquet by its crossed-out amount.
       products.sort((a, b) => sort == ProductSort.priceAsc
-          ? a.price.compareTo(b.price)
-          : b.price.compareTo(a.price));
+          ? a.effectivePrice.compareTo(b.effectivePrice)
+          : b.effectivePrice.compareTo(a.effectivePrice));
       products = products.skip(offset).take(limit).toList();
     }
     return products;
   }
 
   Future<ProductEntity> getProduct(String id) async {
-    final row = await _db.from('products').select('*').eq('id', id).single();
+    final row = await _db
+        .from('products')
+        .select(productPublicColumns)
+        .eq('id', id)
+        .single();
     final products = await _decorator.decorate([
       Map<String, dynamic>.from(row),
     ]);
@@ -98,7 +105,7 @@ class CatalogRemoteDataSource {
   Future<List<ProductEntity>> getFeatured({int limit = 8}) async {
     final rows = await _db
         .from('products')
-        .select('*')
+        .select(productPublicColumns)
         .eq('is_active', true)
         .eq('is_featured', true)
         .order('sort_order')
@@ -111,7 +118,7 @@ class CatalogRemoteDataSource {
   Future<List<ProductEntity>> getNewArrivals({int limit = 8}) async {
     final rows = await _db
         .from('products')
-        .select('*')
+        .select(productPublicColumns)
         .eq('is_active', true)
         .order('created_at', ascending: false)
         .limit(limit);
