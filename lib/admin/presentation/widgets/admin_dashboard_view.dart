@@ -70,7 +70,11 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
         .where((order) => order.paymentMethod == 'cash_on_delivery')
         .length;
     final cards = [
-      (s.t('salesToday'), s.money(rangeRevenue), Icons.attach_money_rounded),
+      (
+        _range == 0 ? s.t('salesToday') : s.t('revenue'),
+        s.money(rangeRevenue),
+        Icons.attach_money_rounded,
+      ),
       (
         s.t('preparingOrders'),
         '${preparingOrders.length}',

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/flower_mark.dart';
 import '../cubit/auth_cubit.dart';
 
@@ -77,7 +78,7 @@ class _EmailConfirmationPageState extends State<EmailConfirmationPage> {
         leading: IconButton(
           tooltip: s.t('back'),
           onPressed: () => context.go('/register'),
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: Icon(DirectionalIcons.back(context)),
         ),
         title: Row(
           mainAxisSize: MainAxisSize.min,

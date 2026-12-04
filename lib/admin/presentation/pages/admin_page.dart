@@ -7,6 +7,7 @@ import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../app/localization/locale_cubit.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/directional_icons.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../../features/auth/presentation/cubit/auth_state.dart';
@@ -26,10 +27,16 @@ import '../widgets/admin_reports_view.dart';
 import '../widgets/admin_settings_view.dart';
 
 class AdminPage extends StatefulWidget {
-  const AdminPage({super.key, this.initialTabIndex = 0, this.selectedOrderId});
+  const AdminPage({
+    super.key,
+    this.initialTabIndex = 0,
+    this.selectedOrderId,
+    this.initialQuery,
+  });
 
   final int initialTabIndex;
   final String? selectedOrderId;
+  final String? initialQuery;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
@@ -200,8 +207,14 @@ class _AdminPageState extends State<AdminPage> {
                     ),
                     Text(
                       s.t('adminSubtitle'),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.muted, fontSize: 10),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.isDarkMode
+                            ? AppColors.darkMuted
+                            : context.isDarkMode
+                            ? AppColors.darkMuted
+                            : AppColors.muted,
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
@@ -264,6 +277,7 @@ class _AdminPageState extends State<AdminPage> {
                               orders: state.orders,
                               isSaving: state.status == AdminStatus.saving,
                               selectedOrderId: widget.selectedOrderId,
+                              initialQuery: widget.initialQuery,
                             ),
                             4 => AdminCustomersView(customers: state.customers),
                             5 => AdminInventoryView(
@@ -365,8 +379,14 @@ class _AdminNavigation extends StatelessWidget {
                       ),
                       Text(
                         s.t('controlRoom'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.muted, fontSize: 10),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: context.isDarkMode
+                              ? AppColors.darkMuted
+                              : context.isDarkMode
+                              ? AppColors.darkMuted
+                              : AppColors.muted,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -379,7 +399,11 @@ class _AdminNavigation extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.secondaryContainer.withValues(alpha: 0.45),
+                color:
+                    (context.isDarkMode
+                            ? AppColors.primaryContainer
+                            : AppColors.secondaryContainer)
+                        .withValues(alpha: 0.45),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -425,7 +449,9 @@ class _AdminNavigation extends StatelessWidget {
                     child: Text(
                       s.t(entry.key).toUpperCase(),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.muted,
+                        color: context.isDarkMode
+                            ? AppColors.darkMuted
+                            : AppColors.muted,
                         letterSpacing: 0.6,
                         fontSize: 9,
                       ),
@@ -445,7 +471,9 @@ class _AdminNavigation extends StatelessWidget {
                 margin: const EdgeInsets.all(12),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceLow,
+                  color: context.isDarkMode
+                      ? AppColors.darkSurface
+                      : AppColors.surfaceLow,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -476,7 +504,9 @@ class _AdminNavigation extends StatelessWidget {
                             s.t('admin'),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  color: AppColors.muted,
+                                  color: context.isDarkMode
+                                      ? AppColors.darkMuted
+                                      : AppColors.muted,
                                   fontSize: 10,
                                 ),
                           ),
@@ -500,6 +530,8 @@ class _AdminNavigation extends StatelessWidget {
 
   Widget _navItem(BuildContext context, int index) {
     final selected = selectedIndex == index;
+    final dark = context.isDarkMode;
+    final bodyColor = dark ? AppColors.darkText : AppColors.ink;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: ListTile(
@@ -507,19 +539,21 @@ class _AdminNavigation extends StatelessWidget {
         selected: selected,
         selectedTileColor: AppColors.forest,
         selectedColor: AppColors.white,
-        iconColor: selected ? AppColors.white : AppColors.sage,
-        textColor: selected ? AppColors.white : AppColors.ink,
+        iconColor: selected
+            ? AppColors.white
+            : (dark ? AppColors.darkSage : AppColors.sage),
+        textColor: selected ? AppColors.white : bodyColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         leading: Icon(icons[index], size: 19),
         title: Text(
           labels[index],
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: selected ? AppColors.white : AppColors.ink,
+            color: selected ? AppColors.white : bodyColor,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
         trailing: selected
-            ? const Icon(Icons.chevron_right_rounded, size: 16)
+            ? Icon(DirectionalIcons.forward(context), size: 16)
             : null,
         onTap: () => onSelect(index),
       ),
@@ -558,8 +592,12 @@ class _AdminTopBar extends StatelessWidget {
               ),
               Text(
                 s.t('adminSubtitle'),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.muted, fontSize: 10),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: context.isDarkMode
+                      ? AppColors.darkMuted
+                      : AppColors.muted,
+                  fontSize: 10,
+                ),
               ),
             ],
           ),
@@ -570,42 +608,51 @@ class _AdminTopBar extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
                 child: Material(
-                  color: AppColors.surfaceLow,
+                  color: context.isDarkMode
+                      ? AppColors.darkSurface
+                      : AppColors.surfaceLow,
                   borderRadius: BorderRadius.circular(999),
-                  child: InkWell(
-                    onTap: () => context.go('/admin/orders'),
-                    borderRadius: BorderRadius.circular(999),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
+                  child: TextField(
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (value) {
+                      final query = value.trim();
+                      if (query.isEmpty) return;
+                      context.go(
+                        '/admin/orders?q=${Uri.encodeComponent(query)}',
+                      );
+                    },
+                    decoration: InputDecoration(
+                      hintText: s.t('searchAdminHint'),
+                      hintStyle: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(
+                            color: context.isDarkMode
+                                ? AppColors.darkMuted
+                                : AppColors.muted,
+                          ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: context.isDarkMode
+                            ? AppColors.darkMuted
+                            : AppColors.muted,
+                      ),
+                      suffixText: s.t('controlRoom'),
+                      suffixStyle: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(
+                            fontSize: 10,
+                            color: context.isDarkMode
+                                ? AppColors.darkMuted
+                                : AppColors.muted,
+                          ),
+                      filled: true,
+                      fillColor: Colors.transparent,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(999),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 11,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: AppColors.muted,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              s.t('searchAdminHint'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: AppColors.muted),
-                            ),
-                          ),
-                          Text(
-                            'أ¢إ’ع©K',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  fontSize: 10,
-                                  color: AppColors.muted,
-                                ),
-                          ),
-                        ],
                       ),
                     ),
                   ),
@@ -616,14 +663,15 @@ class _AdminTopBar extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             DateFormat('EEEE d MMMM', locale).format(DateTime.now()),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.muted),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: context.isDarkMode ? AppColors.darkMuted : AppColors.muted,
+            ),
           ),
           const SizedBox(width: 8),
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'ط·آ¹ط·آ±ط·آ¨ط¸ظ¹',
+              s.isArabic ? 'EN' : s.t('arabic'),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

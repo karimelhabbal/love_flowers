@@ -126,7 +126,28 @@ class _AddressesPageState extends State<AddressesPage> {
                       zone: state.zoneFor(address.zoneId),
                       s: s,
                       onEdit: () => _showEditor(address: address),
-                      onDelete: () => di.sl<AddressCubit>().remove(address.id),
+                      onDelete: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(s.t('delete')),
+                            content: Text('${address.label}؟'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, false),
+                                child: Text(s.t('cancel')),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: Text(s.t('delete')),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true) {
+                          await di.sl<AddressCubit>().remove(address.id);
+                        }
+                      },
                       onDefault: () =>
                           di.sl<AddressCubit>().setDefault(address.id),
                     ),

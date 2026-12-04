@@ -371,11 +371,11 @@ class _FeaturedCategory extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 17,
                         backgroundColor: AppColors.cream,
                         child: Icon(
-                          Icons.arrow_forward_rounded,
+                          DirectionalIcons.forward(context),
                           size: 18,
                           color: AppColors.forestDark,
                         ),

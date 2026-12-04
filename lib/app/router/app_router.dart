@@ -276,7 +276,10 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.adminOrders,
-          builder: (context, state) => const AdminPage(initialTabIndex: 3),
+          builder: (context, state) => AdminPage(
+            initialTabIndex: 3,
+            initialQuery: state.uri.queryParameters['q'],
+          ),
         ),
         GoRoute(
           path: AppRoutes.adminManualOrder,

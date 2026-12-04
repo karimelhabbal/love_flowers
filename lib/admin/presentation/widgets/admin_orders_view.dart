@@ -5,6 +5,7 @@ import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/directional_icons.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../cubit/admin_cubit.dart';
@@ -15,11 +16,13 @@ class AdminOrdersView extends StatefulWidget {
     required this.orders,
     required this.isSaving,
     this.selectedOrderId,
+    this.initialQuery,
   });
 
   final List<OrderEntity> orders;
   final bool isSaving;
   final String? selectedOrderId;
+  final String? initialQuery;
 
   @override
   State<AdminOrdersView> createState() => _AdminOrdersViewState();
@@ -29,6 +32,13 @@ class _AdminOrdersViewState extends State<AdminOrdersView> {
   final _searchController = TextEditingController();
   OrderStatus? _statusFilter;
   late String? _selectedOrderId = widget.selectedOrderId;
+
+  @override
+  void initState() {
+    super.initState();
+    final query = widget.initialQuery?.trim();
+    if (query != null && query.isNotEmpty) _searchController.text = query;
+  }
 
   @override
   void didUpdateWidget(covariant AdminOrdersView oldWidget) {
@@ -339,7 +349,7 @@ class AdminOrderList extends StatelessWidget {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          '${order.items.length} ${s.t('items')} ط·آ¢ط¢آ· ${s.t(order.status.labelKey)}',
+                          '${order.items.length} ${s.t('items')} · ${s.t(order.status.labelKey)}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -351,7 +361,7 @@ class AdminOrderList extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.chevron_right_rounded),
+                  Icon(DirectionalIcons.forward(context)),
                 ],
               ),
             ),
@@ -572,7 +582,7 @@ class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
                         [
                           order.deliveryDate,
                           order.deliveryTimeSlot,
-                        ].where((value) => value.isNotEmpty).join(' ط·آ¢ط¢آ· '),
+                        ].where((value) => value.isNotEmpty).join(' · '),
                       ),
                     ),
                 ],
@@ -596,11 +606,11 @@ class _AdminOrderDetailsPanelState extends State<AdminOrderDetailsPanel> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${item.name(s.isArabic)} ط·آ£أ¢â‚¬â€‌ ${item.quantity}',
+                                      '${item.name(s.isArabic)} × ${item.quantity}',
                                     ),
                                     for (final line in item.customizationLines)
                                       Text(
-                                        'ط£آ¢أ¢â€ڑآ¬ط¢آ¢ $line',
+                                        '• $line',
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall,
@@ -755,7 +765,11 @@ class _OrderDetailSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 18, color: AppColors.forest),
+            Icon(
+              icon,
+              size: 18,
+              color: context.isDarkMode ? AppColors.darkSage : AppColors.forest,
+            ),
             const SizedBox(width: 8),
             Text(title, style: Theme.of(context).textTheme.titleSmall),
           ],

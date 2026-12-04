@@ -171,8 +171,30 @@ class AdminDeliveryView extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: s.t('delete'),
-                          onPressed: () =>
-                              di.sl<AdminCubit>().deleteZone(zone.id),
+                          onPressed: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text(s.t('delete')),
+                                content: Text('${zone.name(s.isArabic)}؟'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: Text(s.t('cancel')),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: Text(s.t('delete')),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              await di.sl<AdminCubit>().deleteZone(zone.id);
+                            }
+                          },
                           icon: const Icon(
                             Icons.delete_outline_rounded,
                             color: AppColors.danger,

@@ -6,6 +6,7 @@ import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/product_card.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -207,7 +208,7 @@ class _FavoritesHeader extends StatelessWidget {
               backgroundColor: AppColors.surfaceLow,
               minimumSize: const Size(40, 40),
             ),
-            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+            icon: Icon(DirectionalIcons.back(context), size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(

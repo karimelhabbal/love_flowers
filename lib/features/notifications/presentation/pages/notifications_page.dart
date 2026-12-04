@@ -48,7 +48,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           leading: IconButton(
             tooltip: s.t('back'),
             onPressed: () => _back(context),
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: Icon(DirectionalIcons.back(context)),
           ),
           title: Text(
             s.t('notificationsTitle'),

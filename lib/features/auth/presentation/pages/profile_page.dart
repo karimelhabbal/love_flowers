@@ -21,19 +21,30 @@ import '../../domain/entities/app_user.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  @override
+  void initState() {
+    super.initState();
+    // Load once per page visit, not on every rebuild of this widget.
+    di.sl<OrdersCubit>().load();
+    di.sl<FavoritesCubit>()
+      ..load()
+      ..loadProducts();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: di.sl<OrdersCubit>()..load()),
-        BlocProvider.value(
-          value: di.sl<FavoritesCubit>()
-            ..load()
-            ..loadProducts(),
-        ),
+        BlocProvider.value(value: di.sl<OrdersCubit>()),
+        BlocProvider.value(value: di.sl<FavoritesCubit>()),
       ],
       child: const _ProfileView(),
     );
@@ -292,27 +303,31 @@ class _ProfileView extends StatelessWidget {
     final phone = TextEditingController(
       text: di.sl<AuthCubit>().state.user?.phone ?? '',
     );
+    final formKey = GlobalKey<FormState>();
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(s.t('completePhoneTitle')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              s.t('completePhoneBody'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            AppTextField(
-              label: s.t('phone'),
-              hint: s.t('phoneHint'),
-              controller: phone,
-              keyboardType: TextInputType.phone,
-              validator: (value) =>
-                  Validators.phone(value, message: s.t('validationError')),
-            ),
-          ],
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                s.t('completePhoneBody'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                label: s.t('phone'),
+                hint: s.t('phoneHint'),
+                controller: phone,
+                keyboardType: TextInputType.phone,
+                validator: (value) =>
+                    Validators.phone(value, message: s.t('validationError')),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -320,14 +335,28 @@ class _ProfileView extends StatelessWidget {
             child: Text(s.t('cancel')),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(context, true);
+              }
+            },
             child: Text(s.t('save')),
           ),
         ],
       ),
     );
     if (saved == true) {
-      await di.sl<AuthCubit>().updateProfile(phone: phone.text.trim());
+      final ok = await di.sl<AuthCubit>().updateProfile(
+        phone: phone.text.trim(),
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(s.t(ok ? 'success' : 'errorGeneric')),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
     phone.dispose();
   }
@@ -340,17 +369,32 @@ class _ProfileView extends StatelessWidget {
     final s = AppStrings.read(context);
     final name = TextEditingController(text: fullName);
     final mobile = TextEditingController(text: phone);
+    final formKey = GlobalKey<FormState>();
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(s.t('editProfile')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppTextField(label: s.t('fullName'), controller: name),
-            const SizedBox(height: 12),
-            AppTextField(label: s.t('phone'), controller: mobile),
-          ],
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppTextField(
+                label: s.t('fullName'),
+                controller: name,
+                validator: (value) =>
+                    Validators.required(value, message: s.t('validationError')),
+              ),
+              const SizedBox(height: 12),
+              AppTextField(
+                label: s.t('phone'),
+                controller: mobile,
+                keyboardType: TextInputType.phone,
+                validator: (value) =>
+                    Validators.phone(value, message: s.t('validationError')),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -358,17 +402,29 @@ class _ProfileView extends StatelessWidget {
             child: Text(s.t('cancel')),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(context, true);
+              }
+            },
             child: Text(s.t('save')),
           ),
         ],
       ),
     );
     if (saved == true) {
-      await di.sl<AuthCubit>().updateProfile(
+      final ok = await di.sl<AuthCubit>().updateProfile(
         fullName: name.text.trim(),
         phone: mobile.text.trim(),
       );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(s.t(ok ? 'success' : 'errorGeneric')),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
     name.dispose();
     mobile.dispose();

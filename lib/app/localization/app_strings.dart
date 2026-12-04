@@ -973,10 +973,7 @@ class AppStrings {
     'noonSlotNote': ['توصيل مناسب لمنتصف اليوم', 'A convenient midday window'],
     'controlRoom': ['غرفة التحكم', 'Control room'],
     'adminWorkspace': ['مساحة الإدارة', 'Admin workspace'],
-    'searchAdminHint': [
-      'ابحث عن طلب أو منتج...',
-      'Search orders or products...',
-    ],
+    'searchAdminHint': ['ابحث في الطلبات...', 'Search orders...'],
     'quickActions': ['إجراءات سريعة', 'Quick actions'],
     'salesToday': ['مبيعات اليوم', "Today's sales"],
     'cashOrders': ['طلبات الدفع عند الاستلام', 'COD orders'],

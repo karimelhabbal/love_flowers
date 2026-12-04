@@ -11,14 +11,11 @@ import '../../../features/auth/presentation/cubit/auth_state.dart';
 import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../core/platform/external_links.dart';
+import '../../../core/widgets/directional_icons.dart';
 import 'admin_store_location_editor.dart';
 
 class AdminSettingsView extends StatelessWidget {
-  const AdminSettingsView({
-    super.key,
-    required this.zones,
-    this.storeLocation,
-  });
+  const AdminSettingsView({super.key, required this.zones, this.storeLocation});
 
   final List<DeliveryZoneEntity> zones;
   final StoreLocation? storeLocation;
@@ -261,10 +258,10 @@ class _ActionRow extends StatelessWidget {
                   ?.copyWith(color: AppColors.muted),
             ),
             const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right_rounded,
+            Icon(
+              DirectionalIcons.forward(context),
               size: 17,
-              color: AppColors.muted,
+              color: context.isDarkMode ? AppColors.darkMuted : AppColors.muted,
             ),
           ],
         ),
@@ -303,7 +300,6 @@ class _StandardLine extends StatelessWidget {
     );
   }
 }
-
 
 /// Owner-editable copy of the shop's branch row: address, phone, opening hours,
 /// coordinates and the Google Maps link. Editing reuses the same row the
@@ -365,10 +361,7 @@ class _StoreLocationSection extends StatelessWidget {
         if (current == null)
           Text(s.t('storeLocationUnavailableBody'))
         else ...[
-          _InfoRow(
-            label: s.t('storeName'),
-            value: current.name(s.isArabic),
-          ),
+          _InfoRow(label: s.t('storeName'), value: current.name(s.isArabic)),
           _InfoRow(
             label: s.t('address'),
             value: address.isEmpty ? '—' : address,
