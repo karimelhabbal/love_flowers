@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/orders/domain/entities/order.dart';
-import '../cubit/admin_cubit.dart';
 import 'admin_orders_view.dart';
 import 'admin_shared_widgets.dart';
 
@@ -51,10 +49,12 @@ class _AdminBespokeOrdersViewState extends State<AdminBespokeOrdersView> {
         child: AdminOrderDetailsPanel(
           order: order,
           isSaving: widget.isSaving,
-          onUpdateStatus: (status) {
-            di.sl<AdminCubit>().setOrderStatus(order.id, status);
-            Navigator.pop(sheetContext);
-          },
+          onUpdateStatus: (status) => updateAdminOrderStatus(
+            context: context,
+            sheetContext: sheetContext,
+            orderId: order.id,
+            status: status,
+          ),
         ),
       ),
     );
@@ -176,9 +176,12 @@ class _AdminBespokeOrdersViewState extends State<AdminBespokeOrdersView> {
                             : AdminOrderDetailsPanel(
                                 order: selectedOrder,
                                 isSaving: widget.isSaving,
-                                onUpdateStatus: (status) => di
-                                    .sl<AdminCubit>()
-                                    .setOrderStatus(selectedOrder!.id, status),
+                                onUpdateStatus: (status) =>
+                                    updateAdminOrderStatus(
+                                      context: context,
+                                      orderId: selectedOrder!.id,
+                                      status: status,
+                                    ),
                               ),
                       ),
                     ],

@@ -544,10 +544,10 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
-  Future<void> setOrderStatus(String orderId, OrderStatus status) async {
+  Future<bool> setOrderStatus(String orderId, OrderStatus status) async {
     emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
     final result = await _repository.setOrderStatus(orderId, status);
-    result.fold(
+    return result.fold<bool>(
       (updated) {
         emit(
           state.copyWith(
@@ -557,11 +557,13 @@ class AdminCubit extends Cubit<AdminState> {
                 .toList(),
           ),
         );
+        return true;
       },
       (failure) {
         emit(
           state.copyWith(status: AdminStatus.failure, message: failure.message),
         );
+        return false;
       },
     );
   }

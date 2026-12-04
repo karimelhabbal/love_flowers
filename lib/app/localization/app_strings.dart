@@ -683,6 +683,10 @@ class AppStrings {
     'last7Days': ['آخر 7 أيام', 'Last 7 days'],
     'manageStock': ['إدارة المخزون', 'Manage stock'],
     'updateStatus': ['تحديث الحالة', 'Update status'],
+    'cancelOrderConfirm': [
+      'إلغاء هذا الطلب؟ لا يمكن التراجع عن هذا الإجراء.',
+      'Cancel this order? This cannot be undone.',
+    ],
     'customer': ['العميل', 'Customer'],
     'itemsCount': ['عدد المنتجات', 'Items count'],
     'noInventory': ['لا توجد بيانات مخزون', 'No inventory data'],

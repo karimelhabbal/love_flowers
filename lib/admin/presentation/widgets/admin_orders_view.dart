@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/di/injection_container.dart' as di;
+import 'package:go_router/go_router.dart';
+
 import '../../../app/localization/app_strings.dart';
 import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
@@ -9,6 +10,7 @@ import '../../../core/widgets/directional_icons.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../cubit/admin_cubit.dart';
+import 'admin_shared_widgets.dart';
 
 class AdminOrdersView extends StatefulWidget {
   const AdminOrdersView({
@@ -91,10 +93,12 @@ class _AdminOrdersViewState extends State<AdminOrdersView> {
         child: AdminOrderDetailsPanel(
           order: order,
           isSaving: widget.isSaving,
-          onUpdateStatus: (status) {
-            di.sl<AdminCubit>().setOrderStatus(order.id, status);
-            Navigator.pop(sheetContext);
-          },
+          onUpdateStatus: (status) => updateAdminOrderStatus(
+            context: context,
+            sheetContext: sheetContext,
+            orderId: order.id,
+            status: status,
+          ),
         ),
       ),
     );
@@ -277,9 +281,12 @@ class _AdminOrdersViewState extends State<AdminOrdersView> {
                             : AdminOrderDetailsPanel(
                                 order: selectedOrder,
                                 isSaving: widget.isSaving,
-                                onUpdateStatus: (status) => di
-                                    .sl<AdminCubit>()
-                                    .setOrderStatus(selectedOrder!.id, status),
+                                onUpdateStatus: (status) =>
+                                    updateAdminOrderStatus(
+                                      context: context,
+                                      orderId: selectedOrder!.id,
+                                      status: status,
+                                    ),
                               ),
                       ),
                     ],
