@@ -8,9 +8,39 @@ import 'product_columns.dart';
 /// categories to `products` rows. Those tables hold the real price, images,
 /// stock and category names; `products` itself does not.
 class ProductRowDecorator {
-  const ProductRowDecorator(this._client);
+  ProductRowDecorator(this._client);
 
   final SupabaseClient? _client;
+
+  Future<String?>? _defaultBranchIdFuture;
+
+  /// The default branch is constant for the lifetime of the app. Reading it
+  /// once avoids repeating the same round trip for every product list, cart,
+  /// favorites and detail load.
+  Future<String?> _defaultBranchId() async {
+    final pending = _defaultBranchIdFuture;
+    if (pending != null) return pending;
+    final future = _fetchDefaultBranchId();
+    _defaultBranchIdFuture = future;
+    try {
+      return await future;
+    } catch (_) {
+      // A transient failure must not be cached forever.
+      _defaultBranchIdFuture = null;
+      return null;
+    }
+  }
+
+  Future<String?> _fetchDefaultBranchId() async {
+    final row = await _db
+        .from('branches')
+        .select('id')
+        .eq('is_active', true)
+        .eq('is_default', true)
+        .limit(1)
+        .maybeSingle();
+    return row?['id'] as String?;
+  }
 
   SupabaseClient get _db {
     final client = _client;
@@ -25,19 +55,27 @@ class ProductRowDecorator {
         .select(productPublicColumns)
         .inFilter('id', ids)
         .order('sort_order');
-    return decorate(
-      rows.map((row) => Map<String, dynamic>.from(row)).toList(),
-    );
+    return decorate(rows.map((row) => Map<String, dynamic>.from(row)).toList());
   }
 
   Future<List<ProductEntity>> decorate(List<Map<String, dynamic>> rows) async {
     if (rows.isEmpty) return const <ProductEntity>[];
 
-    final productIds =
-        rows.map((row) => row['id'] as String).whereType<String>().toList();
+    final productIds = rows
+        .map((row) => row['id'] as String)
+        .whereType<String>()
+        .toList();
     if (productIds.isEmpty) return const <ProductEntity>[];
 
-    final results = await Future.wait([
+    final categoryIds = rows
+        .map((row) => row['category_id'] as String? ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+
+    // These four reads do not depend on each other. Running them in one batch
+    // removes three sequential network round trips per decorated list.
+    final results = await Future.wait<dynamic>([
       _db
           .from('product_variants')
           .select('*')
@@ -49,10 +87,19 @@ class ProductRowDecorator {
           .select('*')
           .inFilter('product_id', productIds)
           .order('sort_order'),
+      _defaultBranchId(),
+      categoryIds.isEmpty
+          ? Future<List<dynamic>>.value(const <dynamic>[])
+          : _db
+                .from('categories')
+                .select('id, name_ar, name_en')
+                .inFilter('id', categoryIds),
     ]);
 
     final variants = _rows(results[0]);
     final images = _rows(results[1]);
+    final defaultBranchId = results[2] as String?;
+    final categoryRows = _rows(results[3]);
 
     // product_variants uses `id` as its primary key (there is no
     // `variant_id` column). Reading the wrong key made every stock lookup
@@ -74,14 +121,6 @@ class ProductRowDecorator {
 
     // Stock is per branch. Prefer the store's default branch instead of
     // summing unrelated branches, which would overstate availability.
-    final defaultBranch = await _db
-        .from('branches')
-        .select('id')
-        .eq('is_active', true)
-        .eq('is_default', true)
-        .limit(1)
-        .maybeSingle();
-    final defaultBranchId = defaultBranch?['id'] as String?;
     if (defaultBranchId != null) {
       inventoryRows = inventoryRows
           .where((row) => row['branch_id'] == defaultBranchId)
@@ -91,7 +130,9 @@ class ProductRowDecorator {
     final variantByProduct = <String, Map<String, dynamic>>{};
     for (final row in variants) {
       final productId = row['product_id'] as String? ?? '';
-      if (productId.isEmpty || variantByProduct.containsKey(productId)) continue;
+      if (productId.isEmpty || variantByProduct.containsKey(productId)) {
+        continue;
+      }
       variantByProduct[productId] = <String, dynamic>{
         'variant_id': row['id'],
         'price_egp': row['price_egp'],
@@ -119,19 +160,6 @@ class ProductRowDecorator {
       imagePathsByProduct.putIfAbsent(productId, () => <String>[]).add(path);
     }
 
-    final categoryIds = rows
-        .map((row) => row['category_id'] as String? ?? '')
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList();
-    final categoryRows = categoryIds.isEmpty
-        ? const <Map<String, dynamic>>[]
-        : _rows(
-            await _db
-                .from('categories')
-                .select('id, name_ar, name_en')
-                .inFilter('id', categoryIds),
-          );
     final categoryById = <String, Map<String, dynamic>>{
       for (final row in categoryRows) row['id'] as String: row,
     };

@@ -16,21 +16,51 @@ import '../../domain/repositories/catalog_repository.dart';
 import '../cubit/product_listing_cubit.dart';
 import '../cubit/product_listing_state.dart';
 
-class ProductListingPage extends StatelessWidget {
+class ProductListingPage extends StatefulWidget {
   const ProductListingPage({super.key, this.categoryId, this.initialQuery});
 
   final String? categoryId;
   final String? initialQuery;
 
   @override
+  State<ProductListingPage> createState() => _ProductListingPageState();
+}
+
+class _ProductListingPageState extends State<ProductListingPage> {
+  late final ProductListingCubit _cubit = di.sl<ProductListingCubit>();
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit.load(categoryId: widget.categoryId, query: widget.initialQuery);
+    di.sl<FavoritesCubit>().load();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductListingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categoryId != widget.categoryId ||
+        oldWidget.initialQuery != widget.initialQuery) {
+      _cubit.load(
+        categoryId: widget.categoryId,
+        query: widget.initialQuery ?? '',
+        clearCategory: widget.categoryId == null,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(
-          value: di.sl<ProductListingCubit>()
-            ..load(categoryId: categoryId, query: initialQuery),
-        ),
-        BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
+        BlocProvider.value(value: _cubit),
+        BlocProvider.value(value: di.sl<FavoritesCubit>()),
       ],
       child: const _ListingView(),
     );

@@ -22,15 +22,15 @@ class AppImage extends StatelessWidget {
   final String? fallbackAsset;
 
   Widget _placeholder() => const DecoratedBox(
-        decoration: BoxDecoration(gradient: AppColors.heroGradient),
-        child: Center(
-          child: Icon(
-            Icons.local_florist_outlined,
-            color: AppColors.sage,
-            size: 44,
-          ),
-        ),
-      );
+    decoration: BoxDecoration(gradient: AppColors.heroGradient),
+    child: Center(
+      child: Icon(
+        Icons.local_florist_outlined,
+        color: AppColors.sage,
+        size: 44,
+      ),
+    ),
+  );
 
   Widget _fallback() {
     final asset = fallbackAsset;
@@ -46,6 +46,11 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Without memCacheWidth/Height a 54x60 thumbnail decodes the full-size
+    // upload into memory. Cap the decode at 2x device pixel ratio.
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context)
+        .clamp(1.0, 2.0)
+        .toDouble();
     final child = url.isEmpty
         ? _fallback()
         : CachedNetworkImage(
@@ -53,9 +58,12 @@ class AppImage extends StatelessWidget {
             fit: fit,
             width: width,
             height: height,
-            placeholder: (_, _) => const Center(
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            memCacheWidth: width == null ? null : (width! * pixelRatio).round(),
+            memCacheHeight: height == null
+                ? null
+                : (height! * pixelRatio).round(),
+            placeholder: (_, _) =>
+                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
             errorWidget: (_, _, _) => _fallback(),
           );
 

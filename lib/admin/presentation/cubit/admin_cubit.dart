@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/error/result.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/repositories/admin_repository.dart';
@@ -17,11 +18,24 @@ class AdminCubit extends Cubit<AdminState> {
 
   final AdminRepository _repository;
 
+  /// Called when the signed-in account changes so customer names, phone
+  /// numbers and order details never survive a sign-out in memory.
+  void reset() {
+    if (!isClosed) emit(const AdminState());
+  }
+
   Future<void> loadDashboard() async {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
-    final stats = await _repository.getDashboardStats();
-    final orders = await _repository.getOrders();
-    final products = await _repository.getProducts();
+    // These reads are independent; awaiting them one by one made the dashboard
+    // wait for the sum of three network round trips.
+    final results = await Future.wait<dynamic>([
+      _repository.getDashboardStats(),
+      _repository.getOrders(),
+      _repository.getProducts(),
+    ]);
+    final stats = results[0] as Result<Map<String, num>>;
+    final orders = results[1] as Result<List<OrderEntity>>;
+    final products = results[2] as Result<List<ProductEntity>>;
 
     String? error;
     stats.fold((_) {}, (failure) => error = failure.message);
@@ -583,14 +597,11 @@ class AdminCubit extends Cubit<AdminState> {
   /// customer app is unaffected and the tab can still show delivery zones.
   Future<void> loadStoreLocation() async {
     final result = await _repository.getStoreLocation();
-    result.fold(
-      (location) {
-        if (location != null) {
-          emit(state.copyWith(storeLocation: location, clearMessage: true));
-        }
-      },
-      (failure) => emit(state.copyWith(message: failure.message)),
-    );
+    result.fold((location) {
+      if (location != null) {
+        emit(state.copyWith(storeLocation: location, clearMessage: true));
+      }
+    }, (failure) => emit(state.copyWith(message: failure.message)));
   }
 
   Future<bool> saveStoreLocation(StoreLocation location) async {
@@ -598,9 +609,7 @@ class AdminCubit extends Cubit<AdminState> {
     final result = await _repository.saveStoreLocation(location);
     return result.fold(
       (saved) {
-        emit(
-          state.copyWith(status: AdminStatus.ready, storeLocation: saved),
-        );
+        emit(state.copyWith(status: AdminStatus.ready, storeLocation: saved));
         return true;
       },
       (failure) {

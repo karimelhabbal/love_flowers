@@ -9,6 +9,7 @@ import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/auth_navigation.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/product_card.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -28,22 +29,28 @@ class SearchPage extends StatefulWidget {
 }
 
 class _SearchPageState extends State<SearchPage> {
+  // Keep the exact instance we load. Previously initState loaded one factory
+  // instance and build() provided a different, unloaded one.
+  late final ProductListingCubit _cubit = di.sl<ProductListingCubit>();
+
   @override
   void initState() {
     super.initState();
-    di.sl<ProductListingCubit>().load(
-      clearCategory: true,
-      query: '',
-      sort: ProductSort.featured,
-    );
+    _cubit.load(clearCategory: true, query: '', sort: ProductSort.featured);
     di.sl<FavoritesCubit>().load();
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: di.sl<ProductListingCubit>()),
+        BlocProvider.value(value: _cubit),
         BlocProvider.value(value: di.sl<FavoritesCubit>()),
       ],
       child: const _SearchView(),
@@ -160,7 +167,7 @@ class _SearchViewState extends State<_SearchView> {
                 context.go('/home');
               }
             },
-            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+            icon: Icon(DirectionalIcons.back(context), size: 20),
           ),
         ),
         title: ValueListenableBuilder<TextEditingValue>(

@@ -10,6 +10,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
@@ -20,21 +21,47 @@ import '../../domain/entities/product_customization.dart';
 import '../cubit/product_details_cubit.dart';
 import '../cubit/product_details_state.dart';
 
-class ProductDetailsPage extends StatelessWidget {
+class ProductDetailsPage extends StatefulWidget {
   const ProductDetailsPage({super.key, required this.productId});
 
   final String productId;
 
   @override
+  State<ProductDetailsPage> createState() => _ProductDetailsPageState();
+}
+
+class _ProductDetailsPageState extends State<ProductDetailsPage> {
+  late final ProductDetailsCubit _cubit = di.sl<ProductDetailsCubit>();
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit.load(widget.productId);
+    di.sl<FavoritesCubit>().load();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductDetailsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.productId != widget.productId) {
+      _cubit.load(widget.productId);
+    }
+  }
+
+  @override
+  void dispose() {
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(
-          value: di.sl<ProductDetailsCubit>()..load(productId),
-        ),
-        BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
+        BlocProvider.value(value: _cubit),
+        BlocProvider.value(value: di.sl<FavoritesCubit>()),
       ],
-      child: _ProductDetailsView(productId: productId),
+      child: _ProductDetailsView(productId: widget.productId),
     );
   }
 }
@@ -269,7 +296,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                     context.go('/home');
                   }
                 },
-                icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                icon: Icon(DirectionalIcons.back(context), size: 20),
               ),
             ),
             title: Text(
@@ -598,11 +625,10 @@ class _PriceRow extends StatelessWidget {
           ),
         Text(
           s.money(product.effectivePrice),
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ],
     );

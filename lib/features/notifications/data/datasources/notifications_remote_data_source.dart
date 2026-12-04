@@ -44,6 +44,9 @@ class NotificationsRemoteDataSource {
         .stream(primaryKey: ['id'])
         .eq('customer_id', _userId)
         .order('created_at', ascending: false)
+        // Match getNotifications(): a realtime snapshot must not re-deliver
+        // the customer's entire history on every read-status change.
+        .limit(100)
         .map(
           (rows) => rows
               .map(

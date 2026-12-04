@@ -27,18 +27,46 @@ import '../cubit/store_location_cubit.dart';
 import '../cubit/store_location_state.dart';
 import '../widgets/store_location_card.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  // These Cubits are page-scoped factories. Resolve them once for this page's
+  // lifetime: resolving them from build() created a fresh Cubit on every
+  // rebuild and re-fired all of its network requests.
+  late final HomeCubit _home = di.sl<HomeCubit>();
+  late final StoreLocationCubit _storeLocation = di.sl<StoreLocationCubit>();
+
+  @override
+  void initState() {
+    super.initState();
+    _home.load();
+    _storeLocation.load();
+    di.sl<FavoritesCubit>().load();
+    di.sl<CartCubit>().load();
+    di.sl<NotificationsCubit>().subscribe();
+  }
+
+  @override
+  void dispose() {
+    _home.close();
+    _storeLocation.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: di.sl<HomeCubit>()..load()),
-        BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
-        BlocProvider.value(value: di.sl<CartCubit>()..load()),
-        BlocProvider.value(value: di.sl<NotificationsCubit>()..subscribe()),
-        BlocProvider.value(value: di.sl<StoreLocationCubit>()..load()),
+        BlocProvider.value(value: _home),
+        BlocProvider.value(value: di.sl<FavoritesCubit>()),
+        BlocProvider.value(value: di.sl<CartCubit>()),
+        BlocProvider.value(value: di.sl<NotificationsCubit>()),
+        BlocProvider.value(value: _storeLocation),
       ],
       child: const _HomeView(),
     );
