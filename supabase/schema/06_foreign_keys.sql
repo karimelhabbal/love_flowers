@@ -43,6 +43,7 @@ alter table "public"."order_status_history" add constraint "order_status_history
 alter table "public"."orders" add constraint "orders_address_id_fkey" FOREIGN KEY (address_id) REFERENCES customer_addresses(id) ON DELETE SET NULL;
 alter table "public"."orders" add constraint "orders_branch_id_fkey" FOREIGN KEY (branch_id) REFERENCES branches(id) ON DELETE RESTRICT;
 alter table "public"."orders" add constraint "orders_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+alter table "public"."orders" add constraint "orders_pickup_branch_id_fkey" FOREIGN KEY (pickup_branch_id) REFERENCES branches(id) ON DELETE SET NULL;
 alter table "public"."product_addons" add constraint "product_addons_addon_variant_id_fkey" FOREIGN KEY (addon_variant_id) REFERENCES product_variants(id) ON DELETE RESTRICT;
 alter table "public"."product_addons" add constraint "product_addons_product_id_fkey" FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
 alter table "public"."product_components" add constraint "product_components_flower_type_id_fkey" FOREIGN KEY (flower_type_id) REFERENCES flower_types(id) ON DELETE RESTRICT;

@@ -87,6 +87,7 @@ alter table "public"."orders" add constraint "orders_delivery_fee_egp_check" CHE
 alter table "public"."orders" add constraint "orders_delivery_fee_nonnegative" CHECK (delivery_fee_egp >= 0::numeric);
 alter table "public"."orders" add constraint "orders_discount_egp_check" CHECK (discount_egp >= 0::numeric);
 alter table "public"."orders" add constraint "orders_discount_nonnegative" CHECK (discount_egp >= 0::numeric);
+alter table "public"."orders" add constraint "orders_fulfillment_type_check" CHECK (fulfillment_type = ANY (ARRAY['delivery'::text, 'pickup'::text]));
 alter table "public"."orders" add constraint "orders_subtotal_egp_check" CHECK (subtotal_egp >= 0::numeric);
 alter table "public"."orders" add constraint "orders_subtotal_nonnegative" CHECK (subtotal_egp >= 0::numeric);
 alter table "public"."orders" add constraint "orders_total_egp_check" CHECK (total_egp >= 0::numeric);

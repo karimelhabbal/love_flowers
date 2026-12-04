@@ -38,6 +38,7 @@ CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, cre
 CREATE INDEX orders_branch_status_idx ON public.orders USING btree (branch_id, status, created_at DESC);
 CREATE UNIQUE INDEX orders_customer_checkout_key_uidx ON public.orders USING btree (customer_id, checkout_key) WHERE (checkout_key IS NOT NULL);
 CREATE INDEX orders_customer_idx ON public.orders USING btree (customer_id, created_at DESC);
+CREATE INDEX orders_fulfillment_type_idx ON public.orders USING btree (fulfillment_type);
 CREATE INDEX orders_number_idx ON public.orders USING btree (order_number);
 CREATE INDEX product_addons_product_idx ON public.product_addons USING btree (product_id, sort_order);
 CREATE INDEX product_components_product_idx ON public.product_components USING btree (product_id);

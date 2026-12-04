@@ -143,6 +143,10 @@ revoke all on function "public"."admin_create_order"(p_customer_id uuid, p_addre
 grant execute on function "public"."admin_create_order"(p_customer_id uuid, p_address jsonb, p_items jsonb, p_checkout_key uuid, p_delivery_date date, p_delivery_time_slot text, p_customer_notes text) to "authenticated";
 grant execute on function "public"."admin_create_order"(p_customer_id uuid, p_address jsonb, p_items jsonb, p_checkout_key uuid, p_delivery_date date, p_delivery_time_slot text, p_customer_notes text) to "postgres";
 grant execute on function "public"."admin_create_order"(p_customer_id uuid, p_address jsonb, p_items jsonb, p_checkout_key uuid, p_delivery_date date, p_delivery_time_slot text, p_customer_notes text) to "service_role";
+revoke all on function "public"."admin_set_order_fulfillment"(p_order_id uuid, p_fulfillment_type text, p_delivery_fee numeric, p_pickup_branch_id uuid) from public;
+grant execute on function "public"."admin_set_order_fulfillment"(p_order_id uuid, p_fulfillment_type text, p_delivery_fee numeric, p_pickup_branch_id uuid) to "authenticated";
+grant execute on function "public"."admin_set_order_fulfillment"(p_order_id uuid, p_fulfillment_type text, p_delivery_fee numeric, p_pickup_branch_id uuid) to "postgres";
+grant execute on function "public"."admin_set_order_fulfillment"(p_order_id uuid, p_fulfillment_type text, p_delivery_fee numeric, p_pickup_branch_id uuid) to "service_role";
 revoke all on function "public"."admin_update_order_status"(p_order_id uuid, p_new_status order_status, p_note text) from public;
 grant execute on function "public"."admin_update_order_status"(p_order_id uuid, p_new_status order_status, p_note text) to "authenticated";
 grant execute on function "public"."admin_update_order_status"(p_order_id uuid, p_new_status order_status, p_note text) to "postgres";

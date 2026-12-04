@@ -23,7 +23,13 @@ create table if not exists "public"."branches" (
   "is_default" boolean default false not null,
   "is_active" boolean default true not null,
   "created_at" timestamp with time zone default now() not null,
-  "updated_at" timestamp with time zone default now() not null
+  "updated_at" timestamp with time zone default now() not null,
+  "latitude" double precision,
+  "longitude" double precision,
+  "map_url" text,
+  "address_en" text,
+  "opening_hours_ar" text,
+  "opening_hours_en" text
 );
 
 create table if not exists "public"."cart_item_addons" (
@@ -291,7 +297,9 @@ create table if not exists "public"."orders" (
   "payment_reference" text,
   "created_at" timestamp with time zone default now() not null,
   "updated_at" timestamp with time zone default now() not null,
-  "checkout_key" uuid
+  "checkout_key" uuid,
+  "fulfillment_type" text default 'delivery'::text not null,
+  "pickup_branch_id" uuid
 );
 
 create table if not exists "public"."product_addons" (
