@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/app_image.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
-import '../cubit/admin_cubit.dart';
 import 'admin_shared_widgets.dart';
 
 class AdminProductsView extends StatelessWidget {
@@ -239,6 +237,13 @@ class AdminProductsView extends StatelessWidget {
                                   const SizedBox(height: 8),
                               itemBuilder: (context, index) {
                                 final product = filteredProducts[index];
+                                if (MediaQuery.sizeOf(context).width < 620) {
+                                  return _CompactProductTile(
+                                    product: product,
+                                    onEdit: () =>
+                                        _editor(context, product: product),
+                                  );
+                                }
                                 return Card(
                                   margin: EdgeInsets.zero,
                                   child: Padding(
@@ -370,50 +375,11 @@ class AdminProductsView extends StatelessWidget {
                                           tooltip: s.t('edit'),
                                         ),
                                         IconButton(
-                                          onPressed: () async {
-                                            final confirmed =
-                                                await showDialog<bool>(
-                                                  context: context,
-                                                  builder: (dialogContext) =>
-                                                      AlertDialog(
-                                                        title: Text(
-                                                          s.t('delete'),
-                                                        ),
-                                                        content: Text(
-                                                          s.t(
-                                                            'deleteProductConfirm',
-                                                          ),
-                                                        ),
-                                                        actions: [
-                                                          TextButton(
-                                                            onPressed: () =>
-                                                                Navigator.pop(
-                                                                  dialogContext,
-                                                                  false,
-                                                                ),
-                                                            child: Text(
-                                                              s.t('cancel'),
-                                                            ),
-                                                          ),
-                                                          FilledButton(
-                                                            onPressed: () =>
-                                                                Navigator.pop(
-                                                                  dialogContext,
-                                                                  true,
-                                                                ),
-                                                            child: Text(
-                                                              s.t('delete'),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                );
-                                            if (confirmed == true) {
-                                              await di
-                                                  .sl<AdminCubit>()
-                                                  .deleteProduct(product.id);
-                                            }
-                                          },
+                                          onPressed: () =>
+                                              confirmAndDeleteProduct(
+                                                context,
+                                                productId: product.id,
+                                              ),
                                           icon: const Icon(
                                             Icons.delete_outline_rounded,
                                             size: 18,
@@ -434,6 +400,125 @@ class AdminProductsView extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Phone layout for the product list. The desktop table squeezes five
+/// columns into a fixed Row, which becomes unreadable below ~620px.
+class _CompactProductTile extends StatelessWidget {
+  const _CompactProductTile({required this.product, required this.onEdit});
+
+  final ProductEntity product;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final dark = context.isDarkMode;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AppImage(
+                  url: product.coverImage ?? '',
+                  width: 44,
+                  height: 44,
+                  borderRadius: 10,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name(s.isArabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      Text(
+                        product.name(!s.isArabic),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: dark ? AppColors.darkMuted : AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: onEdit,
+                  tooltip: s.t('edit'),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                ),
+                IconButton(
+                  onPressed: () =>
+                      confirmAndDeleteProduct(context, productId: product.id),
+                  tooltip: s.t('delete'),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: AppColors.danger,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  product.categoryName(s.isArabic),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Text(
+                  s.money(product.effectivePrice),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Text(
+                  '${product.stock} ${s.t('stock')}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: product.stock <= 5 ? AppColors.danger : null,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: product.isActive
+                        ? (dark
+                              ? AppColors.primaryContainer
+                              : AppColors.secondaryContainer)
+                        : (dark
+                              ? AppColors.darkOutline
+                              : AppColors.surfaceContainer),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    s.t(product.isActive ? 'active' : 'inactive'),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: dark ? AppColors.darkText : AppColors.forestDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -92,7 +92,12 @@ class ProductCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted, fontSize: 11),
+                              ?.copyWith(
+                                color: context.isDarkMode
+                                    ? AppColors.darkMuted
+                                    : AppColors.muted,
+                                fontSize: 11,
+                              ),
                         ),
                       ],
                       const Spacer(),
@@ -111,9 +116,9 @@ class ProductCard extends StatelessWidget {
                                   style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(
                                         fontWeight: FontWeight.w700,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                 ),
                                 if (product.hasDiscount)
@@ -126,7 +131,9 @@ class ProductCard extends StatelessWidget {
                                           .bodySmall
                                           ?.copyWith(
                                             fontSize: 11,
-                                            color: AppColors.muted,
+                                            color: context.isDarkMode
+                                                ? AppColors.darkMuted
+                                                : AppColors.muted,
                                             decoration:
                                                 TextDecoration.lineThrough,
                                           ),
@@ -222,7 +229,10 @@ class _Badge extends StatelessWidget {
       _BadgeTone.green => (AppColors.secondaryContainer, AppColors.forestDark),
       _BadgeTone.cream => (AppColors.cream, AppColors.forestDark),
       _BadgeTone.blush => (AppColors.blush, AppColors.roseInk),
-      _BadgeTone.neutral => (AppColors.surfaceContainer, AppColors.muted),
+      _BadgeTone.neutral => (
+        context.isDarkMode ? AppColors.darkOutline : AppColors.surfaceContainer,
+        context.isDarkMode ? AppColors.darkMuted : AppColors.muted,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

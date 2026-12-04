@@ -56,7 +56,9 @@ class EmptyView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
               child: Icon(icon, size: 40, color: AppColors.sage),
             ),
@@ -71,15 +73,14 @@ class EmptyView extends StatelessWidget {
               subtitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.muted,
-                  ),
+                color: context.isDarkMode
+                    ? AppColors.darkMuted
+                    : AppColors.muted,
+              ),
             ),
             if (onAction != null && actionLabel != null) ...[
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
@@ -89,11 +90,7 @@ class EmptyView extends StatelessWidget {
 }
 
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const ErrorView({super.key, required this.message, this.onRetry});
 
   final String message;
   final VoidCallback? onRetry;
@@ -107,7 +104,11 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 46, color: AppColors.danger),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 46,
+              color: AppColors.danger,
+            ),
             const SizedBox(height: 14),
             Text(
               s.t('errorGeneric'),
@@ -160,9 +161,7 @@ class SectionHeader extends StatelessWidget {
           TextButton(
             onPressed: onSeeAll,
             style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                horizontal: s.isArabic ? 0 : 8,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: s.isArabic ? 0 : 8),
             ),
             child: Text(
               seeAllLabel ?? s.t('viewAll'),

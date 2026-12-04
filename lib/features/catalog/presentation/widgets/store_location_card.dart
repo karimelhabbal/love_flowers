@@ -38,9 +38,8 @@ class StoreLocationCard extends StatelessWidget {
               children: [
                 Text(
                   location.name(s.isArabic),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 // `city` is stored in Arabic only, so it is shown in the
                 // Arabic card; the English card relies on address_en, which
@@ -145,7 +144,10 @@ class StoreLocationCard extends StatelessWidget {
   Future<void> _share(BuildContext context) async {
     final s = AppStrings.read(context);
     final text = location.shareMessage(s.isArabic);
-    final shared = await ExternalLinks.share(text, subject: location.name(s.isArabic));
+    final shared = await ExternalLinks.share(
+      text,
+      subject: location.name(s.isArabic),
+    );
     if (!shared && context.mounted) {
       await ExternalLinks.copy(text);
       if (context.mounted) _toast(context, s.t('locationCopied'));
@@ -185,7 +187,9 @@ class StoreLocationBanner extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: context.isDarkMode ? AppColors.darkOutline : AppColors.sand,
+              color: context.isDarkMode
+                  ? AppColors.darkOutline
+                  : AppColors.sand,
             ),
           ),
           child: Row(
@@ -215,9 +219,8 @@ class StoreLocationBanner extends StatelessWidget {
                   children: [
                     Text(
                       s.t('visitOurStore'),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -238,7 +241,9 @@ class StoreLocationBanner extends StatelessWidget {
                 Directionality.of(context) == TextDirection.rtl
                     ? Icons.chevron_left_rounded
                     : Icons.chevron_right_rounded,
-                color: AppColors.muted,
+                color: context.isDarkMode
+                    ? AppColors.darkMuted
+                    : AppColors.muted,
               ),
             ],
           ),
@@ -313,11 +318,7 @@ class _PanelBackdrop extends StatelessWidget {
               end: Alignment.bottomCenter,
               // Only a whisper of shading: the badge carries its own
               // background, so the photo is not dimmed by a heavy overlay.
-              colors: [
-                Color(0x1F000000),
-                Color(0x00000000),
-                Color(0x29000000),
-              ],
+              colors: [Color(0x1F000000), Color(0x00000000), Color(0x29000000)],
               stops: [0, 0.5, 1],
             ),
           ),
@@ -372,10 +373,8 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Text(
       value,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        fontWeight: FontWeight.w600,
-        height: 1.5,
-      ),
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(fontWeight: FontWeight.w600, height: 1.5),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -409,7 +408,10 @@ class _DetailRow extends StatelessWidget {
                 // The digits stay LTR while the block keeps the parent's
                 // start edge, so the value sits under its own label.
                 ltrValue
-                    ? Directionality(textDirection: TextDirection.ltr, child: text)
+                    ? Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: text,
+                      )
                     : text,
               ],
             ),
