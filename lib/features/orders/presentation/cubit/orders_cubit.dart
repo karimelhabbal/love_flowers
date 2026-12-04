@@ -15,6 +15,12 @@ class OrdersCubit extends Cubit<OrdersState> {
 
   void startNewCheckoutAttempt() => _checkoutKey = null;
 
+  /// Drops the previous account's orders when the signed-in user changes.
+  void reset() {
+    _checkoutKey = null;
+    if (!isClosed) emit(const OrdersState());
+  }
+
   Future<void> load() async {
     emit(state.copyWith(status: OrdersStatus.loading, clearMessage: true));
     final result = await _repository.getOrders();

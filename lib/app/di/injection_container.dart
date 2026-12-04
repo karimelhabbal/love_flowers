@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,6 +51,19 @@ import '../theme/theme_cubit.dart';
 
 final GetIt sl = GetIt.instance;
 
+/// Clears every in-memory store that belongs to the previous account.
+/// AuthCubit invokes this when the signed-in identity changes, so a second
+/// person on the same device cannot see the first person's private data.
+void resetUserScopedState() {
+  if (sl.isRegistered<CartCubit>()) sl<CartCubit>().reset();
+  if (sl.isRegistered<FavoritesCubit>()) sl<FavoritesCubit>().reset();
+  if (sl.isRegistered<OrdersCubit>()) sl<OrdersCubit>().reset();
+  if (sl.isRegistered<AdminCubit>()) sl<AdminCubit>().reset();
+  if (sl.isRegistered<NotificationsCubit>()) {
+    unawaited(sl<NotificationsCubit>().reset());
+  }
+}
+
 Future<void> initDependencies() async {
   final preferences = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(preferences);
@@ -89,6 +104,7 @@ Future<void> initDependencies() async {
   if (supabaseClient != null) {
     sl.registerLazySingleton(
       () => FcmService(supabaseClient, sl<AppRouter>()),
+      dispose: (service) => service.dispose(),
     );
   }
 
@@ -109,7 +125,10 @@ void _registerAuth() {
       },
     ),
   );
-  sl.registerLazySingleton(() => AuthCubit(sl<AuthRepository>()));
+  sl.registerLazySingleton(
+    () =>
+        AuthCubit(sl<AuthRepository>(), onAccountChanged: resetUserScopedState),
+  );
 }
 
 void _registerCatalog() {

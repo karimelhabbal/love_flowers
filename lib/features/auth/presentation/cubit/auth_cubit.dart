@@ -8,22 +8,25 @@ import '../../domain/repositories/auth_repository.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit(this._repository) : super(const AuthState()) {
+  AuthCubit(this._repository, {this._onAccountChanged})
+    : super(const AuthState()) {
     _subscription = _repository.authStateChanges.listen(_onAuthChanged);
     // The recovery deep link can be exchanged by Supabase before the app widget
     // subscribes to its own stream. Remember it here, at composition time, so
     // the router can still open the reset screen after the first frame.
-    _recoverySubscription = _repository.passwordRecoveryEvents.listen(
-      (recovering) {
-        if (recovering) sawPasswordRecovery = true;
-      },
-    );
+    _recoverySubscription = _repository.passwordRecoveryEvents.listen((
+      recovering,
+    ) {
+      if (recovering) sawPasswordRecovery = true;
+    });
   }
 
   final AuthRepository _repository;
+  final void Function()? _onAccountChanged;
   StreamSubscription<AppUser?>? _subscription;
   StreamSubscription<bool>? _recoverySubscription;
   bool _started = false;
+  String? _knownUserId;
 
   /// True once a password-recovery session has been observed.
   bool sawPasswordRecovery = false;
@@ -35,18 +38,39 @@ class AuthCubit extends Cubit<AuthState> {
     await refreshProfile();
   }
 
+  void _clearPreviousAccount() {
+    if (_knownUserId == null) return;
+    _knownUserId = null;
+    sawPasswordRecovery = false;
+    _onAccountChanged?.call();
+  }
+
   void _onAuthChanged(AppUser? user) {
     if (isClosed) return;
+    // A different account (including sign-out) must not inherit the previous
+    // user's cart, favorites, orders, notifications or admin data in memory.
+    if (user?.id != _knownUserId) _clearPreviousAccount();
     if (user == null) {
       emit(const AuthState(status: AuthStatus.unauthenticated));
       return;
     }
+    _knownUserId = user.id;
     // Supabase also emits on token refresh. Do not replace a resolved profile
-    // with metadata-only user data (which would briefly drop admin role).
+    // with metadata-only user data (which would briefly drop admin role), but
+    // re-read the authoritative profile so a server-side demotion is honored.
     if (state.status == AuthStatus.authenticated && state.user?.id == user.id) {
+      unawaited(_refreshRoleSilently());
       return;
     }
     unawaited(refreshProfile());
+  }
+
+  Future<void> _refreshRoleSilently() async {
+    final result = await _repository.getProfile();
+    if (isClosed || result.isFailure) return;
+    final profile = result.valueOrNull;
+    if (profile == null || profile.role == state.user?.role) return;
+    emit(AuthState(status: AuthStatus.authenticated, user: profile));
   }
 
   Future<void> refreshProfile() async {
@@ -64,7 +88,10 @@ class AuthCubit extends Cubit<AuthState> {
     final result = await _repository.getProfile();
     if (isClosed) return;
     result.fold<void>(
-      (user) => emit(AuthState(status: AuthStatus.authenticated, user: user)),
+      (user) {
+        _knownUserId = user.id;
+        emit(AuthState(status: AuthStatus.authenticated, user: user));
+      },
       (failure) => _emitFailure(failure, fallbackUser: _repository.currentUser),
     );
   }
@@ -169,6 +196,7 @@ class AuthCubit extends Cubit<AuthState> {
     if (isClosed) return false;
     return profile.fold<Future<bool>>(
       (user) async {
+        _knownUserId = user.id;
         emit(AuthState(status: AuthStatus.authenticated, user: user));
         return true;
       },
@@ -201,6 +229,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> signOut() async {
+    _clearPreviousAccount();
     emit(state.copyWith(status: AuthStatus.loading));
     final result = await _repository.signOut();
     if (isClosed) return;

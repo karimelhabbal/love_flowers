@@ -9,6 +9,15 @@ class CartCubit extends Cubit<CartState> {
 
   final CartRepository _repository;
 
+  /// Rapid taps on "Add to cart" used to queue duplicate server writes.
+  bool _adding = false;
+
+  /// Drops the previous account's cart when the signed-in user changes.
+  void reset() {
+    _adding = false;
+    if (!isClosed) emit(const CartState());
+  }
+
   /// Guests have no server-side cart. Show an empty cart instead of
   /// surfacing the data source's "Not signed in" error as a page failure.
   void showGuestCart() {
@@ -20,9 +29,8 @@ class CartCubit extends Cubit<CartState> {
     final result = await _repository.getCart();
     result.fold(
       (items) => emit(CartState(status: CartStatus.ready, items: items)),
-      (failure) => emit(
-        CartState(status: CartStatus.failure, message: failure.message),
-      ),
+      (failure) =>
+          emit(CartState(status: CartStatus.failure, message: failure.message)),
     );
   }
 
@@ -36,40 +44,47 @@ class CartCubit extends Cubit<CartState> {
     Map<String, int>? flowers,
     Map<String, int>? addons,
   }) async {
-    emit(state.copyWith(status: CartStatus.loading, clearMessage: true));
-    final result = await _repository.addToCart(
-      productId: productId,
-      quantity: quantity,
-      giftMessage: giftMessage,
-      giftWrap: giftWrap,
-      variantId: variantId,
-      optionIds: optionIds,
-      flowers: flowers,
-      addons: addons,
-    );
-    return result.fold<Future<bool>>(
-      (_) async {
-        await load();
-        return state.status == CartStatus.ready;
-      },
-      (failure) async {
-        emit(
-          CartState(status: CartStatus.failure, message: failure.message),
-        );
-        return false;
-      },
-    );
+    if (_adding) return false;
+    _adding = true;
+    try {
+      emit(state.copyWith(status: CartStatus.loading, clearMessage: true));
+      final result = await _repository.addToCart(
+        productId: productId,
+        quantity: quantity,
+        giftMessage: giftMessage,
+        giftWrap: giftWrap,
+        variantId: variantId,
+        optionIds: optionIds,
+        flowers: flowers,
+        addons: addons,
+      );
+      return await result.fold<Future<bool>>(
+        (_) async {
+          await load();
+          return state.status == CartStatus.ready;
+        },
+        (failure) async {
+          emit(CartState(status: CartStatus.failure, message: failure.message));
+          return false;
+        },
+      );
+    } finally {
+      _adding = false;
+    }
   }
 
   Future<void> updateQuantity(String itemId, int quantity) async {
     final previous = state.items;
-    emit(state.copyWith(
-      items: previous
-          .map((item) => item.id == itemId
-              ? item.copyWithQuantity(quantity)
-              : item)
-          .toList(),
-    ));
+    emit(
+      state.copyWith(
+        items: previous
+            .map(
+              (item) =>
+                  item.id == itemId ? item.copyWithQuantity(quantity) : item,
+            )
+            .toList(),
+      ),
+    );
     final result = await _repository.updateItem(
       itemId: itemId,
       quantity: quantity,
@@ -104,9 +119,11 @@ class CartCubit extends Cubit<CartState> {
 
   Future<void> remove(String itemId) async {
     final previous = state.items;
-    emit(state.copyWith(
-      items: previous.where((item) => item.id != itemId).toList(),
-    ));
+    emit(
+      state.copyWith(
+        items: previous.where((item) => item.id != itemId).toList(),
+      ),
+    );
     final result = await _repository.removeItem(itemId);
     result.fold(
       (_) => load(),
@@ -131,16 +148,16 @@ class CartCubit extends Cubit<CartState> {
 
 extension on CartItemEntity {
   CartItemEntity copyWithQuantity(int quantity) => CartItemEntity(
-        id: id,
-        productId: productId,
-        quantity: quantity < 1 ? 1 : quantity,
-      variantId: variantId,
-      variantNameAr: variantNameAr,
-      variantNameEn: variantNameEn,
-      basePrice: basePrice,
-      selections: selections,
-      giftMessage: giftMessage,
-      giftWrap: giftWrap,
-      product: product,
-    );
+    id: id,
+    productId: productId,
+    quantity: quantity < 1 ? 1 : quantity,
+    variantId: variantId,
+    variantNameAr: variantNameAr,
+    variantNameEn: variantNameEn,
+    basePrice: basePrice,
+    selections: selections,
+    giftMessage: giftMessage,
+    giftWrap: giftWrap,
+    product: product,
+  );
 }

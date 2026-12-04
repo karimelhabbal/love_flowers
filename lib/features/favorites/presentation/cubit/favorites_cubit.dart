@@ -8,16 +8,21 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   final FavoritesRepository _repository;
 
+  /// Drops the previous account's favorites when the signed-in user changes.
+  void reset() {
+    if (!isClosed) emit(const FavoritesState());
+  }
+
   Future<void> load() async {
     emit(state.copyWith(status: FavoritesStatus.loading, clearMessage: true));
     final idsResult = await _repository.getFavoriteIds();
     idsResult.fold(
-      (ids) => emit(state.copyWith(
-        status: FavoritesStatus.ready,
-        ids: ids,
-      )),
+      (ids) => emit(state.copyWith(status: FavoritesStatus.ready, ids: ids)),
       (failure) => emit(
-        FavoritesState(status: FavoritesStatus.failure, message: failure.message),
+        FavoritesState(
+          status: FavoritesStatus.failure,
+          message: failure.message,
+        ),
       ),
     );
   }
@@ -26,12 +31,14 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     emit(state.copyWith(status: FavoritesStatus.loading, clearMessage: true));
     final result = await _repository.getFavoriteProducts();
     result.fold(
-      (products) => emit(state.copyWith(
-        status: FavoritesStatus.ready,
-        products: products,
-      )),
+      (products) => emit(
+        state.copyWith(status: FavoritesStatus.ready, products: products),
+      ),
       (failure) => emit(
-        FavoritesState(status: FavoritesStatus.failure, message: failure.message),
+        FavoritesState(
+          status: FavoritesStatus.failure,
+          message: failure.message,
+        ),
       ),
     );
   }

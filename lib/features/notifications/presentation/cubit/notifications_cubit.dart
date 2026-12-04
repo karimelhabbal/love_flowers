@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/utils/error_mapper.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notifications_repository.dart';
 import 'notifications_state.dart';
@@ -49,7 +50,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           emit(
             state.copyWith(
               status: NotificationsStatus.failure,
-              message: error.toString(),
+              message: mapError(error).message,
             ),
           );
         },
@@ -58,10 +59,19 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           status: NotificationsStatus.failure,
-          message: error.toString(),
+          message: mapError(error).message,
         ),
       );
     }
+  }
+
+  /// Clears user-scoped data when the signed-in account changes. Without this,
+  /// a second user on the same device could briefly see the previous user's
+  /// notifications and unread badge.
+  Future<void> reset() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    if (!isClosed) emit(const NotificationsState());
   }
 
   Future<void> load() async {
