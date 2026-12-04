@@ -9,6 +9,7 @@ import '../../../features/catalog/data/datasources/product_columns.dart';
 import '../../../features/catalog/data/datasources/product_row_decorator.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
@@ -338,9 +339,53 @@ class AdminRemoteDataSource {
         .toList();
   }
 
-  Future<List<DeliveryZoneEntity>> getZones() async {
+  /// The branch the dashboard edits as "the shop". Same selection rule as the
+  /// customer app, so both always point at one row.
+  Future<StoreLocation?> getStoreLocation() async {
     await _ensureAdmin();
     final rows = await _db
+        .from('branches')
+        .select(StoreLocation.columns)
+        .eq('is_active', true)
+        .order('created_at');
+    return StoreLocation.fromBranches(
+      rows.map((row) => Map<String, dynamic>.from(row)).toList(),
+    );
+  }
+
+  /// Updates the existing branch row. It never inserts: creating a second
+  /// branch would split inventory and delivery zones.
+  Future<StoreLocation> saveStoreLocation(StoreLocation location) async {
+    await _ensureAdmin();
+    if (location.id.isEmpty) {
+      throw StateError('No branch selected');
+    }
+    final payload = <String, dynamic>{
+      'address': _nullIfEmpty(location.address),
+      'address_en': _nullIfEmpty(location.addressEn),
+      'phone': _nullIfEmpty(location.phone),
+      'map_url': _nullIfEmpty(location.mapUrl),
+      'opening_hours_ar': _nullIfEmpty(location.openingHoursAr),
+      'opening_hours_en': _nullIfEmpty(location.openingHoursEn),
+      'latitude': location.latitude,
+      'longitude': location.longitude,
+    };
+    final row = await _db
+        .from('branches')
+        .update(payload)
+        .eq('id', location.id)
+        .select(StoreLocation.columns)
+        .single();
+    return StoreLocation.fromMap(Map<String, dynamic>.from(row));
+  }
+
+  String? _nullIfEmpty(String value) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  Future<List<DeliveryZoneEntity>> getZones() async {
+    await _ensureAdmin();    final rows = await _db
         .from('delivery_zones')
         .select('*')
         .order('sort_order');

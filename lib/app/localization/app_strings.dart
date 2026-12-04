@@ -1105,5 +1105,52 @@ class AppStrings {
       'تسليم الباقة للمستلم مع بطاقة الإهداء.',
       'Delivered to the recipient with the gift card.',
     ],
+
+    // Store location (customer section + owner editor).
+    'storeLocation': ['موقع المحل', 'Store location'],
+    'visitOurStore': ['زوروا محلنا', 'Visit our store'],
+    'visitOurStoreBody': [
+      'تعالوا تشوفوا الزهور على الطبيعة، أو ابعتوا موقعنا لحد تحبوه.',
+      'Come see the flowers in person, or send our location to someone you love.',
+    ],
+    'storeDirectionsHint': [
+      'الاتجاهات بتفتح تطبيق الخرائط على تليفونك.',
+      "Directions open your phone's maps app.",
+    ],
+    'address': ['العنوان', 'Address'],
+    'openingHours': ['ساعات العمل', 'Opening hours'],
+    'getDirections': ['الاتجاهات', 'Directions'],
+    'callStore': ['اتصال', 'Call'],
+    'shareLocation': ['مشاركة', 'Share'],
+    'storeLocationUnavailable': [
+      'موقع المحل غير متاح',
+      'Store location unavailable',
+    ],
+    'storeLocationUnavailableBody': [
+      'لم يتم إعداد بيانات الفرع بعد.',
+      'The branch details have not been set up yet.',
+    ],
+    'locationUnavailable': [
+      'لا يوجد موقع محفوظ لفتح الاتجاهات',
+      'No saved location to open directions',
+    ],
+    'linkCopied': ['تم نسخ رابط الموقع', 'Location link copied'],
+    'phoneCopied': ['تم نسخ رقم الهاتف', 'Phone number copied'],
+    'locationCopied': ['تم نسخ بيانات المحل', 'Store details copied'],
+    'editStoreLocation': ['تعديل بيانات المحل', 'Edit store details'],
+    'storeLocationSaved': ['تم تحديث بيانات المحل', 'Store details updated'],
+    'storeName': ['اسم المحل', 'Store name'],
+    'latitude': ['خط العرض', 'Latitude'],
+    'longitude': ['خط الطول', 'Longitude'],
+    'mapUrl': ['رابط الخريطة', 'Maps link'],
+    'addressAr': ['العنوان بالعربية', 'Address (Arabic)'],
+    'addressEn': ['العنوان بالإنجليزية', 'Address (English)'],
+    'openingHoursAr': ['ساعات العمل بالعربية', 'Opening hours (Arabic)'],
+    'openingHoursEn': ['ساعات العمل بالإنجليزية', 'Opening hours (English)'],
+    'storeHoursNotSet': [
+      'ساعات العمل لم تُضف بعد',
+      'Opening hours not added yet',
+    ],
+    'viewOnMap': ['عرض على الخريطة', 'View on map'],
   };
 }

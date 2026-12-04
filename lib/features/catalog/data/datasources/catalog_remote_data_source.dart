@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_customization.dart';
+import '../../domain/entities/store_location.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import 'product_columns.dart';
 import 'product_row_decorator.dart';
@@ -134,6 +135,19 @@ class CatalogRemoteDataSource {
         .eq('is_active', true)
         .order('created_at');
     return rows.map((row) => Map<String, dynamic>.from(row)).toList();
+  }
+
+  /// The branch that represents the shop customers can walk into. Selection
+  /// lives on the entity so the owner dashboard resolves the same row.
+  Future<Map<String, dynamic>?> getStoreBranch() async {
+    final rows = await _db
+        .from('branches')
+        .select(StoreLocation.columns)
+        .eq('is_active', true)
+        .order('created_at');
+    return StoreLocation.pickBranch(
+      rows.map((row) => Map<String, dynamic>.from(row)).toList(),
+    );
   }
 
   Future<List<Map<String, dynamic>>> getDeliveryZones(

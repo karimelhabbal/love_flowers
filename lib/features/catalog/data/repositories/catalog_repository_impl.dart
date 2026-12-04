@@ -3,6 +3,7 @@ import '../../../../core/utils/repository_guard.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_customization.dart';
+import '../../domain/entities/store_location.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/catalog_remote_data_source.dart';
 
@@ -52,6 +53,12 @@ class CatalogRepositoryImpl implements CatalogRepository {
   @override
   Future<Result<List<Map<String, dynamic>>>> getBranches() =>
       runSafe(_remote.getBranches);
+
+  @override
+  Future<Result<StoreLocation?>> getStoreLocation() => runSafe(() async {
+    final row = await _remote.getStoreBranch();
+    return row == null ? null : StoreLocation.fromMap(row);
+  });
 
   @override
   Future<Result<List<Map<String, dynamic>>>> getDeliveryZones(String branchId) =>

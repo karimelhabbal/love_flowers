@@ -113,6 +113,7 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadDashboard();
       case 9:
         cubit.loadZones();
+        cubit.loadStoreLocation();
       case 10:
         cubit.loadMedia();
       case 11:
@@ -279,7 +280,10 @@ class _AdminPageState extends State<AdminPage> {
                               orders: state.orders,
                               products: state.products,
                             ),
-                            9 => AdminSettingsView(zones: state.zones),
+                            9 => AdminSettingsView(
+                              zones: state.zones,
+                              storeLocation: state.storeLocation,
+                            ),
                             10 => const AdminMediaView(),
                             _ => const AdminFlowerTypesView(),
                           };

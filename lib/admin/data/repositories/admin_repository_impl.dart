@@ -5,6 +5,7 @@ import '../../../core/utils/repository_guard.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
@@ -188,4 +189,12 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Result<void>> deleteZone(String id) =>
       runSafe(() => _remote.deleteZone(id));
+
+  @override
+  Future<Result<StoreLocation?>> getStoreLocation() =>
+      runSafe(_remote.getStoreLocation);
+
+  @override
+  Future<Result<StoreLocation>> saveStoreLocation(StoreLocation location) =>
+      runSafe(() => _remote.saveStoreLocation(location));
 }

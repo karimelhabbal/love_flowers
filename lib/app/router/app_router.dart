@@ -24,6 +24,7 @@ import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/product_details_page.dart';
 import '../../features/catalog/presentation/pages/product_listing_page.dart';
 import '../../features/catalog/presentation/pages/search_page.dart';
+import '../../features/catalog/presentation/pages/store_location_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/favorites/presentation/pages/favorites_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
@@ -70,6 +71,7 @@ abstract final class AppRoutes {
   static const addresses = '/addresses';
   static const addressForm = '/address-form';
   static const notifications = '/notifications';
+  static const storeLocation = '/store-location';
 
   static const admin = '/admin';
   static const adminProducts = '/admin/products';
@@ -239,6 +241,10 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.notifications,
           builder: (context, state) => const NotificationsPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.storeLocation,
+          builder: (context, state) => const StoreLocationPage(),
         ),
         GoRoute(
           path: '/about',

@@ -8,12 +8,20 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/theme_cubit.dart';
 import '../../../features/auth/presentation/cubit/auth_cubit.dart';
 import '../../../features/auth/presentation/cubit/auth_state.dart';
+import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/address.dart';
+import '../../../core/platform/external_links.dart';
+import 'admin_store_location_editor.dart';
 
 class AdminSettingsView extends StatelessWidget {
-  const AdminSettingsView({super.key, required this.zones});
+  const AdminSettingsView({
+    super.key,
+    required this.zones,
+    this.storeLocation,
+  });
 
   final List<DeliveryZoneEntity> zones;
+  final StoreLocation? storeLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -33,8 +41,10 @@ class AdminSettingsView extends StatelessWidget {
               ?.copyWith(color: AppColors.muted),
         ),
         const SizedBox(height: 16),
+        _StoreLocationSection(location: storeLocation),
+        const SizedBox(height: 14),
         _Section(
-          icon: Icons.storefront_outlined,
+          icon: Icons.receipt_long_outlined,
           title: s.t('storeInformation'),
           children: [
             _InfoRow(label: s.t('appName'), value: s.t('appName')),
@@ -290,6 +300,107 @@ class _StandardLine extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Owner-editable copy of the shop's branch row: address, phone, opening hours,
+/// coordinates and the Google Maps link. Editing reuses the same row the
+/// customer app reads, so a change shows up in both places at once.
+class _StoreLocationSection extends StatelessWidget {
+  const _StoreLocationSection({required this.location});
+
+  final StoreLocation? location;
+
+  Future<void> _edit(BuildContext context) async {
+    final current = location;
+    if (current == null) return;
+    final s = AppStrings.read(context);
+    final saved = await showStoreLocationEditor(context, current);
+    if (saved == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(s.t('storeLocationSaved')),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  Future<void> _openMap(BuildContext context) async {
+    final s = AppStrings.read(context);
+    final uri = location?.placeUri;
+    if (uri == null) return;
+    final opened = await ExternalLinks.open(uri);
+    if (!opened && context.mounted) {
+      await ExternalLinks.copy(uri.toString());
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(s.t('linkCopied')),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final current = location;
+    final address = current?.addressText(s.isArabic) ?? '';
+    final hours = current?.hours(s.isArabic) ?? '';
+    return _Section(
+      icon: Icons.storefront_outlined,
+      title: s.t('storeLocation'),
+      trailing: current == null
+          ? const SizedBox.shrink()
+          : TextButton(
+              onPressed: () => _edit(context),
+              child: Text(s.t('edit')),
+            ),
+      children: [
+        if (current == null)
+          Text(s.t('storeLocationUnavailableBody'))
+        else ...[
+          _InfoRow(
+            label: s.t('storeName'),
+            value: current.name(s.isArabic),
+          ),
+          _InfoRow(
+            label: s.t('address'),
+            value: address.isEmpty ? '—' : address,
+          ),
+          _InfoRow(
+            label: s.t('phone'),
+            value: current.hasPhone ? current.phone : '—',
+          ),
+          _InfoRow(
+            label: s.t('openingHours'),
+            value: hours.isEmpty ? s.t('storeHoursNotSet') : hours,
+          ),
+          if (current.hasCoordinates)
+            _InfoRow(
+              label: '${s.t('latitude')} / ${s.t('longitude')}',
+              value:
+                  '${current.latitude!.toStringAsFixed(5)}, '
+                  '${current.longitude!.toStringAsFixed(5)}',
+            ),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            onPressed: current.placeUri == null
+                ? null
+                : () => _openMap(context),
+            icon: const Icon(Icons.map_outlined, size: 18),
+            label: Text(s.t('viewOnMap')),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(44),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

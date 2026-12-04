@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import '../../domain/entities/cold_storage_log.dart';
@@ -25,6 +26,7 @@ class AdminState extends Equatable {
     this.mediaItems = const [],
     this.flowerTypeOwners = const [],
     this.flowerTypes = const [],
+    this.storeLocation,
     this.stats = const {},
     this.message,
   });
@@ -40,6 +42,7 @@ class AdminState extends Equatable {
   final List<MediaItem> mediaItems;
   final List<MediaOwnerOption> flowerTypeOwners;
   final List<FlowerTypeEntity> flowerTypes;
+  final StoreLocation? storeLocation;
   final Map<String, num> stats;
   final String? message;
 
@@ -58,6 +61,7 @@ class AdminState extends Equatable {
     List<MediaItem>? mediaItems,
     List<MediaOwnerOption>? flowerTypeOwners,
     List<FlowerTypeEntity>? flowerTypes,
+    StoreLocation? storeLocation,
     Map<String, num>? stats,
     String? message,
     bool clearMessage = false,
@@ -74,6 +78,7 @@ class AdminState extends Equatable {
       mediaItems: mediaItems ?? this.mediaItems,
       flowerTypeOwners: flowerTypeOwners ?? this.flowerTypeOwners,
       flowerTypes: flowerTypes ?? this.flowerTypes,
+      storeLocation: storeLocation ?? this.storeLocation,
       stats: stats ?? this.stats,
       message: clearMessage ? null : (message ?? this.message),
     );
@@ -92,6 +97,7 @@ class AdminState extends Equatable {
     mediaItems,
     flowerTypeOwners,
     flowerTypes,
+    storeLocation,
     stats,
     message,
   ];

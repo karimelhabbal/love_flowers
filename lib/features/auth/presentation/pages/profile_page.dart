@@ -184,6 +184,11 @@ class _ProfileView extends StatelessWidget {
                                 onTap: () => context.push('/notifications'),
                               ),
                               _SettingTile(
+                                icon: Icons.storefront_outlined,
+                                label: s.t('storeLocation'),
+                                onTap: () => context.push('/store-location'),
+                              ),
+                              _SettingTile(
                                 icon: Icons.eco_outlined,
                                 label: s.t('careGuarantee'),
                                 onTap: () => _showInfo(

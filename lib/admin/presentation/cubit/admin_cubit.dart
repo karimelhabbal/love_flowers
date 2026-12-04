@@ -8,6 +8,7 @@ import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/order.dart';
 import 'admin_state.dart';
 
@@ -572,6 +573,39 @@ class AdminCubit extends Cubit<AdminState> {
       (failure) async {
         emit(
           state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  /// Loads the shop row the settings tab edits. Failure stays silent: the
+  /// customer app is unaffected and the tab can still show delivery zones.
+  Future<void> loadStoreLocation() async {
+    final result = await _repository.getStoreLocation();
+    result.fold(
+      (location) {
+        if (location != null) {
+          emit(state.copyWith(storeLocation: location, clearMessage: true));
+        }
+      },
+      (failure) => emit(state.copyWith(message: failure.message)),
+    );
+  }
+
+  Future<bool> saveStoreLocation(StoreLocation location) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveStoreLocation(location);
+    return result.fold(
+      (saved) {
+        emit(
+          state.copyWith(status: AdminStatus.ready, storeLocation: saved),
+        );
+        return true;
+      },
+      (failure) {
+        emit(
+          state.copyWith(status: AdminStatus.failure, message: failure.message),
         );
         return false;
       },

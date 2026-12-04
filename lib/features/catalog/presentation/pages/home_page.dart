@@ -23,6 +23,9 @@ import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
+import '../cubit/store_location_cubit.dart';
+import '../cubit/store_location_state.dart';
+import '../widgets/store_location_card.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -35,6 +38,7 @@ class HomePage extends StatelessWidget {
         BlocProvider.value(value: di.sl<FavoritesCubit>()..load()),
         BlocProvider.value(value: di.sl<CartCubit>()..load()),
         BlocProvider.value(value: di.sl<NotificationsCubit>()..subscribe()),
+        BlocProvider.value(value: di.sl<StoreLocationCubit>()..load()),
       ],
       child: const _HomeView(),
     );
@@ -174,6 +178,7 @@ class _HomeView extends StatelessWidget {
                           context.go(_occasionPath(label, state.categories)),
                     ),
                   ),
+                  const _StoreLocationEntry(),
                 ],
               ),
             );
@@ -798,6 +803,32 @@ class _OccasionsGrid extends StatelessWidget {
               ),
             );
           }).toList(),
+        );
+      },
+    );
+  }
+}
+
+/// Compact "visit us" entry at the end of the feed. It stays hidden until the
+/// branch row actually has a location, so the home page never shows an empty
+/// promise.
+class _StoreLocationEntry extends StatelessWidget {
+  const _StoreLocationEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<StoreLocationCubit, StoreLocationState>(
+      builder: (context, state) {
+        final location = state.location;
+        if (state.status != StoreLocationStatus.ready || location == null) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+          child: StoreLocationBanner(
+            location: location,
+            onTap: () => context.push(AppRoutes.storeLocation),
+          ),
         );
       },
     );

@@ -2,6 +2,7 @@ import '../../../../core/error/result.dart';
 import '../entities/category.dart';
 import '../entities/product.dart';
 import '../entities/product_customization.dart';
+import '../entities/store_location.dart';
 
 enum ProductSort { featured, newest, priceAsc, priceDesc, rating }
 
@@ -26,6 +27,9 @@ abstract interface class CatalogRepository {
   Future<Result<ProductCustomizationEntity>> getCustomization(String productId);
 
   Future<Result<List<Map<String, dynamic>>>> getBranches();
+
+  /// The shop's physical location, or `null` when no branch is configured.
+  Future<Result<StoreLocation?>> getStoreLocation();
 
   Future<Result<List<Map<String, dynamic>>>> getDeliveryZones(String branchId);
 }

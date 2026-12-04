@@ -23,6 +23,7 @@ import '../../features/catalog/data/datasources/catalog_remote_data_source.dart'
 import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
 import '../../features/catalog/domain/repositories/catalog_repository.dart';
 import '../../features/catalog/presentation/cubit/home_cubit.dart';
+import '../../features/catalog/presentation/cubit/store_location_cubit.dart';
 import '../../features/catalog/presentation/cubit/product_details_cubit.dart';
 import '../../features/catalog/presentation/cubit/product_listing_cubit.dart';
 import '../../features/favorites/data/datasources/favorites_remote_data_source.dart';
@@ -122,6 +123,7 @@ void _registerCatalog() {
     () => CatalogRepositoryImpl(sl<CatalogRemoteDataSource>()),
   );
   sl.registerFactory(() => HomeCubit(sl<CatalogRepository>()));
+  sl.registerFactory(() => StoreLocationCubit(sl<CatalogRepository>()));
   sl.registerFactory(() => ProductListingCubit(sl<CatalogRepository>()));
   sl.registerFactory(() => ProductDetailsCubit(sl<CatalogRepository>()));
 }

@@ -2,6 +2,7 @@ import '../../../core/error/result.dart';
 import '../../../features/auth/domain/entities/app_user.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/catalog/domain/entities/product.dart';
+import '../../../features/catalog/domain/entities/store_location.dart';
 import '../../../features/orders/domain/entities/address.dart';
 import '../../../features/orders/domain/entities/order.dart';
 
@@ -103,4 +104,8 @@ abstract interface class AdminRepository {
   Future<Result<DeliveryZoneEntity>> saveZone(DeliveryZoneEntity zone);
 
   Future<Result<void>> deleteZone(String id);
+
+  Future<Result<StoreLocation?>> getStoreLocation();
+
+  Future<Result<StoreLocation>> saveStoreLocation(StoreLocation location);
 }
