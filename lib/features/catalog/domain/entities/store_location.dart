@@ -137,7 +137,8 @@ class StoreLocation extends Equatable {
       name(isArabic),
       if (addressText(isArabic).isNotEmpty) addressText(isArabic),
       if (hours(isArabic).isNotEmpty) hours(isArabic),
-      if (hasPhone) phone,
+      // A leading LRM keeps "+20..." from being reordered by an RTL paragraph.
+      if (hasPhone) '\u200E$phone',
       if (placeUri != null) placeUri.toString(),
     ];
     return lines.join('\n');

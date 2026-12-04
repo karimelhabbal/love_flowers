@@ -30,12 +30,30 @@ class StoreLocationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _PlacePanel(location: location),
+          const _PlacePanel(),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  location.name(s.isArabic),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                // `city` is stored in Arabic only, so it is shown in the
+                // Arabic card; the English card relies on address_en, which
+                // already names the town.
+                if (s.isArabic && location.city.trim().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      location.city,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                const SizedBox(height: 14),
                 if (address.isNotEmpty)
                   _DetailRow(
                     icon: Icons.location_on_outlined,
@@ -231,123 +249,36 @@ class StoreLocationBanner extends StatelessWidget {
 }
 
 class _PlacePanel extends StatelessWidget {
-  const _PlacePanel({required this.location});
-
-  final StoreLocation location;
+  const _PlacePanel();
 
   @override
   Widget build(BuildContext context) {
-    final s = AppStrings.of(context);
-    final coordinates = location.hasCoordinates
-        ? '${location.latitude!.toStringAsFixed(5)}, '
-              '${location.longitude!.toStringAsFixed(5)}'
-        : null;
     return SizedBox(
-      height: 152,
+      height: 150,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.primaryContainer, AppColors.forestDeep],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          const _PanelBackdrop(),
+          // The name lives in the card body, so the photo stays uncluttered;
+          // the badge only marks it as the shop's place.
+          PositionedDirectional(
+            top: 14,
+            start: 14,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.forestDeep.withValues(alpha: 0.55),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.white.withValues(alpha: 0.55),
+                ),
               ),
-            ),
-          ),
-          CustomPaint(
-            painter: _MapBackdropPainter(
-              lineColor: AppColors.white.withValues(alpha: 0.10),
-              roadColor: AppColors.white.withValues(alpha: 0.16),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.white.withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.location_on_rounded,
-                        color: AppColors.white,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            location.name(s.isArabic),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(
-                                  color: AppColors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                          if (location.city.trim().isNotEmpty)
-                            Text(
-                              location.city,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: AppColors.white.withValues(
-                                      alpha: 0.75,
-                                    ),
-                                  ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.public_rounded,
-                      size: 14,
-                      color: AppColors.gold,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      // The Align keeps the pair against the globe icon on the
-                      // page's start edge; the inner Directionality only stops
-                      // the RTL paragraph from printing longitude first.
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            // No coordinates yet: show the city rather than a
-                            // label that promises data the branch does not have.
-                            coordinates ?? location.city,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: AppColors.white.withValues(alpha: 0.75),
-                                  letterSpacing: 0.4,
-                                ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              child: const Icon(
+                Icons.location_on_rounded,
+                color: AppColors.white,
+                size: 20,
+              ),
             ),
           ),
         ],
@@ -356,45 +287,72 @@ class _PlacePanel extends StatelessWidget {
   }
 }
 
-/// Decorative only: a soft street grid so the panel reads as a place, without
-/// pretending to be a live map (the app ships no maps SDK).
-class _MapBackdropPainter extends CustomPainter {
-  const _MapBackdropPainter({required this.lineColor, required this.roadColor});
+/// The shop's own storefront photo, with a light scrim so the location badge
+/// reads on any exposure. The painted grid is the fallback when the asset
+/// cannot be decoded.
+class _PanelBackdrop extends StatelessWidget {
+  const _PanelBackdrop();
 
-  final Color lineColor;
-  final Color roadColor;
+  static const _asset = 'assets/images/store_front.jpg';
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final grid = Paint()
-      ..color = lineColor
-      ..strokeWidth = 1;
-    for (double x = -size.height; x < size.width; x += 30) {
-      canvas.drawLine(Offset(x, 0), Offset(x + size.height, size.height), grid);
-    }
-    for (double y = 0; y < size.height; y += 30) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-
-    final road = Paint()
-      ..color = roadColor
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-      Offset(-10, size.height * 0.78),
-      Offset(size.width + 10, size.height * 0.62),
-      road,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.22, -10),
-      Offset(size.width * 0.34, size.height + 10),
-      road,
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          _asset,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          errorBuilder: (context, error, stack) => const _PaintedBackdrop(),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              // Only a whisper of shading: the badge carries its own
+              // background, so the photo is not dimmed by a heavy overlay.
+              colors: [
+                Color(0x1F000000),
+                Color(0x00000000),
+                Color(0x29000000),
+              ],
+              stops: [0, 0.5, 1],
+            ),
+          ),
+        ),
+      ],
     );
   }
+}
+
+class _PaintedBackdrop extends StatelessWidget {
+  const _PaintedBackdrop();
 
   @override
-  bool shouldRepaint(_MapBackdropPainter oldDelegate) =>
-      oldDelegate.lineColor != lineColor || oldDelegate.roadColor != roadColor;
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [AppColors.primaryContainer, AppColors.forestDeep],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+        CustomPaint(
+          painter: _MapBackdropPainter(
+            lineColor: AppColors.white.withValues(alpha: 0.10),
+            roadColor: AppColors.white.withValues(alpha: 0.16),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _DetailRow extends StatelessWidget {
@@ -460,4 +418,45 @@ class _DetailRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Decorative street grid for the fallback panel. The photo is the normal
+/// case; this only appears if the asset cannot be decoded.
+class _MapBackdropPainter extends CustomPainter {
+  const _MapBackdropPainter({required this.lineColor, required this.roadColor});
+
+  final Color lineColor;
+  final Color roadColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = Paint()
+      ..color = lineColor
+      ..strokeWidth = 1;
+    for (double x = -size.height; x < size.width; x += 30) {
+      canvas.drawLine(Offset(x, 0), Offset(x + size.height, size.height), grid);
+    }
+    for (double y = 0; y < size.height; y += 30) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+
+    final road = Paint()
+      ..color = roadColor
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(-10, size.height * 0.78),
+      Offset(size.width + 10, size.height * 0.62),
+      road,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.22, -10),
+      Offset(size.width * 0.34, size.height + 10),
+      road,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MapBackdropPainter oldDelegate) =>
+      oldDelegate.lineColor != lineColor || oldDelegate.roadColor != roadColor;
 }
