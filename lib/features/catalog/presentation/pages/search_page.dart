@@ -691,7 +691,7 @@ class _FilterSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.forest),
+        Icon(icon, size: 20, color: context.accentText),
         const SizedBox(width: 8),
         Expanded(
           child: Text(title, style: Theme.of(context).textTheme.titleMedium),

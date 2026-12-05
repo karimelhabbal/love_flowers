@@ -133,7 +133,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   s.t('resetPasswordSubtitle'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.muted,
+                        color: context.mutedText,
                       ),
                 ),
                 const SizedBox(height: 36),

@@ -108,7 +108,7 @@ class _SplashPageState extends State<SplashPage>
                     s.t('tagline'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(color: AppColors.muted),
+                        ?.copyWith(color: context.mutedText),
                   ),
                   const SizedBox(height: 20),
                   Wrap(

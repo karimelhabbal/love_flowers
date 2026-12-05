@@ -145,7 +145,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                           Text(
                             s.t('sortNewest'),
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: AppColors.muted),
+                                ?.copyWith(color: context.mutedText),
                           ),
                         ],
                       ),
@@ -227,7 +227,7 @@ class _FavoritesHeader extends StatelessWidget {
                       Text(
                         '($count)',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.muted),
+                            ?.copyWith(color: context.mutedText),
                       ),
                   ],
                 ),
@@ -236,7 +236,7 @@ class _FavoritesHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                      ?.copyWith(color: context.mutedText),
                 ),
               ],
             ),
@@ -342,10 +342,10 @@ class _EmptyFavorites extends StatelessWidget {
               color: AppColors.secondaryContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.favorite_border_rounded,
               size: 44,
-              color: AppColors.forest,
+              color: context.accentText,
             ),
           ),
           const SizedBox(height: 20),
@@ -359,7 +359,7 @@ class _EmptyFavorites extends StatelessWidget {
             s.t('emptyFavoritesSubtitle'),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.muted),
+                ?.copyWith(color: context.mutedText),
           ),
           const SizedBox(height: 20),
           FilledButton.icon(

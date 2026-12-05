@@ -104,7 +104,7 @@ class AdminMetricCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Icon(icon, color: alert ? AppColors.danger : AppColors.forest),
+              Icon(icon, color: alert ? AppColors.danger : context.accentText),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -130,7 +130,11 @@ class ColdStorageSopCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return Card(
-      color: AppColors.secondaryContainer.withValues(alpha: 0.36),
+      // Keep the approved green tint but light enough (light mode) and dark
+      // enough (dark mode) for muted captions to stay at WCAG AA.
+      color: AppColors.secondaryContainer.withValues(
+        alpha: context.isDarkMode ? 0.22 : 0.26,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Wrap(
@@ -189,7 +193,7 @@ class _SopFact extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 20, color: AppColors.forest),
+        Icon(icon, size: 20, color: context.accentText),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

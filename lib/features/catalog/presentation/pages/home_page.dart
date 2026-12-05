@@ -369,7 +369,7 @@ class _SearchRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: AppColors.muted),
+                            ?.copyWith(color: context.mutedText),
                       ),
                     ),
                     const Icon(

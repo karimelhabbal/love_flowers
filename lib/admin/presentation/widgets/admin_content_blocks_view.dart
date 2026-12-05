@@ -467,9 +467,9 @@ class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
                         if (!block.isActive)
                           Text(
                             s.t('inactive'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
-                              color: AppColors.muted,
+                              color: context.mutedText,
                             ),
                           ),
                         IconButton(

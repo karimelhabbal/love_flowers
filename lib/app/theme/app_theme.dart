@@ -13,7 +13,9 @@ abstract final class AppColors {
   static const Color white = Color(0xFFFFFFFF);
   static const Color blush = Color(0xFFFCDBD8);
   static const Color sand = Color(0xFFE4E2DD);
-  static const Color muted = Color(0xFF737973);
+  // Darkened from #737973 to reach WCAG AA (4.5:1) on cream, white and
+  // surfaceLow; the original shade only reached 4.02:1 on surfaceLow.
+  static const Color muted = Color(0xFF6B716B);
   static const Color star = Color(0xFFD9822B);
   static const Color danger = Color(0xFFBA1A1A);
   static const Color success = Color(0xFF4B7A58);
@@ -128,11 +130,15 @@ class AppTheme {
           color: AppColors.ink,
         ),
         bodySmall: _body.copyWith(fontSize: 12, color: AppColors.muted),
+        // labelLarge is used for ordinary labels on cards and tiles, not only
+        // on primary buttons. `onPrimary` is white here and produced
+        // unreadable text (1.11:1) on light surfaces. Buttons set their own
+        // foreground color through their themes.
         labelLarge: _body.copyWith(
           fontSize: 14,
           height: 1.43,
           fontWeight: FontWeight.w600,
-          color: scheme.onPrimary,
+          color: AppColors.ink,
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -320,7 +326,7 @@ class AppTheme {
           fontSize: 14,
           height: 1.43,
           fontWeight: FontWeight.w600,
-          color: scheme.onPrimary,
+          color: AppColors.darkText,
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -450,4 +456,22 @@ extension AppSurfaceColors on BuildContext {
   Color get chromeShadow => isDarkMode
       ? Colors.black.withValues(alpha: 0.45)
       : AppColors.ink.withValues(alpha: 0.08);
+}
+
+/// Theme-aware foregrounds for the few places that sit on a neutral surface
+/// instead of a branded dark panel. Using the raw light tokens there made
+/// secondary text unreadable in dark mode.
+extension AppContrastColors on BuildContext {
+  Color get mutedText =>
+      isDarkMode ? AppColors.darkMuted : AppColors.muted;
+
+  Color get primaryText =>
+      isDarkMode ? AppColors.darkText : AppColors.ink;
+
+  Color get accentText =>
+      isDarkMode ? AppColors.darkSage : AppColors.forestDark;
+
+  /// Background used for quiet tiled surfaces (quick actions, chips).
+  Color get subtleSurface =>
+      isDarkMode ? AppColors.darkSurface : AppColors.surfaceLow;
 }

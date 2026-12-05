@@ -409,9 +409,11 @@ class _OrdersVolumeCard extends StatelessWidget {
               child: CustomPaint(
                 painter: _OrdersVolumePainter(
                   values: _values(),
-                  lineColor: AppColors.forest,
-                  fillColor: AppColors.forest.withValues(alpha: 0.12),
-                  gridColor: AppColors.sand,
+                  lineColor: context.accentText,
+                  fillColor: context.accentText.withValues(alpha: 0.14),
+                  gridColor: context.isDarkMode
+                      ? AppColors.darkOutline
+                      : AppColors.sand,
                 ),
                 child: const SizedBox.expand(),
               ),
@@ -528,7 +530,7 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceLow,
+      color: context.subtleSurface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -538,9 +540,14 @@ class _QuickAction extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: AppColors.forest),
+              Icon(icon, size: 18, color: context.accentText),
               const SizedBox(width: 8),
-              Text(label, style: Theme.of(context).textTheme.labelLarge),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: context.primaryText,
+                ),
+              ),
             ],
           ),
         ),
@@ -571,7 +578,7 @@ class _WorkstationCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                const Icon(Icons.content_cut_rounded, color: AppColors.forest),
+                Icon(Icons.content_cut_rounded, color: context.accentText),
               ],
             ),
             const SizedBox(height: 12),

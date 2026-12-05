@@ -158,7 +158,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             Text(
               s.t('step3of3'),
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.muted, fontSize: 10),
+                  ?.copyWith(color: context.mutedText, fontSize: 10),
             ),
           ],
         ),
@@ -319,7 +319,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   ? s.t('cashOnlyNotice')
                                   : _settings.codNote(s.isArabic),
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: AppColors.muted),
+                                  ?.copyWith(color: context.mutedText),
                             ),
                             const SizedBox(height: 12),
                             _ColdChainNote(),
@@ -333,7 +333,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                         trailing: Text(
                           s.t('notesMaxChars'),
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: 10, color: AppColors.muted),
+                              ?.copyWith(fontSize: 10, color: context.mutedText),
                         ),
                         child: TextField(
                           controller: _instructions,
@@ -566,7 +566,7 @@ class _CheckoutSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.forest),
+                Icon(icon, size: 18, color: context.accentText),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -613,10 +613,10 @@ class _AddressCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.home_outlined,
                         size: 17,
-                        color: AppColors.forest,
+                        color: context.accentText,
                       ),
                       const SizedBox(width: 6),
                       Flexible(

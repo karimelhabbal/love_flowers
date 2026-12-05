@@ -72,7 +72,7 @@ class AdminReportsView extends StatelessWidget {
         Text(
           s.t('reportsSubtitle'),
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: AppColors.muted),
+              ?.copyWith(color: context.mutedText),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -226,7 +226,7 @@ class _Metric extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Icon(icon, color: alert ? AppColors.danger : AppColors.forest),
+              Icon(icon, color: alert ? AppColors.danger : context.accentText),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

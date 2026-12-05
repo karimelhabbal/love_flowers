@@ -293,13 +293,15 @@ class _StatusPill extends StatelessWidget {
       avatar: Icon(
         selected ? Icons.mail_outline_rounded : Icons.check_circle_outline,
         size: 16,
-        color: selected ? AppColors.white : AppColors.muted,
+        color: selected ? AppColors.white : context.mutedText,
       ),
       label: Text(label),
       backgroundColor: selected
           ? AppColors.forest
           : Theme.of(context).colorScheme.surface,
-      labelStyle: TextStyle(color: selected ? AppColors.white : AppColors.ink),
+      labelStyle: TextStyle(
+        color: selected ? AppColors.white : context.primaryText,
+      ),
       side: BorderSide.none,
     );
   }

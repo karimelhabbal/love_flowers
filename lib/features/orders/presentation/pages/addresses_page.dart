@@ -103,7 +103,7 @@ class _AddressesPageState extends State<AddressesPage> {
                   Text(
                     '(${state.addresses.length})',
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                        ?.copyWith(color: context.mutedText),
                   ),
                 ],
               ),
@@ -332,7 +332,7 @@ class _AddressCard extends StatelessWidget {
                   Text(
                     s.money(zone!.fee),
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.forest,
+                      color: context.accentText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -358,7 +358,7 @@ class _AddressCard extends StatelessWidget {
                     child: Text(
                       address.notes,
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.muted),
+                          ?.copyWith(color: context.mutedText),
                     ),
                   ),
                 ],
@@ -375,7 +375,7 @@ class _AddressCard extends StatelessWidget {
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                     size: 18,
-                    color: AppColors.forest,
+                    color: context.accentText,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -770,7 +770,7 @@ class _FormSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.forest),
+                Icon(icon, size: 18, color: context.accentText),
                 const SizedBox(width: 8),
                 Text(title, style: Theme.of(context).textTheme.titleMedium),
               ],

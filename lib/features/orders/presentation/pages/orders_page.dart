@@ -195,7 +195,7 @@ class _OrderCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.muted),
+                          ?.copyWith(color: context.mutedText),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -210,7 +210,7 @@ class _OrderCard extends StatelessWidget {
                           .add_jm()
                           .format(order.createdAt!.toLocal()),
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.muted),
+                    ?.copyWith(color: context.mutedText),
               ),
               const Divider(height: 18),
               Row(
@@ -251,7 +251,7 @@ class _OrderCard extends StatelessWidget {
                         Text(
                           '${order.items.length} ${s.t('items')}',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                              ?.copyWith(color: context.mutedText),
                         ),
                       ],
                     ),
@@ -270,7 +270,7 @@ class _OrderCard extends StatelessWidget {
                       Text(
                         s.t('includesTax'),
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(fontSize: 9, color: AppColors.muted),
+                            ?.copyWith(fontSize: 9, color: context.mutedText),
                       ),
                     ],
                   ),

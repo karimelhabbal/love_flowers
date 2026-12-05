@@ -88,7 +88,7 @@ class _CategoriesView extends StatelessWidget {
                   Text(
                     s.t('curatedBoutique'),
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                        ?.copyWith(color: context.mutedText),
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -187,7 +187,7 @@ class _CategoriesView extends StatelessWidget {
                     s.t('categoryFootnote'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                        ?.copyWith(color: context.mutedText),
                   ),
                 ],
               ),
@@ -545,7 +545,7 @@ class _PairingCard extends StatelessWidget {
               Icon(
                 DirectionalIcons.forward(context),
                 size: 18,
-                color: AppColors.muted,
+                color: context.mutedText,
               ),
             ],
           ),

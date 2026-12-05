@@ -35,7 +35,7 @@ class AdminSettingsView extends StatelessWidget {
         Text(
           s.t('storePreferences'),
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: AppColors.muted),
+              ?.copyWith(color: context.mutedText),
         ),
         const SizedBox(height: 16),
         _StoreLocationSection(location: storeLocation),
@@ -177,7 +177,7 @@ class _Section extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.forest),
+                Icon(icon, size: 18, color: context.accentText),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -213,7 +213,7 @@ class _InfoRow extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.muted),
+                  ?.copyWith(color: context.mutedText),
             ),
           ),
           Text(
@@ -255,7 +255,7 @@ class _ActionRow extends StatelessWidget {
             Text(
               value,
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.muted),
+                  ?.copyWith(color: context.mutedText),
             ),
             const SizedBox(width: 6),
             Icon(
@@ -289,7 +289,7 @@ class _StandardLine extends StatelessWidget {
               color: AppColors.surfaceLow,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: AppColors.forest),
+            child: Icon(icon, size: 16, color: context.accentText),
           ),
           const SizedBox(width: 10),
           Expanded(

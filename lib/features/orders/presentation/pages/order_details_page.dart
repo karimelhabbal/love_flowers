@@ -190,7 +190,7 @@ class _OrderReferenceCard extends StatelessWidget {
                       Text(
                         s.t('orderReference'),
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.muted),
+                            ?.copyWith(color: context.mutedText),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -347,10 +347,10 @@ class _ProgressCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.psychology_alt_outlined,
                   size: 18,
-                  color: AppColors.forest,
+                  color: context.accentText,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -362,7 +362,7 @@ class _ProgressCard extends StatelessWidget {
                 Text(
                   '${s.t('stageWord')} ${current + 1} ${s.t('ofWord')} 6',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                      ?.copyWith(color: context.mutedText),
                 ),
               ],
             ),
@@ -472,7 +472,7 @@ class _StageRow extends StatelessWidget {
                         Text(
                           time,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                              ?.copyWith(color: context.mutedText),
                         ),
                     ],
                   ),
@@ -480,7 +480,7 @@ class _StageRow extends StatelessWidget {
                   Text(
                     description,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: done ? AppColors.muted : AppColors.muted,
+                      color: done ? context.mutedText : context.mutedText,
                     ),
                   ),
                 ],
@@ -510,10 +510,10 @@ class _ItemsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.local_florist_outlined,
                   size: 18,
-                  color: AppColors.forest,
+                  color: context.accentText,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -561,7 +561,7 @@ class _ItemsCard extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: AppColors.muted),
+                                  ?.copyWith(color: context.mutedText),
                             ),
                           if (item.giftMessage.isNotEmpty)
                             Padding(
@@ -643,10 +643,10 @@ class _DeliveryCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.location_on_outlined,
                   size: 18,
-                  color: AppColors.forest,
+                  color: context.accentText,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -715,7 +715,7 @@ class _DetailLine extends StatelessWidget {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                      ?.copyWith(color: context.mutedText),
                 ),
                 Text(body, style: Theme.of(context).textTheme.bodyMedium),
               ],

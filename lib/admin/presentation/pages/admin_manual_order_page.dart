@@ -426,7 +426,7 @@ class _AdminManualOrderPageState extends State<AdminManualOrderPage> {
                       Text(
                         s.money(_estimate(state)),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppColors.forest,
+                          color: context.accentText,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -515,7 +515,7 @@ class _Section extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.forest),
+                Icon(icon, size: 18, color: context.accentText),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -610,7 +610,7 @@ class _ProductRow extends StatelessWidget {
                 Text(
                   '${s.money(product.effectivePrice)} · ${s.t('availableStock')}: ${product.stock}',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted, fontSize: 10),
+                      ?.copyWith(color: context.mutedText, fontSize: 10),
                 ),
               ],
             ),

@@ -463,7 +463,7 @@ class _AdminMediaViewState extends State<AdminMediaView> {
                       Text(
                         s.t('manageImages'),
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.muted),
+                            ?.copyWith(color: context.mutedText),
                       ),
                     ],
                   );
@@ -657,7 +657,7 @@ class _AdminMediaViewState extends State<AdminMediaView> {
                                               .bodySmall
                                               ?.copyWith(
                                                 fontSize: 10,
-                                                color: AppColors.muted,
+                                                color: context.mutedText,
                                               ),
                                         ),
                                         const Spacer(),

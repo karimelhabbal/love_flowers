@@ -355,9 +355,9 @@ class _AdminFlowerTypesViewState extends State<AdminFlowerTypesView> {
                             padding: const EdgeInsetsDirectional.only(end: 4),
                             child: Text(
                               s.t('inactive'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.muted,
+                                color: context.mutedText,
                               ),
                             ),
                           ),

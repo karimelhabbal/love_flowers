@@ -37,7 +37,7 @@ class AccountIssuePage extends StatelessWidget {
                     s.t('authAccountIssueBody'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.muted,
+                          color: context.mutedText,
                         ),
                   ),
                   const SizedBox(height: 28),

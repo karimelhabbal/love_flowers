@@ -31,7 +31,9 @@ void main() {
     expect(AppColors.cream, const Color(0xFFFBF9F4));
     expect(AppColors.surfaceLow, const Color(0xFFF5F3EE));
     expect(AppColors.ink, const Color(0xFF1B1C19));
-    expect(AppColors.muted, const Color(0xFF737973));
+    // Darkened from the original #737973 so secondary text reaches WCAG AA
+    // (4.5:1) on cream, white and surfaceLow backgrounds.
+    expect(AppColors.muted, const Color(0xFF6B716B));
     expect(AppColors.sand, const Color(0xFFE4E2DD));
   });
 

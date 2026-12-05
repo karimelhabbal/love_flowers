@@ -145,7 +145,7 @@ class _LoginPageState extends State<LoginPage> {
                       s.t('tagline'),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.muted),
+                          ?.copyWith(color: context.mutedText),
                     ),
                     if (state.status == AuthStatus.emailConfirmationRequired ||
                         GoRouterState.of(context)

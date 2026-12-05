@@ -260,7 +260,7 @@ class _BespokeBuilderViewState extends State<_BespokeBuilderView> {
           child: Text(
             strings.t('bespokeBuilderSubtitle'),
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.muted),
+                ?.copyWith(color: context.mutedText),
           ),
         ),
         Expanded(
@@ -627,12 +627,12 @@ class _SelectedBouquetCard extends StatelessWidget {
                   Text(
                     strings.money(product.effectivePrice),
                     style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(color: AppColors.forest),
+                        ?.copyWith(color: context.accentText),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.check_circle, color: AppColors.forest),
+            Icon(Icons.check_circle, color: context.accentText),
           ],
         ),
       ),
@@ -843,7 +843,7 @@ class _BuilderBottomBar extends StatelessWidget {
                     Text(
                       strings.money(total),
                       style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(color: AppColors.forest),
+                          ?.copyWith(color: context.accentText),
                     ),
                   ],
                 ),

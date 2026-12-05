@@ -78,7 +78,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   s.t('forgotPasswordSubtitle'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.muted),
+                      ?.copyWith(color: context.mutedText),
                 ),
                 const SizedBox(height: 36),
                 AppTextField(

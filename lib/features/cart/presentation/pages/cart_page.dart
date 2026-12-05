@@ -205,7 +205,7 @@ class _CartHeader extends StatelessWidget {
                   Text(
                     '$count ${s.t('cartItemsCount')}',
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                        ?.copyWith(color: context.mutedText),
                   ),
               ],
             ),
@@ -319,10 +319,10 @@ class _CartItemCard extends StatelessWidget {
                           height: 32,
                         ),
                         padding: EdgeInsets.zero,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline_rounded,
                           size: 18,
-                          color: AppColors.muted,
+                          color: context.mutedText,
                         ),
                       ),
                     ],
@@ -353,7 +353,7 @@ class _CartItemCard extends StatelessWidget {
                     Text(
                       item.variantName(s.isArabic),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.muted),
+                          ?.copyWith(color: context.mutedText),
                     ),
                   for (final selection in item.selections.take(3))
                     Padding(
@@ -399,7 +399,7 @@ class _CartItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontStyle: FontStyle.italic,
-                          color: AppColors.muted,
+                          color: context.mutedText,
                         ),
                       ),
                     ),
@@ -418,7 +418,7 @@ class _CartItemCard extends StatelessWidget {
                             s.money(item.lineTotal),
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
-                                  color: AppColors.forest,
+                                  color: context.accentText,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
@@ -428,7 +428,7 @@ class _CartItemCard extends StatelessWidget {
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     fontSize: 10,
-                                    color: AppColors.muted,
+                                    color: context.mutedText,
                                   ),
                             ),
                         ],
@@ -691,10 +691,10 @@ class _EmptyCart extends StatelessWidget {
                 color: AppColors.secondaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.shopping_bag_outlined,
                 size: 44,
-                color: AppColors.forest,
+                color: context.accentText,
               ),
             ),
             const SizedBox(height: 20),
@@ -708,7 +708,7 @@ class _EmptyCart extends StatelessWidget {
               s.t('emptyCartSubtitle'),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.muted),
+                  ?.copyWith(color: context.mutedText),
             ),
             const SizedBox(height: 20),
             FilledButton.icon(

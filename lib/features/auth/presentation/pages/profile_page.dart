@@ -282,7 +282,7 @@ class _ProfileView extends StatelessWidget {
                           s.t('footerTagline'),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                              ?.copyWith(color: context.mutedText),
                         ),
                       ],
                     );
@@ -485,7 +485,7 @@ class _ProfileHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.muted),
+                    ?.copyWith(color: context.mutedText),
               ),
             ],
           ),
@@ -565,7 +565,7 @@ class _IdentityCard extends StatelessWidget {
                           Text(
                             since,
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: AppColors.muted),
+                                ?.copyWith(color: context.mutedText),
                           ),
                         ],
                       ),
@@ -605,7 +605,7 @@ class _ContactLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 13, color: AppColors.muted),
+        Icon(icon, size: 13, color: context.mutedText),
         const SizedBox(width: 5),
         Expanded(
           child: Text(
@@ -693,7 +693,7 @@ class _StatCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: AppColors.muted, fontSize: 10),
+                          ?.copyWith(color: context.mutedText, fontSize: 10),
                     ),
                   ],
                 ),
@@ -908,13 +908,13 @@ class _SettingTile extends StatelessWidget {
             Text(
               value!,
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.muted),
+                  ?.copyWith(color: context.mutedText),
             ),
           const SizedBox(width: 4),
           Icon(
             DirectionalIcons.forward(context),
             size: 15,
-            color: AppColors.muted,
+            color: context.mutedText,
           ),
         ],
       ),

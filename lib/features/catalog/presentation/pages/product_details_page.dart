@@ -623,7 +623,7 @@ class _PriceRow extends StatelessWidget {
             s.money(product.price),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               decoration: TextDecoration.lineThrough,
-              color: AppColors.muted,
+              color: context.mutedText,
             ),
           ),
         Text(
@@ -712,7 +712,7 @@ class _InfoCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: AppColors.forest),
+                Icon(icon, size: 18, color: context.accentText),
                 const SizedBox(width: 8),
                 Text(title, style: Theme.of(context).textTheme.titleMedium),
               ],
@@ -1035,7 +1035,7 @@ class _OptionTile extends StatelessWidget {
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked,
                 size: 17,
-                color: selected ? AppColors.forest : AppColors.muted,
+                color: selected ? AppColors.forest : context.mutedText,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -1055,7 +1055,7 @@ class _OptionTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: priceDelta > 0
                             ? AppColors.forest
-                            : AppColors.muted,
+                            : context.mutedText,
                         fontSize: 10,
                       ),
                     ),
@@ -1111,10 +1111,10 @@ class _CustomizationSection extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.palette_outlined,
                           size: 18,
-                          color: AppColors.forest,
+                          color: context.accentText,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -1191,10 +1191,10 @@ class _CustomizationSection extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.eco_outlined,
                           size: 18,
-                          color: AppColors.forest,
+                          color: context.accentText,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -1242,10 +1242,10 @@ class _CustomizationSection extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.card_giftcard_outlined,
                         size: 18,
-                        color: AppColors.forest,
+                        color: context.accentText,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1279,7 +1279,7 @@ class _CustomizationSection extends StatelessWidget {
                                 Text(
                                   '+${s.money(addon.priceEgp)}',
                                   style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: AppColors.forest),
+                                      ?.copyWith(color: context.accentText),
                                 ),
                             ],
                           ),
@@ -1379,7 +1379,7 @@ class _BottomBar extends StatelessWidget {
                 Text(
                   s.t('includesTax'),
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontSize: 10, color: AppColors.muted),
+                      ?.copyWith(fontSize: 10, color: context.mutedText),
                 ),
               ],
             ),

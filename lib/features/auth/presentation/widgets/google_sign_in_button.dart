@@ -84,7 +84,7 @@ class AuthDivider extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: AppColors.muted),
+                ?.copyWith(color: context.mutedText),
           ),
         ),
         Expanded(child: Divider(color: color)),

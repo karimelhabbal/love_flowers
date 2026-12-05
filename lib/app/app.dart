@@ -12,6 +12,7 @@ import '../features/favorites/presentation/cubit/favorites_cubit.dart';
 import '../features/notifications/presentation/cubit/notifications_cubit.dart';
 import '../features/orders/presentation/cubit/address_cubit.dart';
 import '../features/orders/presentation/cubit/orders_cubit.dart';
+import '../core/widgets/system_ui_scope.dart';
 import 'di/injection_container.dart';
 import 'localization/app_strings.dart';
 import 'localization/locale_cubit.dart';
@@ -82,6 +83,8 @@ class _LoveFlowersAppState extends State<LoveFlowersApp> {
                 darkTheme: AppTheme.dark,
                 themeMode: mode,
                 routerConfig: sl<AppRouter>().router,
+                builder: (context, child) =>
+                    SystemUiScope(child: child ?? const SizedBox.shrink()),
               );
             },
           );

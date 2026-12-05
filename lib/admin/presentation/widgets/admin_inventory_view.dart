@@ -72,7 +72,7 @@ class _ColdStorageLogsCard extends StatelessWidget {
                 child: Text(
                   s.t('noReadings'),
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                      ?.copyWith(color: context.mutedText),
                 ),
               )
             else
@@ -123,7 +123,7 @@ class _ColdStorageLogsCard extends StatelessWidget {
                               : DateFormat('d MMM – HH:mm')
                                     .format(log.createdAt!.toLocal()),
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(fontSize: 10, color: AppColors.muted),
+                              ?.copyWith(fontSize: 10, color: context.mutedText),
                         ),
                       ],
                     ),
@@ -135,7 +135,7 @@ class _ColdStorageLogsCard extends StatelessWidget {
                 child: Text(
                   logs.first.note,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.muted),
+                      ?.copyWith(color: context.mutedText),
                 ),
               ),
           ],
@@ -422,7 +422,7 @@ class _AdminInventoryViewState extends State<AdminInventoryView> {
                           style: TextStyle(
                             color: stem.available <= 5
                                 ? AppColors.danger
-                                : AppColors.forest,
+                                : context.accentText,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
