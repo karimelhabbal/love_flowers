@@ -17,6 +17,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
@@ -718,6 +719,75 @@ class AdminRemoteDataSource {
   Future<void> deleteProductVariant(String id) async {
     await _ensureAdmin();
     await _db.from('product_variants').delete().eq('id', id);
+  }
+
+  Future<List<ProductOptionGroupEntity>> getProductOptionGroups(
+    String productId,
+  ) async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('product_option_groups')
+        .select('*, product_options(*)')
+        .eq('product_id', productId)
+        .order('sort_order');
+    return rows
+        .map(
+          (row) =>
+              ProductOptionGroupEntity.fromMap(Map<String, dynamic>.from(row)),
+        )
+        .toList();
+  }
+
+  Future<void> saveProductOptionGroup(ProductOptionGroupEntity group) async {
+    await _ensureAdmin();
+    final payload = <String, dynamic>{
+      'product_id': group.productId,
+      'name_ar': group.nameAr.trim(),
+      'name_en': group.nameEn.trim(),
+      'selection_type': group.selectionType,
+      'is_required': group.isRequired,
+      'min_selections': group.minSelections,
+      'max_selections': group.maxSelections,
+      'sort_order': group.sortOrder,
+      'is_active': group.isActive,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (group.id.isEmpty) {
+      await _db.from('product_option_groups').insert(payload);
+    } else {
+      await _db
+          .from('product_option_groups')
+          .update(payload)
+          .eq('id', group.id);
+    }
+  }
+
+  Future<void> deleteProductOptionGroup(String id) async {
+    await _ensureAdmin();
+    await _db.from('product_options').delete().eq('group_id', id);
+    await _db.from('product_option_groups').delete().eq('id', id);
+  }
+
+  Future<void> saveProductOptionValue(ProductOptionValueEntity value) async {
+    await _ensureAdmin();
+    final payload = <String, dynamic>{
+      'group_id': value.groupId,
+      'name_ar': value.nameAr.trim(),
+      'name_en': value.nameEn.trim(),
+      'price_delta_egp': value.priceDelta,
+      'sort_order': value.sortOrder,
+      'is_active': value.isActive,
+    };
+    if (value.id.isEmpty) {
+      await _db.from('product_options').insert(payload);
+    } else {
+      await _db.from('product_options').update(payload).eq('id', value.id);
+    }
+  }
+
+  Future<void> deleteProductOptionValue(String id) async {
+    await _ensureAdmin();
+    await _db.from('product_options').delete().eq('id', id);
   }
 
   Future<String> uploadImage({

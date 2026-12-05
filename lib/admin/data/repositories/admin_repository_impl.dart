@@ -13,6 +13,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../domain/repositories/admin_repository.dart';
@@ -165,6 +166,26 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Result<void>> deleteProductVariant(String id) =>
       runSafe(() => _remote.deleteProductVariant(id));
+  @override
+  Future<Result<List<ProductOptionGroupEntity>>> getProductOptionGroups(
+    String productId,
+  ) => runSafe(() => _remote.getProductOptionGroups(productId));
+
+  @override
+  Future<Result<void>> saveProductOptionGroup(ProductOptionGroupEntity group) =>
+      runSafe(() => _remote.saveProductOptionGroup(group));
+
+  @override
+  Future<Result<void>> deleteProductOptionGroup(String id) =>
+      runSafe(() => _remote.deleteProductOptionGroup(id));
+
+  @override
+  Future<Result<void>> saveProductOptionValue(ProductOptionValueEntity value) =>
+      runSafe(() => _remote.saveProductOptionValue(value));
+
+  @override
+  Future<Result<void>> deleteProductOptionValue(String id) =>
+      runSafe(() => _remote.deleteProductOptionValue(id));
   @override
   Future<Result<String>> addMedia({
     required MediaOwnerType type,

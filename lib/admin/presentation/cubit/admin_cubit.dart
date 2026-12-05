@@ -7,6 +7,7 @@ import '../../domain/entities/flower_type.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
@@ -236,6 +237,93 @@ class AdminCubit extends Cubit<AdminState> {
     return result.fold(
       (_) async {
         await loadProductVariants(variant.productId);
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<void> loadProductOptionGroups(String productId) async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getProductOptionGroups(productId);
+    result.fold(
+      (items) => emit(
+        state.copyWith(status: AdminStatus.ready, productOptionGroups: items),
+      ),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
+    );
+  }
+
+  Future<bool> saveProductOptionGroup(ProductOptionGroupEntity group) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveProductOptionGroup(group);
+    return result.fold(
+      (_) async {
+        await loadProductOptionGroups(group.productId);
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteProductOptionGroup(ProductOptionGroupEntity group) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.deleteProductOptionGroup(group.id);
+    return result.fold(
+      (_) async {
+        await loadProductOptionGroups(group.productId);
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<bool> saveProductOptionValue(
+    ProductOptionValueEntity value,
+    String productId,
+  ) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveProductOptionValue(value);
+    return result.fold(
+      (_) async {
+        await loadProductOptionGroups(productId);
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteProductOptionValue(
+    ProductOptionValueEntity value,
+    String productId,
+  ) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.deleteProductOptionValue(value.id);
+    return result.fold(
+      (_) async {
+        await loadProductOptionGroups(productId);
         return true;
       },
       (failure) async {

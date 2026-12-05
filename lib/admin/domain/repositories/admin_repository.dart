@@ -13,6 +13,7 @@ import '../entities/flower_stock.dart';
 import '../entities/flower_type.dart';
 import '../entities/media_item.dart';
 import '../entities/notification_template.dart';
+import '../entities/product_option_group.dart';
 import '../entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
@@ -81,6 +82,18 @@ abstract interface class AdminRepository {
   Future<Result<void>> saveProductVariant(ProductVariantEntity variant);
 
   Future<Result<void>> deleteProductVariant(String id);
+
+  Future<Result<List<ProductOptionGroupEntity>>> getProductOptionGroups(
+    String productId,
+  );
+
+  Future<Result<void>> saveProductOptionGroup(ProductOptionGroupEntity group);
+
+  Future<Result<void>> deleteProductOptionGroup(String id);
+
+  Future<Result<void>> saveProductOptionValue(ProductOptionValueEntity value);
+
+  Future<Result<void>> deleteProductOptionValue(String id);
 
   Future<Result<List<NotificationTemplateEntity>>> getNotificationTemplates();
 
