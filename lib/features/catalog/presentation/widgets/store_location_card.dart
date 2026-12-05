@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/network/storage_urls.dart';
 import '../../../../core/platform/external_links.dart';
+import '../../../../core/widgets/app_image.dart';
 import '../../domain/entities/store_location.dart';
 
 /// Full "visit us" card: the shop's place panel, address, hours, phone and the
@@ -30,7 +32,7 @@ class StoreLocationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _PlacePanel(),
+          _PlacePanel(imagePath: location.imagePath),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
             child: Column(
@@ -254,7 +256,9 @@ class StoreLocationBanner extends StatelessWidget {
 }
 
 class _PlacePanel extends StatelessWidget {
-  const _PlacePanel();
+  const _PlacePanel({required this.imagePath});
+
+  final String imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +267,7 @@ class _PlacePanel extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const _PanelBackdrop(),
+          _PanelBackdrop(imagePath: imagePath),
           // The name lives in the card body, so the photo stays uncluttered;
           // the badge only marks it as the shop's place.
           PositionedDirectional(
@@ -296,7 +300,9 @@ class _PlacePanel extends StatelessWidget {
 /// reads on any exposure. The painted grid is the fallback when the asset
 /// cannot be decoded.
 class _PanelBackdrop extends StatelessWidget {
-  const _PanelBackdrop();
+  const _PanelBackdrop({required this.imagePath});
+
+  final String imagePath;
 
   static const _asset = 'assets/images/store_front.jpg';
 
@@ -305,12 +311,13 @@ class _PanelBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          _asset,
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-          errorBuilder: (context, error, stack) => const _PaintedBackdrop(),
-        ),
+        imagePath.trim().isEmpty
+            ? const _PaintedBackdrop()
+            : AppImage(
+                url: StorageUrls.publicUrl(imagePath) ?? '',
+                fit: BoxFit.cover,
+                fallbackAsset: _asset,
+              ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

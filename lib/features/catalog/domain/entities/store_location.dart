@@ -17,6 +17,7 @@ class StoreLocation extends Equatable {
     this.mapUrl = '',
     this.openingHoursAr = '',
     this.openingHoursEn = '',
+    this.imagePath = '',
     this.latitude,
     this.longitude,
   });
@@ -33,6 +34,7 @@ class StoreLocation extends Equatable {
       mapUrl: map['map_url'] as String? ?? '',
       openingHoursAr: map['opening_hours_ar'] as String? ?? '',
       openingHoursEn: map['opening_hours_en'] as String? ?? '',
+      imagePath: map['image_path'] as String? ?? '',
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
     );
@@ -48,6 +50,7 @@ class StoreLocation extends Equatable {
   final String mapUrl;
   final String openingHoursAr;
   final String openingHoursEn;
+  final String imagePath;
   final double? latitude;
   final double? longitude;
 
@@ -55,7 +58,7 @@ class StoreLocation extends Equatable {
   /// owner data sources so both always see the same branch.
   static const columns =
       'id, name_ar, name_en, slug, city, address, address_en, phone, map_url, '
-      'opening_hours_ar, opening_hours_en, latitude, longitude, is_default';
+      'opening_hours_ar, opening_hours_en, latitude, longitude, is_default, image_path';
 
   /// Picks the row that represents the shop customers can walk into.
   ///

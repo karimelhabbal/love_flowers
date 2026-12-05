@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/app_theme.dart';
@@ -48,6 +49,7 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
   late final TextEditingController _latitude;
   late final TextEditingController _longitude;
   late final TextEditingController _mapUrl;
+  late final TextEditingController _image;
   bool _saving = false;
 
   @override
@@ -66,6 +68,7 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
       text: location.longitude == null ? '' : location.longitude.toString(),
     );
     _mapUrl = TextEditingController(text: location.mapUrl);
+    _image = TextEditingController(text: location.imagePath);
   }
 
   @override
@@ -78,6 +81,7 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
     _latitude.dispose();
     _longitude.dispose();
     _mapUrl.dispose();
+    _image.dispose();
     super.dispose();
   }
 
@@ -106,6 +110,7 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
         addressEn: _addressEn.text.trim(),
         phone: _phone.text.trim(),
         mapUrl: _mapUrl.text.trim(),
+        imagePath: _image.text.trim(),
         openingHoursAr: _hoursAr.text.trim(),
         openingHoursEn: _hoursEn.text.trim(),
         latitude: double.tryParse(_latitude.text.trim()),
@@ -202,6 +207,37 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              AppTextField(controller: _image, label: s.t('imagePath')),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final cubit = context.read<AdminCubit>();
+                    final picked = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      maxWidth: 1800,
+                      imageQuality: 88,
+                    );
+                    if (picked == null) return;
+                    final bytes = await picked.readAsBytes();
+                    final path = await cubit.uploadImage(
+                      bytes: bytes,
+                      fileName: picked.name,
+                      folder: 'store',
+                    );
+                    if (path != null) _image.text = path;
+                    if (!mounted) return;
+                    setState(() {});
+                  },
+                  icon: const Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 18,
+                  ),
+                  label: Text(s.t('chooseImage')),
+                ),
               ),
               const SizedBox(height: 12),
               AppTextField(
