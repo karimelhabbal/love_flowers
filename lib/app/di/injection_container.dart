@@ -24,6 +24,7 @@ import '../../features/cart/presentation/cubit/cart_cubit.dart';
 import '../../features/catalog/data/datasources/catalog_remote_data_source.dart';
 import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
 import '../../features/catalog/domain/repositories/catalog_repository.dart';
+import '../../features/catalog/domain/services/store_copy.dart';
 import '../../features/catalog/presentation/cubit/home_cubit.dart';
 import '../../features/catalog/presentation/cubit/store_location_cubit.dart';
 import '../../features/catalog/presentation/cubit/product_details_cubit.dart';
@@ -141,6 +142,16 @@ void _registerCatalog() {
   sl.registerLazySingleton<CatalogRepository>(
     () => CatalogRepositoryImpl(sl<CatalogRemoteDataSource>()),
   );
+  sl.registerLazySingleton(() => StoreCopy(sl<CatalogRepository>()));
+  // Copy is a progressive enhancement: a failed/offline read simply leaves
+  // the AppString fallbacks in place. Never block app startup on it.
+  unawaited(() async {
+    try {
+      await sl<StoreCopy>().load();
+    } catch (error) {
+      debugPrint('Store copy preload failed: $error');
+    }
+  }());
   sl.registerFactory(() => HomeCubit(sl<CatalogRepository>()));
   sl.registerFactory(() => StoreLocationCubit(sl<CatalogRepository>()));
   sl.registerFactory(() => ProductListingCubit(sl<CatalogRepository>()));

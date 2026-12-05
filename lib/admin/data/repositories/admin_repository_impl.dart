@@ -142,6 +142,24 @@ class AdminRepositoryImpl implements AdminRepository {
       runSafe(_remote.getContentBlocks);
 
   @override
+  Future<Result<int>> sendBroadcastNotification({
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+    required bool customersOnly,
+  }) =>
+      runSafe(
+        () => _remote.sendBroadcastNotification(
+          titleAr: titleAr,
+          titleEn: titleEn,
+          bodyAr: bodyAr,
+          bodyEn: bodyEn,
+          customersOnly: customersOnly,
+        ),
+      );
+
+  @override
   Future<Result<void>> saveContentBlock(StoreContentEntity block) =>
       runSafe(() => _remote.saveContentBlock(block));
 
@@ -235,6 +253,24 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Result<void>> deleteMedia(MediaItem item) =>
       runSafe(() => _remote.deleteMedia(item));
+
+  @override
+  Future<Result<void>> updateProductImage({
+    required String id,
+    String? altTextAr,
+    String? altTextEn,
+    int? sortOrder,
+    bool makePrimary = false,
+  }) =>
+      runSafe(
+        () => _remote.updateProductImage(
+          id: id,
+          altTextAr: altTextAr,
+          altTextEn: altTextEn,
+          sortOrder: sortOrder,
+          makePrimary: makePrimary,
+        ),
+      );
 
   @override
   Future<Result<String>> createManualOrder({

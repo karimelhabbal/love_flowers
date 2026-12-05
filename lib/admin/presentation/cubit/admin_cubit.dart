@@ -2,10 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/di/injection_container.dart' as di;
 import '../../../core/error/result.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../../features/catalog/domain/entities/store_settings.dart';
+import '../../../features/catalog/domain/services/store_copy.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
 import '../../domain/entities/product_addon.dart';
@@ -23,6 +25,17 @@ class AdminCubit extends Cubit<AdminState> {
   AdminCubit(this._repository) : super(const AdminState());
 
   final AdminRepository _repository;
+
+  /// Push a successful dashboard edit to the storefront copy cache so the
+  /// customer screens change without a restart.
+  Future<void> _refreshStoreCopy() async {
+    if (!di.sl.isRegistered<StoreCopy>()) return;
+    try {
+      await di.sl<StoreCopy>().load();
+    } catch (_) {
+      // The storefront keeps its last known copy; the save itself succeeded.
+    }
+  }
 
   /// Called when the signed-in account changes so customer names, phone
   /// numbers and order details never survive a sign-out in memory.
@@ -157,6 +170,14 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
+  /// The manual composer owns no remote list; clear a previous tab's error
+  /// without issuing a network request.
+  void showManualNotifications() {
+    if (!isClosed) {
+      emit(state.copyWith(status: AdminStatus.ready, clearMessage: true));
+    }
+  }
+
   Future<void> loadStoreSettings() async {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await _repository.getStoreSettings();
@@ -176,6 +197,7 @@ class AdminCubit extends Cubit<AdminState> {
     return result.fold(
       (_) async {
         await loadStoreSettings();
+        await _refreshStoreCopy();
         return true;
       },
       (failure) async {
@@ -205,6 +227,7 @@ class AdminCubit extends Cubit<AdminState> {
     return result.fold(
       (_) async {
         await loadContentBlocks();
+        await _refreshStoreCopy();
         return true;
       },
       (failure) async {
@@ -222,6 +245,7 @@ class AdminCubit extends Cubit<AdminState> {
     return result.fold(
       (_) async {
         await loadContentBlocks();
+        await _refreshStoreCopy();
         return true;
       },
       (failure) async {
@@ -453,6 +477,36 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
+  /// Returns the recipient count on success, null on failure.
+  Future<int?> sendManualNotification({
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+    required bool customersOnly,
+  }) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.sendBroadcastNotification(
+      titleAr: titleAr,
+      titleEn: titleEn,
+      bodyAr: bodyAr,
+      bodyEn: bodyEn,
+      customersOnly: customersOnly,
+    );
+    return result.fold(
+      (count) async {
+        emit(state.copyWith(status: AdminStatus.ready, clearMessage: true));
+        return count;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return null;
+      },
+    );
+  }
+
   Future<void> loadFlowerTypes() async {
     emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
     final result = await _repository.getFlowerTypes();
@@ -579,6 +633,66 @@ class AdminCubit extends Cubit<AdminState> {
         return false;
       },
     );
+  }
+
+  Future<bool> updateProductImage({
+    required String id,
+    String? altTextAr,
+    String? altTextEn,
+    bool makePrimary = false,
+  }) async {
+    final result = await _repository.updateProductImage(
+      id: id,
+      altTextAr: altTextAr,
+      altTextEn: altTextEn,
+      makePrimary: makePrimary,
+    );
+    return result.fold(
+      (_) async {
+        await loadMedia();
+        return true;
+      },
+      (failure) async {
+        emit(state.copyWith(message: failure.message));
+        return false;
+      },
+    );
+  }
+
+  /// Swaps an image with its neighbour in the owner's gallery order.
+  Future<bool> moveProductImage(MediaItem item, int offset) async {
+    if (item.type != MediaOwnerType.product) return false;
+    final siblings = state.mediaItems
+        .where(
+          (candidate) =>
+              candidate.type == MediaOwnerType.product &&
+              candidate.ownerId == item.ownerId,
+        )
+        .toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final index = siblings.indexWhere((candidate) => candidate.id == item.id);
+    final target = index + offset;
+    if (index < 0 || target < 0 || target >= siblings.length) return false;
+    final neighbour = siblings[target];
+
+    final first = await _repository.updateProductImage(
+      id: item.id,
+      sortOrder: neighbour.sortOrder,
+    );
+    if (first.isFailure) {
+      emit(state.copyWith(message: first.errorOrNull?.message));
+      return false;
+    }
+    final second = await _repository.updateProductImage(
+      id: neighbour.id,
+      sortOrder: item.sortOrder,
+    );
+    if (second.isFailure) {
+      emit(state.copyWith(message: second.errorOrNull?.message));
+      return false;
+    }
+    await loadMedia();
+    return true;
   }
 
   Future<void> loadManualOrderData() async {

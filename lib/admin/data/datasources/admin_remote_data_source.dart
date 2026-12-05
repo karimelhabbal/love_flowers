@@ -621,6 +621,29 @@ class AdminRemoteDataSource {
         .toList();
   }
 
+  /// Sends one message to every (or only customer) profile through the
+  /// server-side RPC; the trigger fans out the push notifications.
+  Future<int> sendBroadcastNotification({
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+    required bool customersOnly,
+  }) async {
+    await _ensureAdmin();
+    final response = await _db.rpc(
+      'admin_broadcast_notification',
+      params: {
+        'p_title_ar': titleAr.trim(),
+        'p_title_en': titleEn.trim(),
+        'p_body_ar': bodyAr.trim(),
+        'p_body_en': bodyEn.trim(),
+        'p_customers_only': customersOnly,
+      },
+    );
+    return (response as num?)?.toInt() ?? 0;
+  }
+
   Future<void> saveContentBlock(StoreContentEntity block) async {
     await _ensureAdmin();
     await _db.from('content_blocks').upsert({
@@ -932,7 +955,7 @@ class AdminRemoteDataSource {
         .from('product_images')
         .select(
           'id, product_id, storage_path, is_primary, sort_order, '
-          'products(name_ar, name_en)',
+          'alt_text_ar, alt_text_en, products(name_ar, name_en)',
         )
         .order('sort_order');
     final categoryRows = await _db
@@ -960,6 +983,8 @@ class AdminRemoteDataSource {
           storagePath: path,
           isPrimary: row['is_primary'] as bool? ?? false,
           sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+          altTextAr: row['alt_text_ar'] as String? ?? '',
+          altTextEn: row['alt_text_en'] as String? ?? '',
         ),
       );
     }
@@ -1122,6 +1147,38 @@ class AdminRemoteDataSource {
     if (item.storagePath != storagePath) {
       await _deleteStorageIfUnused(item.storagePath);
     }
+  }
+
+  /// Edits product-image metadata. Primary is set through a server-side
+  /// function so concurrent editors cannot leave two images primary.
+  Future<void> updateProductImage({
+    required String id,
+    String? altTextAr,
+    String? altTextEn,
+    int? sortOrder,
+    bool makePrimary = false,
+  }) async {
+    await _ensureAdmin();
+    if (makePrimary) {
+      await _db.rpc(
+        'admin_set_primary_product_image',
+        params: {'p_image_id': id},
+      );
+    }
+    final payload = <String, dynamic>{
+      if (altTextAr != null)
+        'alt_text_ar': altTextAr.trim().isEmpty ? null : altTextAr.trim(),
+      if (altTextEn != null)
+        'alt_text_en': altTextEn.trim().isEmpty ? null : altTextEn.trim(),
+      'sort_order': ?sortOrder,
+    };
+    if (payload.isEmpty) return;
+    final updated = await _db
+        .from('product_images')
+        .update(payload)
+        .eq('id', id)
+        .select('id');
+    if (updated.isEmpty) throw StateError('Image not found');
   }
 
   Future<void> deleteMedia(MediaItem item) async {

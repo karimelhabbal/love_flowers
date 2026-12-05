@@ -255,13 +255,14 @@ class _AdminFlowerTypesViewState extends State<AdminFlowerTypesView> {
 
         // Keep the controls in one scroll view: an Expanded column nested in
         // the admin shell pushed this page below the visible area on phones.
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 0),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final title = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -271,35 +272,57 @@ class _AdminFlowerTypesViewState extends State<AdminFlowerTypesView> {
                       ),
                       Text(
                         s.t('manageImages'),
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.muted),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: context.isDarkMode
+                                  ? AppColors.darkMuted
+                                  : AppColors.muted,
+                            ),
                       ),
                     ],
-                  ),
-                ),
-                FilledButton.icon(
-                  onPressed: _busyId == null ? () => _edit() : null,
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(s.t('addFlowerType')),
-                ),
-              ],
+                  );
+                  final add = FilledButton.icon(
+                    onPressed: _busyId == null ? () => _edit() : null,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(s.t('addFlowerType')),
+                  );
+                  if (constraints.maxWidth < 620) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title,
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: add,
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(children: [Expanded(child: title), add]);
+                },
+              ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _search,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: s.t('search'),
-                prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 10),
+              child: TextField(
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: s.t('search'),
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                children: [
             if (flowers.isEmpty)
               SizedBox(
                 height: 280,
@@ -362,6 +385,9 @@ class _AdminFlowerTypesViewState extends State<AdminFlowerTypesView> {
                 ),
                 const SizedBox(height: 8),
               ],
+                ],
+              ),
+            ),
           ],
         );
       },

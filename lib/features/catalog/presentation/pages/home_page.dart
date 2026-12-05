@@ -23,6 +23,7 @@ import '../../../notifications/presentation/cubit/notifications_state.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/store_content.dart';
+import '../../domain/services/store_copy.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import '../cubit/store_location_cubit.dart';
@@ -803,16 +804,27 @@ class _OccasionsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final copy = di.sl.isRegistered<StoreCopy>() ? di.sl<StoreCopy>() : null;
+    String label(String key, String fallback) =>
+        copy?.text(key, fallback, isArabic: s.isArabic) ?? fallback;
     final items = <(String, IconData, Color)>[
-      (s.t('birthdays'), Icons.cake_outlined, AppColors.rose),
-      (s.t('loveAndRomance'), Icons.favorite_border_rounded, AppColors.blush),
       (
-        s.t('newBabyCongrats'),
+        label('occasion_birthdays', s.t('birthdays')),
+        Icons.cake_outlined,
+        AppColors.rose
+      ),
+      (
+        label('occasion_love_and_romance', s.t('loveAndRomance')),
+        Icons.favorite_border_rounded,
+        AppColors.blush
+      ),
+      (
+        label('occasion_new_baby', s.t('newBabyCongrats')),
         Icons.child_care_outlined,
         AppColors.secondaryContainer,
       ),
       (
-        s.t('apologyAndThanks'),
+        label('occasion_apology', s.t('apologyAndThanks')),
         Icons.sentiment_satisfied_alt_outlined,
         AppColors.surfaceContainer,
       ),

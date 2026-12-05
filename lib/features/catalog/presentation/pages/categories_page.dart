@@ -13,6 +13,7 @@ import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/store_content.dart';
+import '../../domain/services/store_copy.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 
@@ -296,13 +297,16 @@ class _OccasionPills extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final copy = di.sl.isRegistered<StoreCopy>() ? di.sl<StoreCopy>() : null;
+    String label(String key, String fallback) =>
+        copy?.text(key, fallback, isArabic: s.isArabic) ?? fallback;
     final occasions = [
-      s.t('loveAndRomance'),
-      s.t('birthdays'),
-      s.t('newBabyCongrats'),
-      s.t('apologyAndThanks'),
-      s.t('weddings'),
-      s.t('thankYou'),
+      label('occasion_love_and_romance', s.t('loveAndRomance')),
+      label('occasion_birthdays', s.t('birthdays')),
+      label('occasion_new_baby', s.t('newBabyCongrats')),
+      label('occasion_apology', s.t('apologyAndThanks')),
+      label('occasion_weddings', s.t('weddings')),
+      label('occasion_thank_you', s.t('thankYou')),
     ];
     return SizedBox(
       height: 38,

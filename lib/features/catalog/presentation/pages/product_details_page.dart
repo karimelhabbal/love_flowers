@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../../core/widgets/store_copy_text.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_cubit.dart';
@@ -387,9 +388,11 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                     _InfoCard(
                       icon: Icons.eco_outlined,
                       title: s.t('productDescription'),
-                      body: product.description(s.isArabic).isEmpty
-                          ? s.t('flowerCare')
-                          : product.description(s.isArabic),
+                      body: Text(
+                        product.description(s.isArabic).isEmpty
+                            ? s.t('flowerCare')
+                            : product.description(s.isArabic),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     _GiftOptions(
@@ -669,10 +672,14 @@ class _AvailabilityPill extends StatelessWidget {
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (inStock)
-                  Text(
+                  CopyText(
+                    'delivery_within_two_hours',
                     s.t('deliveryWithinTwoHours'),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.muted),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? AppColors.darkMuted
+                              : AppColors.muted,
+                        ),
                   ),
               ],
             ),
@@ -692,7 +699,7 @@ class _InfoCard extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String body;
+  final Widget body;
 
   @override
   Widget build(BuildContext context) {
@@ -711,12 +718,15 @@ class _InfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              body,
+            DefaultTextStyle(
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                height: 1.8,
-                color: AppColors.ink.withValues(alpha: 0.82),
-              ),
+                        height: 1.8,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.darkText
+                            : AppColors.ink.withValues(alpha: 0.82),
+                      ) ??
+                  const TextStyle(),
+              child: body,
             ),
           ],
         ),
@@ -734,7 +744,7 @@ class _DeliveryCard extends StatelessWidget {
     return _InfoCard(
       icon: Icons.schedule_rounded,
       title: s.t('deliverySchedule'),
-      body: s.t('deliveryScheduleBody'),
+      body: CopyText('delivery_schedule_body', s.t('deliveryScheduleBody')),
     );
   }
 }
@@ -770,7 +780,8 @@ class _CareCard extends StatelessWidget {
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 3),
-                Text(
+                CopyText(
+                  'care_instructions_body',
                   s.t('careInstructionsBody'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

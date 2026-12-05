@@ -12,6 +12,7 @@ import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/directional_icons.dart';
+import '../../../catalog/domain/services/store_copy.dart';
 import '../../../favorites/presentation/cubit/favorites_cubit.dart';
 import '../../../favorites/presentation/cubit/favorites_state.dart';
 import '../../../orders/domain/entities/order.dart';
@@ -200,12 +201,28 @@ class _ProfileView extends StatelessWidget {
                                 onTap: () => context.push('/store-location'),
                               ),
                               _SettingTile(
+                                icon: Icons.info_outline_rounded,
+                                label: s.t('aboutUs'),
+                                onTap: () => context.go('/about'),
+                              ),
+                              _SettingTile(
+                                icon: Icons.privacy_tip_outlined,
+                                label: s.t('privacy'),
+                                onTap: () => context.go('/privacy'),
+                              ),
+                              _SettingTile(
+                                icon: Icons.contact_support_outlined,
+                                label: s.t('contactUs'),
+                                onTap: () => context.go('/contact'),
+                              ),
+                              _SettingTile(
                                 icon: Icons.eco_outlined,
                                 label: s.t('careGuarantee'),
                                 onTap: () => _showInfo(
                                   context,
                                   s.t('careGuarantee'),
                                   s.t('careGuaranteeBody'),
+                                  blockKey: 'care_guarantee_body',
                                 ),
                               ),
                               _SettingTile(
@@ -215,6 +232,7 @@ class _ProfileView extends StatelessWidget {
                                   context,
                                   s.t('helpSupport'),
                                   s.t('helpSupportBody'),
+                                  blockKey: 'help_support_body',
                                 ),
                               ),
                               BlocBuilder<ThemeCubit, ThemeMode>(
@@ -281,13 +299,25 @@ class _ProfileView extends StatelessWidget {
   Future<void> _showInfo(
     BuildContext context,
     String title,
-    String body,
-  ) async {
+    String body, {
+    String? blockKey,
+  }) async {
+    final copy = blockKey != null && di.sl.isRegistered<StoreCopy>()
+        ? di.sl<StoreCopy>()
+        : null;
+    final strings = AppStrings.read(context);
+    final resolved = copy == null
+        ? body
+        : copy.text(
+            blockKey!,
+            body,
+            isArabic: strings.isArabic,
+          );
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
-        content: Text(body),
+        content: Text(resolved),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),

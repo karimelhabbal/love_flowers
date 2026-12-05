@@ -1,7 +1,26 @@
 # Production release plan
 
-Status as of 2026-12-03. This document covers the two pending migrations and the
+Status as of 2026-12-05. This document covers the two pending migrations and the
 order in which the database changes and the app build must ship.
+
+## 2026-12-05 update — admin/customer parity migration applied
+
+`supabase/migrations/20261206090000_admin_customer_controls.sql` was applied to
+the linked project and recorded in `supabase_migrations.schema_migrations`. It:
+
+- seeds 21 `content_blocks` rows for copy that used to live only in
+  `AppStrings` (onboarding, About/Privacy/Contact, care/delivery, freshness,
+  occasions). Existing rows are never overwritten (`on conflict do nothing`).
+- adds `admin_broadcast_notification(...)` and
+  `admin_set_primary_product_image(uuid)`, both `SECURITY DEFINER` with an
+  explicit `private.is_admin()` check and no execute grant to `anon`.
+- re-grants content-block writes to `authenticated`; RLS still restricts them
+  to admins.
+
+The client reads these blocks through a shared `StoreCopy` cache with an
+`AppStrings` fallback, so older installs keep working offline. The dashboard's
+manual-notification tab uses the broadcast RPC and the media library uses the
+primary-image RPC. No delivery zone, fee, price or customer data was changed.
 
 ## 1. Current migration state
 

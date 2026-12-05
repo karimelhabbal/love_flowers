@@ -6,6 +6,7 @@ import '../../../../app/di/injection_container.dart' as di;
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/store_copy_text.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -87,8 +88,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   onPageChanged: (index) => setState(() => _page = index),
                   itemBuilder: (context, index) => _OnboardingSlide(
                     image: _images[index],
-                    title: s.t(_titleKeys[index]),
-                    body: s.t(_bodyKeys[index]),
+                    titleKey: 'onboarding_${index + 1}_title',
+                    titleFallback: s.t(_titleKeys[index]),
+                    bodyKey: 'onboarding_${index + 1}_body',
+                    bodyFallback: s.t(_bodyKeys[index]),
                   ),
                 ),
               ),
@@ -150,13 +153,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
 class _OnboardingSlide extends StatelessWidget {
   const _OnboardingSlide({
     required this.image,
-    required this.title,
-    required this.body,
+    required this.titleKey,
+    required this.titleFallback,
+    required this.bodyKey,
+    required this.bodyFallback,
   });
 
   final String image;
-  final String title;
-  final String body;
+  final String titleKey;
+  final String titleFallback;
+  final String bodyKey;
+  final String bodyFallback;
 
   @override
   Widget build(BuildContext context) {
@@ -220,17 +227,22 @@ class _OnboardingSlide extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
-            title,
+          CopyText(
+            titleKey,
+            titleFallback,
+            title: true,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.displayMedium,
           ),
           const SizedBox(height: 8),
-          Text(
-            body,
+          CopyText(
+            bodyKey,
+            bodyFallback,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AppColors.muted,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.darkMuted
+                      : AppColors.muted,
                 ),
           ),
         ],
@@ -256,15 +268,15 @@ class _ValueProps extends StatelessWidget {
         children: [
           _ValueProp(
             icon: Icons.verified_outlined,
-            label: s.t('freshnessGuarantee'),
+            label: const FreshnessText(),
           ),
           _ValueProp(
             icon: Icons.payments_outlined,
-            label: s.t('cashOnDelivery'),
+            label: Text(s.t('cashOnDelivery')),
           ),
           _ValueProp(
             icon: Icons.ac_unit_rounded,
-            label: s.t('chilledDeliveryBenefit'),
+            label: Text(s.t('chilledDeliveryBenefit')),
           ),
         ],
       ),
@@ -276,7 +288,7 @@ class _ValueProp extends StatelessWidget {
   const _ValueProp({required this.icon, required this.label});
 
   final IconData icon;
-  final String label;
+  final Widget label;
 
   @override
   Widget build(BuildContext context) {
@@ -289,14 +301,15 @@ class _ValueProp extends StatelessWidget {
             child: Icon(icon, color: AppColors.forestDark, size: 22),
           ),
           const SizedBox(height: 7),
-          Text(
-            label,
+          DefaultTextStyle(
             maxLines: 2,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.ink,
-                ),
+                      color: AppColors.ink,
+                    ) ??
+                const TextStyle(),
+            child: label,
           ),
         ],
       ),

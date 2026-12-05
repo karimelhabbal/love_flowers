@@ -258,6 +258,128 @@ class _AdminMediaViewState extends State<AdminMediaView> {
     _showMessage(ok ? s.t('imageUploaded') : s.t('imageUploadFailed'));
   }
 
+  Future<void> _editDetails(MediaItem item) async {
+    final s = AppStrings.read(context);
+    final altAr = TextEditingController(text: item.altTextAr);
+    final altEn = TextEditingController(text: item.altTextEn);
+    var primary = item.isPrimary;
+    var busy = false;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(s.t('imageDetails')),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: altAr,
+                    decoration: InputDecoration(labelText: s.t('altTextAr')),
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: altEn,
+                    decoration: InputDecoration(labelText: s.t('altTextEn')),
+                    maxLines: 2,
+                  ),
+                  if (item.type == MediaOwnerType.product) ...[
+                    const SizedBox(height: 4),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: primary,
+                      onChanged: busy
+                          ? null
+                          : (value) => setDialogState(() => primary = value),
+                      title: Text(s.t('primaryImage')),
+                    ),
+                    Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  setDialogState(() => busy = true);
+                                  final ok = await di.sl<AdminCubit>()
+                                      .moveProductImage(item, -1);
+                                  if (!dialogContext.mounted) return;
+                                  setDialogState(() => busy = false);
+                                  if (!ok) {
+                                    _showMessage(
+                                      di.sl<AdminCubit>().state.message ??
+                                          s.t('errorGeneric'),
+                                    );
+                                  }
+                                },
+                          icon: const Icon(Icons.arrow_upward_rounded, size: 16),
+                          label: Text(s.t('moveUp')),
+                        ),
+                        const SizedBox(width: 10),
+                        OutlinedButton.icon(
+                          onPressed: busy
+                              ? null
+                              : () async {
+                                  setDialogState(() => busy = true);
+                                  final ok = await di.sl<AdminCubit>()
+                                      .moveProductImage(item, 1);
+                                  if (!dialogContext.mounted) return;
+                                  setDialogState(() => busy = false);
+                                  if (!ok) {
+                                    _showMessage(
+                                      di.sl<AdminCubit>().state.message ??
+                                          s.t('errorGeneric'),
+                                    );
+                                  }
+                                },
+                          icon: const Icon(
+                            Icons.arrow_downward_rounded,
+                            size: 16,
+                          ),
+                          label: Text(s.t('moveDown')),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(s.t('cancel')),
+            ),
+            FilledButton(
+              onPressed: busy
+                  ? null
+                  : () => Navigator.pop(dialogContext, true),
+              child: Text(s.t('save')),
+            ),
+          ],
+        ),
+      ),
+    );
+    altAr.dispose();
+    altEn.dispose();
+    if (saved != true || !mounted) return;
+    setState(() => _busyId = item.id);
+    final ok = await di.sl<AdminCubit>().updateProductImage(
+      id: item.id,
+      altTextAr: altAr.text,
+      altTextEn: altEn.text,
+      makePrimary: item.type == MediaOwnerType.product && primary && !item.isPrimary,
+    );
+    if (!mounted) return;
+    setState(() => _busyId = null);
+    _showMessage(
+      ok ? s.t('success') : di.sl<AdminCubit>().state.message ?? s.t('errorGeneric'),
+    );
+  }
+
   void _preview(MediaItem item) {
     final s = AppStrings.read(context);
     showDialog<void>(
@@ -546,6 +668,16 @@ class _AdminMediaViewState extends State<AdminMediaView> {
                                               tooltip: s.t('preview'),
                                               icon: const Icon(
                                                 Icons.visibility_outlined,
+                                                size: 18,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              onPressed: busy
+                                                  ? null
+                                                  : () => _editDetails(item),
+                                              tooltip: s.t('imageDetails'),
+                                              icon: const Icon(
+                                                Icons.tune_outlined,
                                                 size: 18,
                                               ),
                                             ),

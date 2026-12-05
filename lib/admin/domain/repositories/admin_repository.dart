@@ -115,6 +115,14 @@ abstract interface class AdminRepository {
     NotificationTemplateEntity template,
   );
 
+  Future<Result<int>> sendBroadcastNotification({
+    required String titleAr,
+    required String titleEn,
+    required String bodyAr,
+    required String bodyEn,
+    required bool customersOnly,
+  });
+
   Future<Result<void>> saveContentBlock(StoreContentEntity block);
 
   Future<Result<void>> deleteContentBlock(String key);
@@ -138,6 +146,14 @@ abstract interface class AdminRepository {
   });
 
   Future<Result<void>> deleteMedia(MediaItem item);
+
+  Future<Result<void>> updateProductImage({
+    required String id,
+    String? altTextAr,
+    String? altTextEn,
+    int? sortOrder,
+    bool makePrimary = false,
+  });
 
   Future<Result<String>> createManualOrder({
     required String customerId,

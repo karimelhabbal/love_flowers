@@ -16,6 +16,8 @@ class MediaItem extends Equatable {
     required this.storagePath,
     this.isPrimary = false,
     this.sortOrder = 0,
+    this.altTextAr = '',
+    this.altTextEn = '',
   });
 
   final String id;
@@ -26,8 +28,11 @@ class MediaItem extends Equatable {
   final String storagePath;
   final bool isPrimary;
   final int sortOrder;
+  final String altTextAr;
+  final String altTextEn;
 
   String ownerName(bool isArabic) => isArabic ? ownerNameAr : ownerNameEn;
+  String altText(bool isArabic) => isArabic ? altTextAr : altTextEn;
 
   bool get isSingleOwner =>
       type == MediaOwnerType.category || type == MediaOwnerType.flowerType;
@@ -42,6 +47,8 @@ class MediaItem extends Equatable {
     storagePath,
     isPrimary,
     sortOrder,
+    altTextAr,
+    altTextEn,
   ];
 }
 

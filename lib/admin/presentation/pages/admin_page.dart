@@ -21,6 +21,7 @@ import '../widgets/admin_delivery_view.dart';
 import '../widgets/admin_inventory_view.dart';
 import '../widgets/admin_content_blocks_view.dart';
 import '../widgets/admin_flower_types_view.dart';
+import '../widgets/admin_manual_notifications_view.dart';
 import '../widgets/admin_media_view.dart';
 import '../widgets/admin_notification_templates_view.dart';
 import '../widgets/admin_store_settings_view.dart';
@@ -64,6 +65,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.view_quilt_outlined,
     Icons.notifications_active_outlined,
     Icons.tune_rounded,
+    Icons.campaign_outlined,
   ];
 
   static const _labels = [
@@ -82,6 +84,7 @@ class _AdminPageState extends State<AdminPage> {
     'contentBlocks',
     'notificationTemplates',
     'storeSettings',
+    'manualNotifications',
   ];
 
   static const _paths = [
@@ -100,13 +103,14 @@ class _AdminPageState extends State<AdminPage> {
     '/admin/content',
     '/admin/notification-templates',
     '/admin/store-settings',
+    '/admin/notifications/manual',
   ];
 
   static const _groups = [
     ('overviewGroup', [0, 8]),
     ('storefrontGroup', [1, 2, 10, 11, 12]),
     ('salesGroup', [3, 7, 4]),
-    ('operationsGroup', [5, 6, 9, 13, 14]),
+    ('operationsGroup', [5, 6, 9, 13, 14, 15]),
   ];
 
   void _loadSection(int index) {
@@ -143,6 +147,8 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadNotificationTemplates();
       case 14:
         cubit.loadStoreSettings();
+      case 15:
+        cubit.showManualNotifications();
     }
   }
 
@@ -200,7 +206,7 @@ class _AdminPageState extends State<AdminPage> {
                     'overviewGroup': [0, 8],
                     'storefrontGroup': [1, 2, 10, 11, 12],
                     'salesGroup': [3, 7, 4],
-                    'operationsGroup': [5, 6, 9, 13, 14],
+                    'operationsGroup': [5, 6, 9, 13, 14, 15],
                   },
                   onSelect: (index) {
                     Navigator.of(context).pop();
@@ -320,7 +326,8 @@ class _AdminPageState extends State<AdminPage> {
                             11 => const AdminFlowerTypesView(),
                             12 => const AdminContentBlocksView(),
                             13 => const AdminNotificationTemplatesView(),
-                            _ => const AdminStoreSettingsView(),
+                            14 => const AdminStoreSettingsView(),
+                            _ => const AdminManualNotificationsView(),
                           };
                         },
                       ),
@@ -555,28 +562,35 @@ class _AdminNavigation extends StatelessWidget {
     final bodyColor = dark ? AppColors.darkText : AppColors.ink;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
-      child: ListTile(
-        dense: true,
-        selected: selected,
-        selectedTileColor: AppColors.forest,
-        selectedColor: AppColors.white,
-        iconColor: selected
-            ? AppColors.white
-            : (dark ? AppColors.darkSage : AppColors.sage),
-        textColor: selected ? AppColors.white : bodyColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        leading: Icon(icons[index], size: 19),
-        title: Text(
-          labels[index],
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: selected ? AppColors.white : bodyColor,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      // An explicit Material guarantees the selected row keeps its dark
+      // background; ListTile.selectedTileColor was lost under the drawer's
+      // theme on some devices, leaving white labels on a white surface.
+      child: Material(
+        color: selected ? AppColors.forest : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          dense: true,
+          iconColor: selected
+              ? AppColors.white
+              : (dark ? AppColors.darkSage : AppColors.sage),
+          leading: Icon(icons[index], size: 19),
+          title: Text(
+            labels[index],
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: selected ? AppColors.white : bodyColor,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
           ),
+          trailing: selected
+              ? Icon(
+                  DirectionalIcons.forward(context),
+                  size: 16,
+                  color: AppColors.white,
+                )
+              : null,
+          onTap: () => onSelect(index),
         ),
-        trailing: selected
-            ? Icon(DirectionalIcons.forward(context), size: 16)
-            : null,
-        onTap: () => onSelect(index),
       ),
     );
   }
