@@ -223,10 +223,10 @@ class _LoginPageState extends State<LoginPage> {
                           size: 20,
                         ),
                       ),
-                      validator: (value) => Validators.password(
-                        value,
-                        message: s.t('validationError'),
-                      ),
+                      validator: (value) =>
+                          value == null || value.isEmpty
+                          ? s.t('validationError')
+                          : null,
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
