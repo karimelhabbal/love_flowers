@@ -25,12 +25,6 @@ class _AdminStoreSettingsViewState extends State<AdminStoreSettingsView> {
   bool _saving = false;
 
   @override
-  void initState() {
-    super.initState();
-    di.sl<AdminCubit>().loadStoreSettings();
-  }
-
-  @override
   void dispose() {
     for (final controller in [_slots, _codAr, _codEn, _days]) {
       controller.dispose();

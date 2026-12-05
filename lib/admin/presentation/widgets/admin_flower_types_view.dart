@@ -25,12 +25,6 @@ class _AdminFlowerTypesViewState extends State<AdminFlowerTypesView> {
   String? _busyId;
 
   @override
-  void initState() {
-    super.initState();
-    di.sl<AdminCubit>().loadFlowerTypes();
-  }
-
-  @override
   void dispose() {
     _search.dispose();
     super.dispose();
@@ -259,127 +253,115 @@ class _AdminFlowerTypesViewState extends State<AdminFlowerTypesView> {
           );
         }).toList();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        // Keep the controls in one scroll view: an Expanded column nested in
+        // the admin shell pushed this page below the visible area on phones.
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.t('flowerTypes'),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        s.t('manageImages'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: _busyId == null ? () => _edit() : null,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(s.t('addFlowerType')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: s.t('search'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (flowers.isEmpty)
+              SizedBox(
+                height: 280,
+                child: EmptyView(
+                  title: s.t('noResults'),
+                  subtitle: s.t('addFlowerType'),
+                  icon: Icons.spa_outlined,
+                ),
+              )
+            else
+              for (final flower in flowers) ...[
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: AppImage(
+                      url: StorageUrls.publicUrl(flower.imagePath) ?? '',
+                      width: 54,
+                      height: 54,
+                      borderRadius: 10,
+                    ),
+                    title: Text(flower.name(s.isArabic)),
+                    subtitle: Text(
+                      '${flower.name(!s.isArabic)} · ${s.money(flower.basePrice)}',
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          s.t('flowerTypes'),
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                        if (!flower.isActive)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 4),
+                            child: Text(
+                              s.t('inactive'),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ),
+                        IconButton(
+                          onPressed: _busyId == null
+                              ? () => _edit(flower: flower)
+                              : null,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          tooltip: s.t('edit'),
                         ),
-                        Text(
-                          s.t('manageImages'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                        IconButton(
+                          onPressed: _busyId == null
+                              ? () => _delete(flower)
+                              : null,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.danger,
+                          ),
+                          tooltip: s.t('delete'),
                         ),
                       ],
                     ),
                   ),
-                  FilledButton.icon(
-                    onPressed: _busyId == null ? () => _edit() : null,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(s.t('addFlowerType')),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
-              child: TextField(
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: s.t('search'),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: flowers.isEmpty
-                  ? EmptyView(
-                      title: s.t('noResults'),
-                      subtitle: s.t('addFlowerType'),
-                      icon: Icons.spa_outlined,
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      itemCount: flowers.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final flower = flowers[index];
-                        final busy = _busyId == flower.id;
-                        return Card(
-                          margin: EdgeInsets.zero,
-                          child: ListTile(
-                            leading: AppImage(
-                              url:
-                                  StorageUrls.publicUrl(flower.imagePath) ?? '',
-                              width: 54,
-                              height: 54,
-                              borderRadius: 10,
-                            ),
-                            title: Text(flower.name(s.isArabic)),
-                            subtitle: Text(
-                              '${flower.name(!s.isArabic)} · ${s.money(flower.basePrice)}',
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (!flower.isActive)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      end: 4,
-                                    ),
-                                    child: Text(
-                                      s.t('inactive'),
-                                      style: const TextStyle(
-                                        fontSize: 10,
-                                        color: AppColors.muted,
-                                      ),
-                                    ),
-                                  ),
-                                IconButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () => _edit(flower: flower),
-                                  icon: const Icon(
-                                    Icons.edit_outlined,
-                                    size: 18,
-                                  ),
-                                  tooltip: s.t('edit'),
-                                ),
-                                IconButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () => _delete(flower),
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                    size: 18,
-                                    color: AppColors.danger,
-                                  ),
-                                  tooltip: s.t('delete'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
+                const SizedBox(height: 8),
+              ],
           ],
         );
       },

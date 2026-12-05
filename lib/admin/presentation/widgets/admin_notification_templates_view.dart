@@ -22,12 +22,6 @@ class _AdminNotificationTemplatesViewState
     extends State<AdminNotificationTemplatesView> {
   String? _busy;
 
-  @override
-  void initState() {
-    super.initState();
-    di.sl<AdminCubit>().loadNotificationTemplates();
-  }
-
   Future<void> _edit(NotificationTemplateEntity template) async {
     final s = AppStrings.read(context);
     final titleAr = TextEditingController(text: template.titleAr);

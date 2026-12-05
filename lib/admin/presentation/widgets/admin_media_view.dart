@@ -27,12 +27,6 @@ class _AdminMediaViewState extends State<AdminMediaView> {
   String? _busyId;
 
   @override
-  void initState() {
-    super.initState();
-    di.sl<AdminCubit>().loadMedia();
-  }
-
-  @override
   void dispose() {
     _search.dispose();
     super.dispose();

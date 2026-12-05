@@ -25,12 +25,6 @@ class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
   String? _busyKey;
 
   @override
-  void initState() {
-    super.initState();
-    di.sl<AdminCubit>().loadContentBlocks();
-  }
-
-  @override
   void dispose() {
     _search.dispose();
     super.dispose();
@@ -310,136 +304,126 @@ class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
               .contains(query);
         }).toList();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        // A single scroll view keeps the header, search field and cards in
+        // the same bounded column. Nesting a ListView inside an Expanded
+        // column pushed the whole control off-screen on narrow phones.
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.t('contentBlocks'),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        s.t('adminSubtitle'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: _busyKey == null ? () => _edit() : null,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(s.t('addContentBlock')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: s.t('search'),
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (blocks.isEmpty)
+              SizedBox(
+                height: 280,
+                child: EmptyView(
+                  title: s.t('noResults'),
+                  subtitle: s.t('contentBlocks'),
+                  icon: Icons.view_quilt_outlined,
+                ),
+              )
+            else
+              for (final block in blocks) ...[
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: block.imagePath.isEmpty
+                        ? const SizedBox(
+                            width: 54,
+                            height: 54,
+                            child: Icon(
+                              Icons.view_quilt_outlined,
+                              color: AppColors.sage,
+                            ),
+                          )
+                        : AppImage(
+                            url: StorageUrls.publicUrl(block.imagePath) ?? '',
+                            width: 54,
+                            height: 54,
+                            borderRadius: 10,
+                          ),
+                    title: Text(
+                      block.titleAr.isEmpty ? block.key : block.titleAr,
+                    ),
+                    subtitle: Text(
+                      '${block.key} · ${block.titleEn}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          s.t('contentBlocks'),
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                        if (!block.isActive)
+                          Text(
+                            s.t('inactive'),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        IconButton(
+                          onPressed: _busyKey == null
+                              ? () => _edit(block: block)
+                              : null,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          tooltip: s.t('edit'),
                         ),
-                        Text(
-                          s.t('adminSubtitle'),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.muted),
+                        IconButton(
+                          onPressed: _busyKey == null
+                              ? () => _delete(block)
+                              : null,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.danger,
+                          ),
+                          tooltip: s.t('delete'),
                         ),
                       ],
                     ),
                   ),
-                  FilledButton.icon(
-                    onPressed: _busyKey == null ? () => _edit() : null,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(s.t('addContentBlock')),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
-              child: TextField(
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: s.t('search'),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: blocks.isEmpty
-                  ? EmptyView(
-                      title: s.t('noResults'),
-                      subtitle: s.t('contentBlocks'),
-                      icon: Icons.view_quilt_outlined,
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      itemCount: blocks.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final block = blocks[index];
-                        final busy = _busyKey == block.key;
-                        return Card(
-                          margin: EdgeInsets.zero,
-                          child: ListTile(
-                            leading: block.imagePath.isEmpty
-                                ? const SizedBox(
-                                    width: 54,
-                                    height: 54,
-                                    child: Icon(
-                                      Icons.view_quilt_outlined,
-                                      color: AppColors.sage,
-                                    ),
-                                  )
-                                : AppImage(
-                                    url:
-                                        StorageUrls.publicUrl(
-                                          block.imagePath,
-                                        ) ??
-                                        '',
-                                    width: 54,
-                                    height: 54,
-                                    borderRadius: 10,
-                                  ),
-                            title: Text(
-                              block.titleAr.isEmpty ? block.key : block.titleAr,
-                            ),
-                            subtitle: Text(
-                              '${block.key} · ${block.titleEn}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (!block.isActive)
-                                  Text(
-                                    s.t('inactive'),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: AppColors.muted,
-                                    ),
-                                  ),
-                                IconButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () => _edit(block: block),
-                                  icon: const Icon(
-                                    Icons.edit_outlined,
-                                    size: 18,
-                                  ),
-                                  tooltip: s.t('edit'),
-                                ),
-                                IconButton(
-                                  onPressed: busy ? null : () => _delete(block),
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                    size: 18,
-                                    color: AppColors.danger,
-                                  ),
-                                  tooltip: s.t('delete'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
+                const SizedBox(height: 8),
+              ],
           ],
         );
       },
