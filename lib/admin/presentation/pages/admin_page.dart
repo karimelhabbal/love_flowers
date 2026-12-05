@@ -19,6 +19,7 @@ import '../widgets/admin_customers_view.dart';
 import '../widgets/admin_dashboard_view.dart';
 import '../widgets/admin_delivery_view.dart';
 import '../widgets/admin_inventory_view.dart';
+import '../widgets/admin_content_blocks_view.dart';
 import '../widgets/admin_flower_types_view.dart';
 import '../widgets/admin_media_view.dart';
 import '../widgets/admin_orders_view.dart';
@@ -58,6 +59,7 @@ class _AdminPageState extends State<AdminPage> {
     Icons.settings_outlined,
     Icons.photo_library_outlined,
     Icons.spa_outlined,
+    Icons.view_quilt_outlined,
   ];
 
   static const _labels = [
@@ -73,6 +75,7 @@ class _AdminPageState extends State<AdminPage> {
     'settings',
     'mediaLibrary',
     'flowerTypes',
+    'contentBlocks',
   ];
 
   static const _paths = [
@@ -88,11 +91,12 @@ class _AdminPageState extends State<AdminPage> {
     '/admin/settings',
     '/admin/media',
     '/admin/flower-types',
+    '/admin/content',
   ];
 
   static const _groups = [
     ('overviewGroup', [0, 8]),
-    ('storefrontGroup', [1, 2, 10, 11]),
+    ('storefrontGroup', [1, 2, 10, 11, 12]),
     ('salesGroup', [3, 7, 4]),
     ('operationsGroup', [5, 6, 9]),
   ];
@@ -125,6 +129,8 @@ class _AdminPageState extends State<AdminPage> {
         cubit.loadMedia();
       case 11:
         cubit.loadFlowerTypes();
+      case 12:
+        cubit.loadContentBlocks();
     }
   }
 
@@ -180,7 +186,7 @@ class _AdminPageState extends State<AdminPage> {
                   labels: _labels.map(s.t).toList(),
                   groups: const {
                     'overviewGroup': [0, 8],
-                    'storefrontGroup': [1, 2, 10, 11],
+                    'storefrontGroup': [1, 2, 10, 11, 12],
                     'salesGroup': [3, 7, 4],
                     'operationsGroup': [5, 6, 9],
                   },
@@ -299,7 +305,8 @@ class _AdminPageState extends State<AdminPage> {
                               storeLocation: state.storeLocation,
                             ),
                             10 => const AdminMediaView(),
-                            _ => const AdminFlowerTypesView(),
+                            11 => const AdminFlowerTypesView(),
+                            _ => const AdminContentBlocksView(),
                           };
                         },
                       ),

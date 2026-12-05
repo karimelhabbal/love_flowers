@@ -16,6 +16,7 @@ import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
+import '../../../features/catalog/domain/entities/store_content.dart';
 
 class AdminRemoteDataSource {
   AdminRemoteDataSource(this._client, this._decorator);
@@ -385,7 +386,8 @@ class AdminRemoteDataSource {
   }
 
   Future<List<DeliveryZoneEntity>> getZones() async {
-    await _ensureAdmin();    final rows = await _db
+    await _ensureAdmin();
+    final rows = await _db
         .from('delivery_zones')
         .select('*')
         .order('sort_order');
@@ -599,6 +601,44 @@ class AdminRemoteDataSource {
   Future<void> deleteFlowerType(String id) async {
     await _ensureAdmin();
     await _db.from('flower_types').delete().eq('id', id);
+  }
+
+  Future<List<StoreContentEntity>> getContentBlocks() async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('content_blocks')
+        .select('*')
+        .order('sort_order');
+    return rows
+        .map(
+          (row) => StoreContentEntity.fromMap(Map<String, dynamic>.from(row)),
+        )
+        .toList();
+  }
+
+  Future<void> saveContentBlock(StoreContentEntity block) async {
+    await _ensureAdmin();
+    await _db.from('content_blocks').upsert({
+      'key': block.key,
+      'image_path': block.imagePath.trim().isEmpty
+          ? null
+          : block.imagePath.trim(),
+      'title_ar': block.titleAr.trim(),
+      'title_en': block.titleEn.trim(),
+      'body_ar': block.bodyAr.trim(),
+      'body_en': block.bodyEn.trim(),
+      'cta_label_ar': block.ctaLabelAr.trim(),
+      'cta_label_en': block.ctaLabelEn.trim(),
+      'cta_route': block.ctaRoute.trim(),
+      'is_active': block.isActive,
+      'sort_order': block.sortOrder,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+  }
+
+  Future<void> deleteContentBlock(String key) async {
+    await _ensureAdmin();
+    await _db.from('content_blocks').delete().eq('key', key);
   }
 
   Future<String> uploadImage({

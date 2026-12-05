@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/store_content.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import 'home_state.dart';
 
@@ -15,6 +16,12 @@ class HomeCubit extends Cubit<HomeState> {
     final categoriesFuture = _repository.getCategories();
     final featuredFuture = _repository.getFeatured();
     final arrivalsFuture = _repository.getNewArrivals();
+    var content = <String, StoreContentEntity>{};
+    try {
+      content = await _repository.getStoreContent();
+    } catch (_) {
+      content = <String, StoreContentEntity>{};
+    }
 
     final categories = await categoriesFuture;
     final featured = await featuredFuture;
@@ -30,11 +37,14 @@ class HomeCubit extends Cubit<HomeState> {
       return;
     }
 
-    emit(HomeState(
-      status: HomeStatus.ready,
-      categories: categories.valueOrNull ?? const [],
-      featured: featured.valueOrNull ?? const [],
-      newArrivals: arrivals.valueOrNull ?? const [],
-    ));
+    emit(
+      HomeState(
+        status: HomeStatus.ready,
+        categories: categories.valueOrNull ?? const [],
+        featured: featured.valueOrNull ?? const [],
+        newArrivals: arrivals.valueOrNull ?? const [],
+        content: content,
+      ),
+    );
   }
 }

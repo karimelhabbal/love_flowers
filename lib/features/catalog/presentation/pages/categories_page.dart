@@ -7,10 +7,12 @@ import '../../../../app/localization/app_strings.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/network/storage_urls.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/directional_icons.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/store_content.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 
@@ -31,16 +33,16 @@ class _CategoriesView extends StatelessWidget {
 
   String _fallbackAsset(CategoryEntity category) {
     final name = '${category.nameEn} ${category.nameAr}'.toLowerCase();
-    if (name.contains('gift') || name.contains('هدايا')) {
+    if (name.contains('gift') || name.contains('ظ‡ط¯ط§ظٹط§')) {
       return AppConstants.redVelvetRosesAsset;
     }
-    if (name.contains('occasion') || name.contains('مناسب')) {
+    if (name.contains('occasion') || name.contains('ظ…ظ†ط§ط³ط¨')) {
       return AppConstants.pastelBouquetAsset;
     }
-    if (name.contains('rose') || name.contains('ورد')) {
+    if (name.contains('rose') || name.contains('ظˆط±ط¯')) {
       return AppConstants.redVelvetRosesAsset;
     }
-    if (name.contains('orchid') || name.contains('أوركيد')) {
+    if (name.contains('orchid') || name.contains('ط£ظˆط±ظƒظٹط¯')) {
       return AppConstants.orchidArrangementAsset;
     }
     return AppConstants.whiteRoseBouquetAsset;
@@ -135,7 +137,10 @@ class _CategoriesView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  _SeasonalBanner(onTap: () => context.go('/shop')),
+                  _SeasonalBanner(
+                    onTap: () => context.go('/shop'),
+                    content: state.content['categories_seasonal'],
+                  ),
                   const SizedBox(height: 22),
                   Text(
                     s.t('shopByOccasion'),
@@ -194,9 +199,10 @@ class _CategoriesView extends StatelessWidget {
 }
 
 class _SeasonalBanner extends StatelessWidget {
-  const _SeasonalBanner({required this.onTap});
+  const _SeasonalBanner({required this.onTap, this.content});
 
   final VoidCallback onTap;
+  final StoreContentEntity? content;
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +217,12 @@ class _SeasonalBanner extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          AppImage(url: '', fallbackAsset: AppConstants.redVelvetRosesAsset),
+          AppImage(
+            url: content?.imagePath.trim().isNotEmpty == true
+                ? StorageUrls.publicUrl(content!.imagePath) ?? ''
+                : '',
+            fallbackAsset: AppConstants.redVelvetRosesAsset,
+          ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -227,7 +238,9 @@ class _SeasonalBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  s.t('seasonalEdit'),
+                  content?.title(s.isArabic).isNotEmpty == true
+                      ? content!.title(s.isArabic)
+                      : s.t('seasonalEdit'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.w700,
@@ -237,7 +250,9 @@ class _SeasonalBanner extends StatelessWidget {
                 SizedBox(
                   width: 240,
                   child: Text(
-                    s.t('seasonalEditBody'),
+                    content?.body(s.isArabic).isNotEmpty == true
+                        ? content!.body(s.isArabic)
+                        : s.t('seasonalEditBody'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -247,14 +262,22 @@ class _SeasonalBanner extends StatelessWidget {
                 ),
                 const Spacer(),
                 FilledButton.icon(
-                  onPressed: onTap,
+                  onPressed: () => context.go(
+                    content?.ctaRoute.isNotEmpty == true
+                        ? content!.ctaRoute
+                        : '/shop',
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.white,
                     foregroundColor: AppColors.forestDark,
                     minimumSize: const Size(0, 40),
                   ),
                   icon: Icon(DirectionalIcons.forward(context), size: 16),
-                  label: Text(s.t('exploreTheEdit')),
+                  label: Text(
+                    content?.ctaLabel(s.isArabic).isNotEmpty == true
+                        ? content!.ctaLabel(s.isArabic)
+                        : s.t('exploreTheEdit'),
+                  ),
                 ),
               ],
             ),

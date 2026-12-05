@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/result.dart';
 import '../../domain/entities/flower_type.dart';
+import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
@@ -148,6 +149,52 @@ class AdminCubit extends Cubit<AdminState> {
         mediaItems: result.valueOrNull ?? const [],
         flowerTypeOwners: owners.valueOrNull ?? const [],
       ),
+    );
+  }
+
+  Future<void> loadContentBlocks() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getContentBlocks();
+    result.fold(
+      (items) =>
+          emit(state.copyWith(status: AdminStatus.ready, contentBlocks: items)),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
+    );
+  }
+
+  Future<bool> saveContentBlock(StoreContentEntity block) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveContentBlock(block);
+    return result.fold(
+      (_) async {
+        await loadContentBlocks();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteContentBlock(String key) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.deleteContentBlock(key);
+    return result.fold(
+      (_) async {
+        await loadContentBlocks();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
     );
   }
 

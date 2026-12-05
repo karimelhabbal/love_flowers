@@ -2,12 +2,15 @@ import '../../../../core/error/result.dart';
 import '../entities/category.dart';
 import '../entities/product.dart';
 import '../entities/product_customization.dart';
+import '../entities/store_content.dart';
 import '../entities/store_location.dart';
 
 enum ProductSort { featured, newest, priceAsc, priceDesc, rating }
 
 abstract interface class CatalogRepository {
-  Future<Result<List<CategoryEntity>>> getCategories({bool includeInactive = false});
+  Future<Result<List<CategoryEntity>>> getCategories({
+    bool includeInactive = false,
+  });
 
   Future<Result<List<ProductEntity>>> getProducts({
     String? categoryId,
@@ -25,6 +28,8 @@ abstract interface class CatalogRepository {
   Future<Result<List<ProductEntity>>> getNewArrivals({int limit = 8});
 
   Future<Result<ProductCustomizationEntity>> getCustomization(String productId);
+
+  Future<Map<String, StoreContentEntity>> getStoreContent();
 
   Future<Result<List<Map<String, dynamic>>>> getBranches();
 

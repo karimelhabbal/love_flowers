@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_customization.dart';
+import '../../domain/entities/store_content.dart';
 import '../../domain/entities/store_location.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import 'product_columns.dart';
@@ -23,7 +24,9 @@ class CatalogRemoteDataSource {
     return client;
   }
 
-  Future<List<CategoryEntity>> getCategories({bool includeInactive = false}) async {
+  Future<List<CategoryEntity>> getCategories({
+    bool includeInactive = false,
+  }) async {
     var query = _db.from('categories').select('*');
     if (!includeInactive) query = query.eq('is_active', true);
     final rows = await query.order('sort_order');
@@ -55,12 +58,11 @@ class CatalogRemoteDataSource {
 
     // `products` has no price or rating column. Those sorts are applied after
     // variant prices have been attached by the decorator.
-    final sortByPrice = sort == ProductSort.priceAsc ||
-        sort == ProductSort.priceDesc;
+    final sortByPrice =
+        sort == ProductSort.priceAsc || sort == ProductSort.priceDesc;
     if (!sortByPrice) {
       request = switch (sort) {
-        ProductSort.featured =>
-          request.order('is_featured', ascending: false),
+        ProductSort.featured => request.order('is_featured', ascending: false),
         ProductSort.newest => request.order('created_at', ascending: false),
         ProductSort.rating => request.order('sort_order', ascending: true),
         ProductSort.priceAsc || ProductSort.priceDesc => request,
@@ -82,9 +84,11 @@ class CatalogRemoteDataSource {
     if (sortByPrice) {
       // `price` holds the compare-at price when a discount exists, so sorting
       // on it would rank a discounted bouquet by its crossed-out amount.
-      products.sort((a, b) => sort == ProductSort.priceAsc
-          ? a.effectivePrice.compareTo(b.effectivePrice)
-          : b.effectivePrice.compareTo(a.effectivePrice));
+      products.sort(
+        (a, b) => sort == ProductSort.priceAsc
+            ? a.effectivePrice.compareTo(b.effectivePrice)
+            : b.effectivePrice.compareTo(a.effectivePrice),
+      );
       products = products.skip(offset).take(limit).toList();
     }
     return products;
@@ -128,6 +132,20 @@ class CatalogRemoteDataSource {
     );
   }
 
+  Future<Map<String, StoreContentEntity>> getStoreContent() async {
+    final rows = await _db
+        .from('content_blocks')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order');
+    return {
+      for (final raw in rows)
+        (raw['key'] as String): StoreContentEntity.fromMap(
+          Map<String, dynamic>.from(raw),
+        ),
+    };
+  }
+
   Future<List<Map<String, dynamic>>> getBranches() async {
     final rows = await _db
         .from('branches')
@@ -150,9 +168,7 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<List<Map<String, dynamic>>> getDeliveryZones(
-    String branchId,
-  ) async {
+  Future<List<Map<String, dynamic>>> getDeliveryZones(String branchId) async {
     final rows = await _db
         .from('delivery_zones')
         .select('*')
@@ -187,9 +203,8 @@ class CatalogRemoteDataSource {
     final groups = (results[0] as List)
         .whereType<Map>()
         .map(
-          (row) => ProductOptionGroupEntity.fromMap(
-            Map<String, dynamic>.from(row),
-          ),
+          (row) =>
+              ProductOptionGroupEntity.fromMap(Map<String, dynamic>.from(row)),
         )
         .toList();
     final flowers = (results[1] as List)
@@ -240,16 +255,19 @@ class CatalogRemoteDataSource {
       final variant = variantById[variantId];
       final addonProductId = variant?['product_id'] as String? ?? '';
       final names = productNamesById[addonProductId];
-      addons.add(ProductAddonEntity(
-        id: row['id'] as String? ?? '',
-        addonVariantId: variantId,
-        nameAr: names?['name_ar'] as String? ?? '',
-        nameEn: names?['name_en'] as String? ?? '',
-        priceEgp: (row['price_override_egp'] as num?)?.toDouble() ??
-            (variant?['price_egp'] as num?)?.toDouble() ??
-            0,
-        maxQuantity: (row['max_quantity'] as num?)?.toInt() ?? 1,
-      ));
+      addons.add(
+        ProductAddonEntity(
+          id: row['id'] as String? ?? '',
+          addonVariantId: variantId,
+          nameAr: names?['name_ar'] as String? ?? '',
+          nameEn: names?['name_en'] as String? ?? '',
+          priceEgp:
+              (row['price_override_egp'] as num?)?.toDouble() ??
+              (variant?['price_egp'] as num?)?.toDouble() ??
+              0,
+          maxQuantity: (row['max_quantity'] as num?)?.toInt() ?? 1,
+        ),
+      );
     }
     return ProductCustomizationEntity(
       groups: groups,

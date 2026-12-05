@@ -8,6 +8,7 @@ import '../../../../app/localization/locale_cubit.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/network/storage_urls.dart';
 import '../../../../core/utils/auth_navigation.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/directional_icons.dart';
@@ -21,6 +22,7 @@ import '../../../notifications/presentation/cubit/notifications_cubit.dart';
 import '../../../notifications/presentation/cubit/notifications_state.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/store_content.dart';
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
 import '../cubit/store_location_cubit.dart';
@@ -123,6 +125,7 @@ class _HomeView extends StatelessWidget {
               );
             }
             final products = _topSellerProducts(state);
+            final content = state.content;
             return RefreshIndicator(
               onRefresh: () => context.read<HomeCubit>().load(),
               child: ListView(
@@ -139,7 +142,10 @@ class _HomeView extends StatelessWidget {
                   const SizedBox(height: 18),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: _HeroSection(products: state.featured),
+                    child: _HeroSection(
+                      products: state.featured,
+                      content: content['home_hero'],
+                    ),
                   ),
                   const SizedBox(height: 18),
                   _CategoryPills(
@@ -152,6 +158,7 @@ class _HomeView extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: _BespokeBanner(
                       onTap: () => context.push(AppRoutes.bespokeBuilder),
+                      content: content['home_bespoke'],
                     ),
                   ),
                   const SizedBox(height: 26),
@@ -172,6 +179,7 @@ class _HomeView extends StatelessWidget {
                     BlocBuilder<FavoritesCubit, FavoritesState>(
                       builder: (context, favorites) => _ProductGrid(
                         products: products,
+                        content: content['gift_card'],
                         isFavorite: favorites.isFavorite,
                         onTap: (product) =>
                             context.push('/product/${product.id}'),
@@ -229,7 +237,10 @@ class _HomeView extends StatelessWidget {
   String _occasionPath(String label, List<CategoryEntity> categories) {
     for (final category in categories) {
       final name = '${category.nameAr} ${category.nameEn}'.toLowerCase();
-      if (name.contains('occasion') || name.contains('مناسب')) {
+      if (name.contains('occasion') ||
+          name.contains(
+            'ط·آ·ط¢آ¸ط£آ¢أ¢â€ڑآ¬ط¢آ¦ط·آ·ط¢آ¸ط£آ¢أ¢â€ڑآ¬ط¢آ ط·آ·ط¢آ·ط·آ¢ط¢آ§ط·آ·ط¢آ·ط·آ¢ط¢آ³ط·آ·ط¢آ·ط·آ¢ط¢آ¨',
+          )) {
         return '/shop?category=${category.id}';
       }
     }
@@ -294,7 +305,7 @@ class _HomeHeader extends StatelessWidget {
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLanguage(),
             child: Text(
-              s.isArabic ? 'EN' : 'عربي',
+              s.isArabic ? 'EN' : 'ط·آ·ط¢آ·ط·آ¢ط¢آ¹ط·آ·ط¢آ·ط·آ¢ط¢آ±ط·آ·ط¢آ·ط·آ¢ط¢آ¨ط·آ·ط¢آ¸ط·آ¸ط¢آ¹',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -391,14 +402,23 @@ class _SearchRow extends StatelessWidget {
 }
 
 class _HeroSection extends StatelessWidget {
-  const _HeroSection({required this.products});
+  const _HeroSection({required this.products, this.content});
 
   final List<ProductEntity> products;
+  final StoreContentEntity? content;
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final image = products.isNotEmpty ? products.first.coverImage ?? '' : '';
+    final image = (content?.imagePath.trim().isNotEmpty ?? false)
+        ? content!.imagePath
+        : (products.isNotEmpty ? products.first.coverImage ?? '' : '');
+    final title = content?.title(s.isArabic) ?? '';
+    final body = content?.body(s.isArabic) ?? '';
+    final cta = content?.ctaLabel(s.isArabic) ?? '';
+    final route = content?.ctaRoute.isNotEmpty == true
+        ? content!.ctaRoute
+        : '/shop';
     return Container(
       height: 288,
       clipBehavior: Clip.antiAlias,
@@ -409,10 +429,15 @@ class _HeroSection extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          AppImage(
-            url: image,
-            fallbackAsset: AppConstants.whiteRoseBouquetAsset,
-          ),
+          image.isEmpty
+              ? AppImage(
+                  url: '',
+                  fallbackAsset: AppConstants.whiteRoseBouquetAsset,
+                )
+              : AppImage(
+                  url: StorageUrls.publicUrl(image) ?? image,
+                  fallbackAsset: AppConstants.whiteRoseBouquetAsset,
+                ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -459,7 +484,7 @@ class _HeroSection extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  s.t('springGardenTitle'),
+                  title.isEmpty ? s.t('springGardenTitle') : title,
                   maxLines: 2,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: AppColors.white,
@@ -468,7 +493,7 @@ class _HeroSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  s.t('springGardenBody'),
+                  body.isEmpty ? s.t('springGardenBody') : body,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -479,14 +504,14 @@ class _HeroSection extends StatelessWidget {
                 SizedBox(
                   width: 168,
                   child: FilledButton.icon(
-                    onPressed: () => context.go('/shop'),
+                    onPressed: () => context.go(route),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.white,
                       foregroundColor: AppColors.forestDark,
                       minimumSize: const Size.fromHeight(44),
                     ),
                     icon: Icon(DirectionalIcons.forward(context), size: 17),
-                    label: Text(s.t('shopCollection')),
+                    label: Text(cta.isEmpty ? s.t('shopCollection') : cta),
                   ),
                 ),
               ],
@@ -573,9 +598,10 @@ class _CategoryPills extends StatelessWidget {
 }
 
 class _BespokeBanner extends StatelessWidget {
-  const _BespokeBanner({required this.onTap});
+  const _BespokeBanner({required this.onTap, this.content});
 
   final VoidCallback onTap;
+  final StoreContentEntity? content;
 
   @override
   Widget build(BuildContext context) {
@@ -615,7 +641,9 @@ class _BespokeBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      s.t('stylingWorkshop'),
+                      content?.title(s.isArabic).isNotEmpty == true
+                          ? content!.title(s.isArabic)
+                          : s.t('stylingWorkshop'),
                       // The banner keeps its approved light-green gradient in
                       // both themes, so the copy must stay dark to remain
                       // readable in dark mode.
@@ -626,7 +654,9 @@ class _BespokeBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      s.t('stylingWorkshopBody'),
+                      content?.body(s.isArabic).isNotEmpty == true
+                          ? content!.body(s.isArabic)
+                          : s.t('stylingWorkshopBody'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -642,7 +672,11 @@ class _BespokeBanner extends StatelessWidget {
                         minimumSize: const Size(0, 38),
                       ),
                       icon: Icon(DirectionalIcons.forward(context), size: 16),
-                      label: Text(s.t('startCustomizing')),
+                      label: Text(
+                        content?.ctaLabel(s.isArabic).isNotEmpty == true
+                            ? content!.ctaLabel(s.isArabic)
+                            : s.t('startCustomizing'),
+                      ),
                     ),
                   ],
                 ),
@@ -658,6 +692,7 @@ class _BespokeBanner extends StatelessWidget {
 class _ProductGrid extends StatelessWidget {
   const _ProductGrid({
     required this.products,
+    this.content,
     required this.isFavorite,
     required this.onTap,
     required this.onFavorite,
@@ -665,6 +700,7 @@ class _ProductGrid extends StatelessWidget {
   });
 
   final List<ProductEntity> products;
+  final StoreContentEntity? content;
   final bool Function(String) isFavorite;
   final ValueChanged<ProductEntity> onTap;
   final ValueChanged<ProductEntity> onFavorite;
@@ -696,7 +732,11 @@ class _ProductGrid extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: cardWidth, height: 300, child: const _GiftCardTile()),
+          SizedBox(
+            width: cardWidth,
+            height: 300,
+            child: _GiftCardTile(content: content),
+          ),
         ];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -708,7 +748,9 @@ class _ProductGrid extends StatelessWidget {
 }
 
 class _GiftCardTile extends StatelessWidget {
-  const _GiftCardTile();
+  const _GiftCardTile({this.content});
+
+  final StoreContentEntity? content;
 
   @override
   Widget build(BuildContext context) {
@@ -734,13 +776,17 @@ class _GiftCardTile extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            s.t('complimentaryGiftCard'),
+            content?.title(s.isArabic).isNotEmpty == true
+                ? content!.title(s.isArabic)
+                : s.t('complimentaryGiftCard'),
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: AppColors.white, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
-            s.t('complimentaryGiftCardBody'),
+            content?.body(s.isArabic).isNotEmpty == true
+                ? content!.body(s.isArabic)
+                : s.t('complimentaryGiftCardBody'),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall

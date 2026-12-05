@@ -10,6 +10,7 @@ import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
+import '../../../features/catalog/domain/entities/store_content.dart';
 
 enum AdminStatus { initial, loading, ready, failure, saving }
 
@@ -26,6 +27,7 @@ class AdminState extends Equatable {
     this.mediaItems = const [],
     this.flowerTypeOwners = const [],
     this.flowerTypes = const [],
+    this.contentBlocks = const [],
     this.storeLocation,
     this.stats = const {},
     this.message,
@@ -42,6 +44,7 @@ class AdminState extends Equatable {
   final List<MediaItem> mediaItems;
   final List<MediaOwnerOption> flowerTypeOwners;
   final List<FlowerTypeEntity> flowerTypes;
+  final List<StoreContentEntity> contentBlocks;
   final StoreLocation? storeLocation;
   final Map<String, num> stats;
   final String? message;
@@ -61,6 +64,7 @@ class AdminState extends Equatable {
     List<MediaItem>? mediaItems,
     List<MediaOwnerOption>? flowerTypeOwners,
     List<FlowerTypeEntity>? flowerTypes,
+    List<StoreContentEntity>? contentBlocks,
     StoreLocation? storeLocation,
     Map<String, num>? stats,
     String? message,
@@ -78,6 +82,7 @@ class AdminState extends Equatable {
       mediaItems: mediaItems ?? this.mediaItems,
       flowerTypeOwners: flowerTypeOwners ?? this.flowerTypeOwners,
       flowerTypes: flowerTypes ?? this.flowerTypes,
+      contentBlocks: contentBlocks ?? this.contentBlocks,
       storeLocation: storeLocation ?? this.storeLocation,
       stats: stats ?? this.stats,
       message: clearMessage ? null : (message ?? this.message),
@@ -97,6 +102,7 @@ class AdminState extends Equatable {
     mediaItems,
     flowerTypeOwners,
     flowerTypes,
+    contentBlocks,
     storeLocation,
     stats,
     message,
