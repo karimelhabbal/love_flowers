@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/network/storage_urls.dart';
-import '../../../core/widgets/app_image.dart';
-import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../cubit/admin_cubit.dart';
 import '../cubit/admin_state.dart';
+import 'content_studio/storefront_preview.dart';
 
+/// Storefront content studio: the real customer layout becomes the editor.
+/// Text fields appear where the copy lives and images can be replaced in
+/// place. Every change is saved through AdminCubit, which also refreshes the
+/// storefront copy cache.
 class AdminContentBlocksView extends StatefulWidget {
   const AdminContentBlocksView({super.key});
 
@@ -21,281 +22,137 @@ class AdminContentBlocksView extends StatefulWidget {
 }
 
 class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
-  final _search = TextEditingController();
-  String? _busyKey;
-
-  /// Keys the storefront reads for copy that used to be hard-coded.
-  static const _copyPresets = [
-    'onboarding_1_title',
-    'onboarding_1_body',
-    'onboarding_2_title',
-    'onboarding_2_body',
-    'onboarding_3_title',
-    'onboarding_3_body',
-    'about_body',
-    'privacy_body',
-    'contact_body',
-    'care_instructions_body',
-    'delivery_schedule_body',
-    'delivery_within_two_hours',
-    'care_guarantee_body',
-    'freshness_guarantee',
-    'help_support_body',
-    'occasion_love_and_romance',
-    'occasion_birthdays',
-    'occasion_new_baby',
-    'occasion_apology',
-    'occasion_weddings',
-    'occasion_thank_you',
-  ];
+  final Set<String> _savingKeys = <String>{};
+  String? _selectedKey;
+  late bool _editArabic;
 
   @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _editArabic = AppStrings.read(context).isArabic;
   }
 
-  Future<void> _edit({StoreContentEntity? block}) async {
-    final s = AppStrings.read(context);
-    final key = TextEditingController(text: block?.key ?? '');
-    final titleAr = TextEditingController(text: block?.titleAr ?? '');
-    final titleEn = TextEditingController(text: block?.titleEn ?? '');
-    final bodyAr = TextEditingController(text: block?.bodyAr ?? '');
-    final bodyEn = TextEditingController(text: block?.bodyEn ?? '');
-    final ctaAr = TextEditingController(text: block?.ctaLabelAr ?? '');
-    final ctaEn = TextEditingController(text: block?.ctaLabelEn ?? '');
-    final route = TextEditingController(text: block?.ctaRoute ?? '');
-    final image = TextEditingController(text: block?.imagePath ?? '');
-    final sort = TextEditingController(text: '${block?.sortOrder ?? 0}');
-    var active = block?.isActive ?? true;
-    final formKey = GlobalKey<FormState>();
+  AdminCubit get _cubit => di.sl<AdminCubit>();
 
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(block == null ? s.t('addContentBlock') : s.t('edit')),
-          content: SizedBox(
-            width: 440,
-            child: Form(
-              key: formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppTextField(
-                      label: s.t('contentKey'),
-                      controller: key,
-                      enabled: block == null,
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? s.t('validationError')
-                          : null,
-                    ),
-                    if (block == null) ...[
-                      const SizedBox(height: 10),
-                      DropdownButtonFormField<String>(
-                        initialValue: null,
-                        decoration: InputDecoration(
-                          labelText: s.t('copyPresets'),
-                          border: const OutlineInputBorder(),
-                        ),
-                        isExpanded: true,
-                        items: [
-                          for (final key in _copyPresets)
-                            DropdownMenuItem(value: key, child: Text(key)),
-                        ],
-                        onChanged: (value) {
-                          if (value == null) return;
-                          key.text = value;
-                          setDialogState(() {});
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        s.t('copyHint'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppTextField(
-                            label: '${s.t('title')} (AR)',
-                            controller: titleAr,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: AppTextField(
-                            label: '${s.t('title')} (EN)',
-                            controller: titleEn,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    AppTextField(
-                      label: '${s.t('body')} (AR)',
-                      controller: bodyAr,
-                      maxLines: 2,
-                    ),
-                    const SizedBox(height: 10),
-                    AppTextField(
-                      label: '${s.t('body')} (EN)',
-                      controller: bodyEn,
-                      maxLines: 2,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppTextField(
-                            label: '${s.t('ctaLabel')} (AR)',
-                            controller: ctaAr,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: AppTextField(
-                            label: '${s.t('ctaLabel')} (EN)',
-                            controller: ctaEn,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    AppTextField(label: s.t('ctaRoute'), controller: route),
-                    const SizedBox(height: 10),
-                    AppTextField(label: s.t('imagePath'), controller: image),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          final picked = await ImagePicker().pickImage(
-                            source: ImageSource.gallery,
-                            maxWidth: 1800,
-                            imageQuality: 88,
-                          );
-                          if (picked == null) return;
-                          final bytes = await picked.readAsBytes();
-                          final path = await di.sl<AdminCubit>().uploadImage(
-                            bytes: bytes,
-                            fileName: picked.name,
-                            folder: 'content',
-                          );
-                          if (path != null) {
-                            image.text = path;
-                            setDialogState(() {});
-                          }
-                        },
-                        icon: const Icon(
-                          Icons.add_photo_alternate_outlined,
-                          size: 18,
-                        ),
-                        label: Text(s.t('chooseImage')),
-                      ),
-                    ),
-                    if (image.text.trim().isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: AppImage(
-                          url: StorageUrls.publicUrl(image.text.trim()) ?? '',
-                          width: 140,
-                          height: 90,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppTextField(
-                            label: s.t('sortOrder'),
-                            controller: sort,
-                            keyboardType: TextInputType.number,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: active,
-                          onChanged: (value) =>
-                              setDialogState(() => active = value ?? true),
-                          title: Text(s.t('active')),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(s.t('cancel')),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() ?? false) {
-                  Navigator.pop(dialogContext, true);
-                }
-              },
-              child: Text(s.t('save')),
-            ),
-          ],
+  StoreContentEntity _block(String key) =>
+      _cubit.state.contentBlocks.firstWhere(
+        (item) => item.key == key,
+        orElse: () => StoreContentEntity(key: key),
+      );
+
+  Future<void> _saveField(String key, String field, String value) async {
+    final s = AppStrings.read(context);
+    final current = _block(key);
+    final arabic = _editArabic;
+    final updated = switch (field) {
+      'title' => current.copyWith(
+        titleAr: arabic ? value : current.titleAr,
+        titleEn: arabic ? current.titleEn : value,
+      ),
+      'cta' => current.copyWith(
+        ctaLabelAr: arabic ? value : current.ctaLabelAr,
+        ctaLabelEn: arabic ? current.ctaLabelEn : value,
+      ),
+      _ => current.copyWith(
+        bodyAr: arabic ? value : current.bodyAr,
+        bodyEn: arabic ? current.bodyEn : value,
+      ),
+    };
+    if (updated == current) return;
+    setState(() => _savingKeys.add(key));
+    final ok = await _cubit.saveContentBlock(updated);
+    if (mounted) setState(() => _savingKeys.remove(key));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? s.t('saved') : (_cubit.state.message ?? s.t('errorGeneric')),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _toggleActive(StoreContentEntity block) async {
+    final s = AppStrings.read(context);
+    setState(() => _savingKeys.add(block.key));
+    final ok = await _cubit.saveContentBlock(
+      block.copyWith(isActive: !block.isActive),
+    );
+    if (mounted) setState(() => _savingKeys.remove(block.key));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? s.t('saved') : (_cubit.state.message ?? s.t('errorGeneric')),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _saveImage(String key, String path) async {
+    final s = AppStrings.read(context);
+    final current = _block(key);
+    if (current.imagePath == path) return;
+    setState(() => _savingKeys.add(key));
+    final ok = await _cubit.saveContentBlock(current.copyWith(imagePath: path));
+    if (mounted) setState(() => _savingKeys.remove(key));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? s.t('saved') : (_cubit.state.message ?? s.t('errorGeneric')),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _addBlock(String type) async {
+    final s = AppStrings.read(context);
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final key = 'custom_${type}_$stamp';
+    final block = switch (type) {
+      'text' => StoreContentEntity(
+        key: key,
+        titleAr: 'نص جديد',
+        titleEn: 'New text',
+        bodyAr: 'اكتب النص هنا',
+        bodyEn: 'Write your copy here',
+        sortOrder: 900,
+      ),
+      'image' => StoreContentEntity(
+        key: key,
+        titleAr: 'صورة جديدة',
+        titleEn: 'New image',
+        sortOrder: 901,
+      ),
+      _ => StoreContentEntity(
+        key: key,
+        titleAr: 'عنصر جديد',
+        titleEn: 'New element',
+        ctaLabelAr: 'اعرف المزيد',
+        ctaLabelEn: 'Learn more',
+        ctaRoute: '/shop',
+        sortOrder: 902,
+      ),
+    };
+    setState(() => _savingKeys.add(key));
+    final ok = await _cubit.saveContentBlock(block);
+    if (mounted) {
+      _savingKeys.remove(key);
+      if (ok) _selectedKey = key;
+      setState(() {});
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? s.t('saved') : (_cubit.state.message ?? s.t('errorGeneric')),
         ),
       ),
     );
-
-    if (saved == true && mounted) {
-      setState(() => _busyKey = block?.key ?? key.text.trim());
-      final ok = await di.sl<AdminCubit>().saveContentBlock(
-        StoreContentEntity(
-          key: key.text.trim(),
-          imagePath: image.text.trim(),
-          titleAr: titleAr.text.trim(),
-          titleEn: titleEn.text.trim(),
-          bodyAr: bodyAr.text.trim(),
-          bodyEn: bodyEn.text.trim(),
-          ctaLabelAr: ctaAr.text.trim(),
-          ctaLabelEn: ctaEn.text.trim(),
-          ctaRoute: route.text.trim(),
-          isActive: active,
-          sortOrder: int.tryParse(sort.text.trim()) ?? 0,
-        ),
-      );
-      if (mounted) {
-        setState(() => _busyKey = null);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              ok
-                  ? s.t('success')
-                  : (di.sl<AdminCubit>().state.message ?? s.t('errorGeneric')),
-            ),
-          ),
-        );
-      }
-    }
-    for (final controller in [
-      key,
-      titleAr,
-      titleEn,
-      bodyAr,
-      bodyEn,
-      ctaAr,
-      ctaEn,
-      route,
-      image,
-      sort,
-    ]) {
-      controller.dispose();
-    }
   }
 
   Future<void> _delete(StoreContentEntity block) async {
@@ -303,7 +160,7 @@ class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(s.t('delete')),
+        title: Text(s.t('confirmDeleteBlock')),
         content: Text(block.key),
         actions: [
           TextButton(
@@ -318,14 +175,18 @@ class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final ok = await di.sl<AdminCubit>().deleteContentBlock(block.key);
+    setState(() => _savingKeys.add(block.key));
+    final ok = await _cubit.deleteContentBlock(block.key);
+    if (mounted) {
+      _savingKeys.remove(block.key);
+      if (_selectedKey == block.key) _selectedKey = null;
+      setState(() {});
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          ok
-              ? s.t('success')
-              : (di.sl<AdminCubit>().state.message ?? s.t('errorGeneric')),
+          ok ? s.t('success') : (_cubit.state.message ?? s.t('errorGeneric')),
         ),
       ),
     );
@@ -335,171 +196,223 @@ class _AdminContentBlocksViewState extends State<AdminContentBlocksView> {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     return BlocBuilder<AdminCubit, AdminState>(
-      bloc: di.sl<AdminCubit>(),
+      bloc: _cubit,
       builder: (context, state) {
-        if (state.status == AdminStatus.loading) {
+        final blocks = state.contentBlocks;
+        if (state.status == AdminStatus.loading && blocks.isEmpty) {
           return const LoadingView();
         }
-        if (state.status == AdminStatus.failure) {
+        if (state.status == AdminStatus.failure && blocks.isEmpty) {
           return ErrorView(
             message: state.message ?? s.t('errorGeneric'),
-            onRetry: () => di.sl<AdminCubit>().loadContentBlocks(),
+            onRetry: () => _cubit.loadContentBlocks(),
           );
         }
-        final query = _search.text.trim().toLowerCase();
-        final blocks = state.contentBlocks.where((block) {
-          if (query.isEmpty) return true;
-          return '${block.key} ${block.titleAr} ${block.titleEn}'
-              .toLowerCase()
-              .contains(query);
-        }).toList();
+        final map = {for (final block in blocks) block.key: block};
+        final selected = _selectedKey == null ? null : map[_selectedKey];
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return Stack(
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 0),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final title = Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.t('contentBlocks'),
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        s.t('adminSubtitle'),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: context.isDarkMode
-                                  ? AppColors.darkMuted
-                                  : AppColors.muted,
-                            ),
-                      ),
-                    ],
-                  );
-                  final add = FilledButton.icon(
-                    onPressed: _busyKey == null ? () => _edit() : null,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(s.t('addContentBlock')),
-                  );
-                  if (constraints.maxWidth < 620) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        title,
-                        const SizedBox(height: 10),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: add,
-                        ),
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [Expanded(child: title), add],
-                  );
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 20, 10),
-              child: TextField(
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: s.t('search'),
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Toolbar(
+                  editArabic: _editArabic,
+                  onLanguage: (arabic) => setState(() => _editArabic = arabic),
+                  onAdd: _addBlock,
+                  selected: selected,
+                  onToggleActive: _toggleActive,
+                  onDelete: _delete,
+                  saving: _savingKeys.isNotEmpty,
+                ),
+                Expanded(
+                  child: StorefrontPreview(
+                    blocks: map,
+                    isArabic: _editArabic,
+                    selectedKey: _selectedKey,
+                    onSelect: (key) => setState(() => _selectedKey = key),
+                    onText: _saveField,
+                    onImage: _saveImage,
                   ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-            if (blocks.isEmpty)
-              SizedBox(
-                height: 280,
-                child: EmptyView(
-                  title: s.t('noResults'),
-                  subtitle: s.t('contentBlocks'),
-                  icon: Icons.view_quilt_outlined,
-                ),
-              )
-            else
-              for (final block in blocks) ...[
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: ListTile(
-                    leading: block.imagePath.isEmpty
-                        ? const SizedBox(
-                            width: 54,
-                            height: 54,
-                            child: Icon(
-                              Icons.view_quilt_outlined,
-                              color: AppColors.sage,
-                            ),
-                          )
-                        : AppImage(
-                            url: StorageUrls.publicUrl(block.imagePath) ?? '',
-                            width: 54,
-                            height: 54,
-                            borderRadius: 10,
-                          ),
-                    title: Text(
-                      block.titleAr.isEmpty ? block.key : block.titleAr,
-                    ),
-                    subtitle: Text(
-                      '${block.key} · ${block.titleEn}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!block.isActive)
-                          Text(
-                            s.t('inactive'),
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: context.mutedText,
-                            ),
-                          ),
-                        IconButton(
-                          onPressed: _busyKey == null
-                              ? () => _edit(block: block)
-                              : null,
-                          icon: const Icon(Icons.edit_outlined, size: 18),
-                          tooltip: s.t('edit'),
-                        ),
-                        IconButton(
-                          onPressed: _busyKey == null
-                              ? () => _delete(block)
-                              : null,
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                            color: AppColors.danger,
-                          ),
-                          tooltip: s.t('delete'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
               ],
-                ],
+            ),
+            if (_savingKeys.isNotEmpty)
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({
+    required this.editArabic,
+    required this.onLanguage,
+    required this.onAdd,
+    required this.selected,
+    required this.onToggleActive,
+    required this.onDelete,
+    required this.saving,
+  });
+
+  final bool editArabic;
+  final ValueChanged<bool> onLanguage;
+  final void Function(String type) onAdd;
+  final StoreContentEntity? selected;
+  final void Function(StoreContentEntity block) onToggleActive;
+  final void Function(StoreContentEntity block) onDelete;
+  final bool saving;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 900;
+        final heading = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.t('contentBlocks'),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              s.t('studioHint'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.mutedText,
               ),
             ),
           ],
+        );
+        final controls = Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(value: true, label: Text(s.t('arabic'))),
+                ButtonSegment(value: false, label: Text(s.t('english'))),
+              ],
+              selected: {editArabic},
+              onSelectionChanged: (value) => onLanguage(value.first),
+            ),
+            MenuAnchor(
+              menuChildren: [
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.text_fields_outlined),
+                  onPressed: () => onAdd('text'),
+                  child: Text(s.t('addText')),
+                ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.add_photo_alternate_outlined),
+                  onPressed: () => onAdd('image'),
+                  child: Text(s.t('addImage')),
+                ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.widgets_outlined),
+                  onPressed: () => onAdd('cta'),
+                  child: Text(s.t('addElement')),
+                ),
+              ],
+              builder: (context, controller, _) => FilledButton.icon(
+                onPressed: controller.open,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(s.t('addElement')),
+              ),
+            ),
+            if (saving)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      s.t('saving'),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: context.mutedText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+        final selectedBar = selected == null
+            ? const SizedBox.shrink()
+            : Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: context.subtleSurface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.touch_app_outlined,
+                      size: 15,
+                      color: context.accentText,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        selected!.key,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: context.mutedText,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Switch(
+                      value: selected!.isActive,
+                      onChanged: (_) => onToggleActive(selected!),
+                    ),
+                    IconButton(
+                      tooltip: s.t('delete'),
+                      onPressed: () => onDelete(selected!),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+        return Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 4),
+          child: wide
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [Expanded(child: heading), controls],
+                    ),
+                    selectedBar,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [heading, const SizedBox(height: 10), controls, selectedBar],
+                ),
         );
       },
     );

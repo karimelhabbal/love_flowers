@@ -215,6 +215,12 @@ class _HomeView extends StatelessWidget {
                           context.go(_occasionPath(label, state.categories)),
                     ),
                   ),
+                  _CustomContentSection(
+                    items: content.values
+                        .where((item) => item.key.startsWith('custom_'))
+                        .toList()
+                      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+                  ),
                   const _StoreLocationEntry(),
                 ],
               ),
@@ -620,17 +626,30 @@ class _BespokeBanner extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Container(
-                width: 74,
-                height: 74,
-                decoration: const BoxDecoration(
-                  color: AppColors.cream,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.spa_outlined,
-                  color: AppColors.forestDark,
-                  size: 34,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: SizedBox(
+                  width: 74,
+                  height: 74,
+                  child: (content?.imagePath.trim().isNotEmpty ?? false)
+                      ? AppImage(
+                          url: StorageUrls.publicUrl(content!.imagePath) ?? '',
+                          width: 74,
+                          height: 74,
+                        )
+                      : const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.cream,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.spa_outlined,
+                              color: AppColors.forestDark,
+                              size: 34,
+                            ),
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -888,6 +907,92 @@ class _OccasionsGrid extends StatelessWidget {
           }).toList(),
         );
       },
+    );
+  }
+}
+
+/// Elements the owner adds from the Content Studio. They use the same block
+/// shape as every other editable section, so nothing is hard-coded here and
+/// inactive blocks are already filtered out by the repository.
+class _CustomContentSection extends StatelessWidget {
+  const _CustomContentSection({required this.items});
+
+  final List<StoreContentEntity> items;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    final s = AppStrings.read(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 26),
+          ...items.map((item) {
+            final title = item.title(s.isArabic);
+            final body = item.body(s.isArabic);
+            final cta = item.ctaLabel(s.isArabic);
+            final route = item.ctaRoute;
+            final image = StorageUrls.publicUrl(item.imagePath);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (image != null)
+                        LayoutBuilder(
+                          builder: (context, constraints) => ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: AppImage(
+                              url: image,
+                              width: constraints.maxWidth,
+                              height: 170,
+                            ),
+                          ),
+                        ),
+                      if (image != null && (title.isNotEmpty || body.isNotEmpty))
+                        const SizedBox(height: 14),
+                      if (title.isNotEmpty)
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      if (body.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(body, style: theme.textTheme.bodyMedium),
+                      ],
+                      if (cta.isNotEmpty && route.startsWith('/')) ...[
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          onPressed: () {
+                            try {
+                              context.go(route);
+                            } catch (_) {
+                              // An owner can mistype a route; never crash the
+                              // storefront because of one bad CTA.
+                            }
+                          },
+                          icon: Icon(DirectionalIcons.forward(context), size: 17),
+                          label: Text(cta),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 }
