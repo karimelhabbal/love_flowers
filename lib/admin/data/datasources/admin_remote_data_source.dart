@@ -21,6 +21,7 @@ import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
+import '../../../features/catalog/domain/entities/store_settings.dart';
 
 class AdminRemoteDataSource {
   AdminRemoteDataSource(this._client, this._decorator);
@@ -870,6 +871,30 @@ class AdminRemoteDataSource {
   Future<void> deleteProductAddon(String id) async {
     await _ensureAdmin();
     await _db.from('product_addons').delete().eq('id', id);
+  }
+
+  Future<StoreSettingsEntity> getStoreSettings() async {
+    await _ensureAdmin();
+    final row = await _db
+        .from('store_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+    return StoreSettingsEntity.fromMap(
+      row == null ? const <String, dynamic>{} : Map<String, dynamic>.from(row),
+    );
+  }
+
+  Future<void> saveStoreSettings(StoreSettingsEntity settings) async {
+    await _ensureAdmin();
+    await _db.from('store_settings').upsert({
+      'id': 1,
+      'delivery_slots': settings.deliverySlots,
+      'cod_note_ar': settings.codNoteAr.trim(),
+      'cod_note_en': settings.codNoteEn.trim(),
+      'freshness_guarantee_days': settings.freshnessGuaranteeDays,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
   }
 
   Future<String> uploadImage({

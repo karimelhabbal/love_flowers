@@ -17,6 +17,7 @@ import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
+import '../../../features/catalog/domain/entities/store_settings.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
 
@@ -202,6 +203,13 @@ class AdminRepositoryImpl implements AdminRepository {
   @override
   Future<Result<void>> deleteProductAddon(String id) =>
       runSafe(() => _remote.deleteProductAddon(id));
+  @override
+  Future<Result<StoreSettingsEntity>> getStoreSettings() =>
+      runSafe(_remote.getStoreSettings);
+
+  @override
+  Future<Result<void>> saveStoreSettings(StoreSettingsEntity settings) =>
+      runSafe(() => _remote.saveStoreSettings(settings));
   @override
   Future<Result<String>> addMedia({
     required MediaOwnerType type,

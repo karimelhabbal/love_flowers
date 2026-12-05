@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/error/result.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
+import '../../../features/catalog/domain/entities/store_settings.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
 import '../../domain/entities/product_addon.dart';
@@ -153,6 +154,36 @@ class AdminCubit extends Cubit<AdminState> {
         mediaItems: result.valueOrNull ?? const [],
         flowerTypeOwners: owners.valueOrNull ?? const [],
       ),
+    );
+  }
+
+  Future<void> loadStoreSettings() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getStoreSettings();
+    result.fold(
+      (settings) => emit(
+        state.copyWith(status: AdminStatus.ready, storeSettings: settings),
+      ),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
+    );
+  }
+
+  Future<bool> saveStoreSettings(StoreSettingsEntity settings) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveStoreSettings(settings);
+    return result.fold(
+      (_) async {
+        await loadStoreSettings();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
     );
   }
 

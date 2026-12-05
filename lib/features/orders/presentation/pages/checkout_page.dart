@@ -12,6 +12,8 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../cart/presentation/cubit/cart_state.dart';
+import '../../../catalog/domain/entities/store_settings.dart';
+import '../../../catalog/domain/repositories/catalog_repository.dart';
 import '../../domain/entities/address.dart';
 import '../cubit/address_cubit.dart';
 import '../cubit/address_state.dart';
@@ -29,6 +31,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   late final TextEditingController _instructions;
   DateTime _deliveryDate = DateTime.now();
   String _timeSlot = '18:00-21:00';
+  StoreSettingsEntity _settings = const StoreSettingsEntity();
 
   @override
   void initState() {
@@ -38,9 +41,19 @@ class _CheckoutPageState extends State<CheckoutPage> {
     di.sl<OrdersCubit>().startNewCheckoutAttempt();
     di.sl<CartCubit>().load();
     di.sl<AddressCubit>().load();
+    di.sl<CatalogRepository>().getStoreSettings().then((result) {
+      final settings = result.valueOrNull;
+      if (settings == null || !mounted) return;
+      setState(() {
+        _settings = settings;
+        if (!_settings.deliverySlots.contains(_timeSlot)) {
+          _timeSlot = _firstAvailableSlot(_deliveryDate);
+        }
+      });
+    });
   }
 
-  static const _slotStarts = ['18:00-21:00', '20:30-23:30', '09:00-12:00'];
+  List<String> get _slotStarts => _settings.deliverySlots;
 
   /// A slot that already started today can no longer be promised.
   bool _isSlotAvailable(DateTime date, String slot) {
@@ -302,7 +315,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              s.t('cashOnlyNotice'),
+                              _settings.codNote(s.isArabic).isEmpty
+                                  ? s.t('cashOnlyNotice')
+                                  : _settings.codNote(s.isArabic),
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: AppColors.muted),
                             ),
@@ -420,9 +435,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                   s.money(cart.subtotal + deliveryFee),
                                   style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                         fontWeight: FontWeight.w700,
                                       ),
                                 ),
@@ -821,52 +836,52 @@ class _TimeSlotTile extends StatelessWidget {
         onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.secondaryContainer.withValues(alpha: 0.45)
-              : AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? AppColors.forest : AppColors.sand,
-            width: selected ? 1.5 : 1,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.secondaryContainer.withValues(alpha: 0.45)
+                : AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AppColors.forest : AppColors.sand,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked,
+                size: 18,
+                color: selected ? AppColors.forest : AppColors.muted,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$title ($start)',
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.forestDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontSize: 10,
+                        color: AppColors.forestDark.withValues(alpha: 0.72),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        child: Row(
-          children: [
-            Icon(
-              selected
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked,
-              size: 18,
-              color: selected ? AppColors.forest : AppColors.muted,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$title ($start)',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.forestDark,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 10,
-                      color: AppColors.forestDark.withValues(alpha: 0.72),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
       ),
     );
   }

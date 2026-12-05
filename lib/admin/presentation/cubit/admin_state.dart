@@ -14,6 +14,7 @@ import '../../domain/entities/notification_template.dart';
 import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
+import '../../../features/catalog/domain/entities/store_settings.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
 enum AdminStatus { initial, loading, ready, failure, saving }
@@ -34,6 +35,7 @@ class AdminState extends Equatable {
     this.contentBlocks = const [],
     this.notificationTemplates = const [],
     this.productVariants = const [],
+    this.storeSettings = const StoreSettingsEntity(),
     this.productOptionGroups = const [],
     this.productAddons = const [],
     this.addonVariants = const [],
@@ -56,6 +58,7 @@ class AdminState extends Equatable {
   final List<StoreContentEntity> contentBlocks;
   final List<NotificationTemplateEntity> notificationTemplates;
   final List<ProductVariantEntity> productVariants;
+  final StoreSettingsEntity storeSettings;
   final List<ProductOptionGroupEntity> productOptionGroups;
   final List<ProductAddonEntity> productAddons;
   final List<AddonVariantOption> addonVariants;
@@ -81,6 +84,7 @@ class AdminState extends Equatable {
     List<StoreContentEntity>? contentBlocks,
     List<NotificationTemplateEntity>? notificationTemplates,
     List<ProductVariantEntity>? productVariants,
+    StoreSettingsEntity? storeSettings,
     List<ProductOptionGroupEntity>? productOptionGroups,
     List<ProductAddonEntity>? productAddons,
     List<AddonVariantOption>? addonVariants,
@@ -126,6 +130,7 @@ class AdminState extends Equatable {
     contentBlocks,
     notificationTemplates,
     productVariants,
+    storeSettings,
     productOptionGroups,
     productAddons,
     addonVariants,

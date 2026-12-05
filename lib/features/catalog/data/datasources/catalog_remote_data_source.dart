@@ -6,6 +6,7 @@ import '../../domain/entities/product.dart';
 import '../../domain/entities/product_customization.dart';
 import '../../domain/entities/store_content.dart';
 import '../../domain/entities/store_location.dart';
+import '../../domain/entities/store_settings.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import 'product_columns.dart';
 import 'product_row_decorator.dart';
@@ -144,6 +145,17 @@ class CatalogRemoteDataSource {
           Map<String, dynamic>.from(raw),
         ),
     };
+  }
+
+  Future<StoreSettingsEntity> getStoreSettings() async {
+    final row = await _db
+        .from('store_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+    return StoreSettingsEntity.fromMap(
+      row == null ? const <String, dynamic>{} : Map<String, dynamic>.from(row),
+    );
   }
 
   Future<List<Map<String, dynamic>>> getBranches() async {

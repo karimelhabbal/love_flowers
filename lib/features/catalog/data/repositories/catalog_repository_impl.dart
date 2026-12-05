@@ -5,6 +5,7 @@ import '../../domain/entities/product.dart';
 import '../../domain/entities/product_customization.dart';
 import '../../domain/entities/store_content.dart';
 import '../../domain/entities/store_location.dart';
+import '../../domain/entities/store_settings.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/catalog_remote_data_source.dart';
 
@@ -57,6 +58,10 @@ class CatalogRepositoryImpl implements CatalogRepository {
   @override
   Future<Map<String, StoreContentEntity>> getStoreContent() =>
       _remote.getStoreContent();
+
+  @override
+  Future<Result<StoreSettingsEntity>> getStoreSettings() =>
+      runSafe(_remote.getStoreSettings);
 
   @override
   Future<Result<List<Map<String, dynamic>>>> getBranches() =>

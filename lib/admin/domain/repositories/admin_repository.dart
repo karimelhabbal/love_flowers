@@ -17,6 +17,7 @@ import '../entities/product_addon.dart';
 import '../entities/product_option_group.dart';
 import '../entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
+import '../../../features/catalog/domain/entities/store_settings.dart';
 
 abstract interface class AdminRepository {
   Future<Result<List<ProductEntity>>> getProducts();
@@ -73,6 +74,10 @@ abstract interface class AdminRepository {
   Future<Result<List<MediaItem>>> getMediaItems();
 
   Future<Result<List<MediaOwnerOption>>> getFlowerTypeOwners();
+
+  Future<Result<StoreSettingsEntity>> getStoreSettings();
+
+  Future<Result<void>> saveStoreSettings(StoreSettingsEntity settings);
 
   Future<Result<List<StoreContentEntity>>> getContentBlocks();
 

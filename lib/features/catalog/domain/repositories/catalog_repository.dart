@@ -3,6 +3,7 @@ import '../entities/category.dart';
 import '../entities/product.dart';
 import '../entities/product_customization.dart';
 import '../entities/store_content.dart';
+import '../entities/store_settings.dart';
 import '../entities/store_location.dart';
 
 enum ProductSort { featured, newest, priceAsc, priceDesc, rating }
@@ -30,6 +31,8 @@ abstract interface class CatalogRepository {
   Future<Result<ProductCustomizationEntity>> getCustomization(String productId);
 
   Future<Map<String, StoreContentEntity>> getStoreContent();
+
+  Future<Result<StoreSettingsEntity>> getStoreSettings();
 
   Future<Result<List<Map<String, dynamic>>>> getBranches();
 
