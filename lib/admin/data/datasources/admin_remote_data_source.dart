@@ -17,6 +17,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
@@ -788,6 +789,87 @@ class AdminRemoteDataSource {
   Future<void> deleteProductOptionValue(String id) async {
     await _ensureAdmin();
     await _db.from('product_options').delete().eq('id', id);
+  }
+
+  Future<List<ProductAddonEntity>> getProductAddons(String productId) async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('product_addons')
+        .select(
+          '*, product_variants!inner(name_ar, name_en, products(name_ar, name_en))',
+        )
+        .eq('product_id', productId)
+        .order('sort_order');
+    return rows.map((raw) {
+      final row = Map<String, dynamic>.from(raw);
+      final variant = row['product_variants'] is Map
+          ? Map<String, dynamic>.from(row['product_variants'] as Map)
+          : const <String, dynamic>{};
+      final product = variant['products'] is Map
+          ? Map<String, dynamic>.from(variant['products'] as Map)
+          : const <String, dynamic>{};
+      final baseAr = variant['name_ar'] as String? ?? '';
+      final baseEn = variant['name_en'] as String? ?? '';
+      final productAr = product['name_ar'] as String? ?? '';
+      final productEn = product['name_en'] as String? ?? '';
+      return ProductAddonEntity(
+        id: row['id'] as String? ?? '',
+        productId: row['product_id'] as String? ?? '',
+        addonVariantId: row['addon_variant_id'] as String? ?? '',
+        nameAr: productAr.isEmpty ? baseAr : '$productAr · $baseAr',
+        nameEn: productEn.isEmpty ? baseEn : '$productEn · $baseEn',
+        priceOverride: (row['price_override_egp'] as num?)?.toDouble(),
+        maxQuantity: (row['max_quantity'] as num?)?.toInt() ?? 1,
+        sortOrder: (row['sort_order'] as num?)?.toInt() ?? 0,
+        isActive: row['is_active'] as bool? ?? true,
+      );
+    }).toList();
+  }
+
+  Future<List<AddonVariantOption>> getAddonVariants() async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('product_variants')
+        .select('id, name_ar, name_en, products(name_ar, name_en)')
+        .eq('is_active', true)
+        .order('name_en');
+    return rows.map((raw) {
+      final row = Map<String, dynamic>.from(raw);
+      final product = row['products'] is Map
+          ? Map<String, dynamic>.from(row['products'] as Map)
+          : const <String, dynamic>{};
+      final baseAr = row['name_ar'] as String? ?? '';
+      final baseEn = row['name_en'] as String? ?? '';
+      final productAr = product['name_ar'] as String? ?? '';
+      final productEn = product['name_en'] as String? ?? '';
+      return AddonVariantOption(
+        id: row['id'] as String? ?? '',
+        nameAr: productAr.isEmpty ? baseAr : '$productAr · $baseAr',
+        nameEn: productEn.isEmpty ? baseEn : '$productEn · $baseEn',
+      );
+    }).toList();
+  }
+
+  Future<void> saveProductAddon(ProductAddonEntity addon) async {
+    await _ensureAdmin();
+    final payload = <String, dynamic>{
+      'product_id': addon.productId,
+      'addon_variant_id': addon.addonVariantId,
+      'price_override_egp': addon.priceOverride,
+      'max_quantity': addon.maxQuantity,
+      'sort_order': addon.sortOrder,
+      'is_active': addon.isActive,
+    };
+    if (addon.id.isEmpty) {
+      await _db.from('product_addons').insert(payload);
+    } else {
+      await _db.from('product_addons').update(payload).eq('id', addon.id);
+    }
+  }
+
+  Future<void> deleteProductAddon(String id) async {
+    await _ensureAdmin();
+    await _db.from('product_addons').delete().eq('id', id);
   }
 
   Future<String> uploadImage({

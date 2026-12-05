@@ -7,6 +7,7 @@ import '../../domain/entities/flower_type.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../domain/repositories/admin_repository.dart';
@@ -237,6 +238,60 @@ class AdminCubit extends Cubit<AdminState> {
     return result.fold(
       (_) async {
         await loadProductVariants(variant.productId);
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<void> loadProductAddons(String productId) async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final addons = await _repository.getProductAddons(productId);
+    final variants = await _repository.getAddonVariants();
+    String? error;
+    addons.fold((_) {}, (failure) => error = failure.message);
+    variants.fold((_) {}, (failure) => error ??= failure.message);
+    if (error != null) {
+      emit(state.copyWith(status: AdminStatus.failure, message: error));
+      return;
+    }
+    emit(
+      state.copyWith(
+        status: AdminStatus.ready,
+        productAddons: addons.valueOrNull ?? const [],
+        addonVariants: variants.valueOrNull ?? const [],
+      ),
+    );
+  }
+
+  Future<bool> saveProductAddon(ProductAddonEntity addon) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveProductAddon(addon);
+    return result.fold(
+      (_) async {
+        await loadProductAddons(addon.productId);
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<bool> deleteProductAddon(ProductAddonEntity addon) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.deleteProductAddon(addon.id);
+    return result.fold(
+      (_) async {
+        await loadProductAddons(addon.productId);
         return true;
       },
       (failure) async {

@@ -153,6 +153,7 @@ class AppStrings {
     'salesGroup': ['المبيعات', 'Sales'],
     'operationsGroup': ['العمليات', 'Operations'],
     'online': ['متصل', 'Online'],
+    'addAddon': ['إضافة إضافة', 'Add add-on'],
     'options': ['الخيارات', 'Options'],
     'addOptionGroup': ['إضافة مجموعة خيارات', 'Add option group'],
     'addOption': ['إضافة خيار', 'Add option'],

@@ -11,6 +11,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
 import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
@@ -34,6 +35,8 @@ class AdminState extends Equatable {
     this.notificationTemplates = const [],
     this.productVariants = const [],
     this.productOptionGroups = const [],
+    this.productAddons = const [],
+    this.addonVariants = const [],
     this.storeLocation,
     this.stats = const {},
     this.message,
@@ -54,6 +57,8 @@ class AdminState extends Equatable {
   final List<NotificationTemplateEntity> notificationTemplates;
   final List<ProductVariantEntity> productVariants;
   final List<ProductOptionGroupEntity> productOptionGroups;
+  final List<ProductAddonEntity> productAddons;
+  final List<AddonVariantOption> addonVariants;
   final StoreLocation? storeLocation;
   final Map<String, num> stats;
   final String? message;
@@ -77,6 +82,8 @@ class AdminState extends Equatable {
     List<NotificationTemplateEntity>? notificationTemplates,
     List<ProductVariantEntity>? productVariants,
     List<ProductOptionGroupEntity>? productOptionGroups,
+    List<ProductAddonEntity>? productAddons,
+    List<AddonVariantOption>? addonVariants,
     StoreLocation? storeLocation,
     Map<String, num>? stats,
     String? message,
@@ -120,6 +127,8 @@ class AdminState extends Equatable {
     notificationTemplates,
     productVariants,
     productOptionGroups,
+    productAddons,
+    addonVariants,
     storeLocation,
     stats,
     message,
