@@ -17,6 +17,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
 class AdminRemoteDataSource {
@@ -670,6 +671,53 @@ class AdminRemoteDataSource {
       'is_active': template.isActive,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     });
+  }
+
+  Future<List<ProductVariantEntity>> getProductVariants(
+    String productId,
+  ) async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('product_variants')
+        .select('*')
+        .eq('product_id', productId)
+        .order('created_at');
+    return rows
+        .map(
+          (row) => ProductVariantEntity.fromMap(Map<String, dynamic>.from(row)),
+        )
+        .toList();
+  }
+
+  Future<void> saveProductVariant(ProductVariantEntity variant) async {
+    await _ensureAdmin();
+    if (variant.isDefault) {
+      await _db
+          .from('product_variants')
+          .update({'is_default': false})
+          .eq('product_id', variant.productId);
+    }
+    final payload = <String, dynamic>{
+      'product_id': variant.productId,
+      'name_ar': variant.nameAr.trim(),
+      'name_en': variant.nameEn.trim(),
+      'price_egp': variant.price,
+      'compare_at_price_egp': variant.compareAtPrice,
+      'sku': variant.sku.trim().isEmpty ? null : variant.sku.trim(),
+      'is_default': variant.isDefault,
+      'is_active': variant.isActive,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (variant.id.isEmpty) {
+      await _db.from('product_variants').insert(payload);
+    } else {
+      await _db.from('product_variants').update(payload).eq('id', variant.id);
+    }
+  }
+
+  Future<void> deleteProductVariant(String id) async {
+    await _ensureAdmin();
+    await _db.from('product_variants').delete().eq('id', id);
   }
 
   Future<String> uploadImage({

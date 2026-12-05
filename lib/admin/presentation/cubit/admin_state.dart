@@ -11,6 +11,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
 enum AdminStatus { initial, loading, ready, failure, saving }
@@ -30,6 +31,7 @@ class AdminState extends Equatable {
     this.flowerTypes = const [],
     this.contentBlocks = const [],
     this.notificationTemplates = const [],
+    this.productVariants = const [],
     this.storeLocation,
     this.stats = const {},
     this.message,
@@ -48,6 +50,7 @@ class AdminState extends Equatable {
   final List<FlowerTypeEntity> flowerTypes;
   final List<StoreContentEntity> contentBlocks;
   final List<NotificationTemplateEntity> notificationTemplates;
+  final List<ProductVariantEntity> productVariants;
   final StoreLocation? storeLocation;
   final Map<String, num> stats;
   final String? message;
@@ -69,6 +72,7 @@ class AdminState extends Equatable {
     List<FlowerTypeEntity>? flowerTypes,
     List<StoreContentEntity>? contentBlocks,
     List<NotificationTemplateEntity>? notificationTemplates,
+    List<ProductVariantEntity>? productVariants,
     StoreLocation? storeLocation,
     Map<String, num>? stats,
     String? message,
@@ -110,6 +114,7 @@ class AdminState extends Equatable {
     flowerTypes,
     contentBlocks,
     notificationTemplates,
+    productVariants,
     storeLocation,
     stats,
     message,

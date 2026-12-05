@@ -13,6 +13,7 @@ import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/notification_template.dart';
+import '../../domain/entities/product_variant.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../datasources/admin_remote_data_source.dart';
@@ -152,6 +153,18 @@ class AdminRepositoryImpl implements AdminRepository {
   Future<Result<void>> saveNotificationTemplate(
     NotificationTemplateEntity template,
   ) => runSafe(() => _remote.saveNotificationTemplate(template));
+  @override
+  Future<Result<List<ProductVariantEntity>>> getProductVariants(
+    String productId,
+  ) => runSafe(() => _remote.getProductVariants(productId));
+
+  @override
+  Future<Result<void>> saveProductVariant(ProductVariantEntity variant) =>
+      runSafe(() => _remote.saveProductVariant(variant));
+
+  @override
+  Future<Result<void>> deleteProductVariant(String id) =>
+      runSafe(() => _remote.deleteProductVariant(id));
   @override
   Future<Result<String>> addMedia({
     required MediaOwnerType type,

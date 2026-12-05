@@ -364,6 +364,17 @@ class AdminProductsView extends StatelessWidget {
                                           ),
                                         ),
                                         IconButton(
+                                          onPressed: () => context.push(
+                                            '/admin/products/${product.id}/variants',
+                                            extra: product,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.tune_rounded,
+                                            size: 18,
+                                          ),
+                                          tooltip: s.t('variants'),
+                                        ),
+                                        IconButton(
                                           onPressed: () => _editor(
                                             context,
                                             product: product,

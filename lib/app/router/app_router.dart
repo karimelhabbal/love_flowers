@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../admin/presentation/pages/admin_manual_order_page.dart';
+import '../../admin/presentation/pages/admin_product_variants_page.dart';
 import '../../admin/presentation/pages/admin_page.dart';
 import '../../admin/presentation/pages/admin_product_form_page.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
@@ -282,6 +283,16 @@ class AppRouter {
             initialTabIndex: 3,
             initialQuery: state.uri.queryParameters['q'],
           ),
+        ),
+        GoRoute(
+          path: '/admin/products/:productId/variants',
+          builder: (context, state) {
+            final product = state.extra;
+            return AdminProductVariantsPage(
+              productId: state.pathParameters['productId'] ?? '',
+              productName: product is ProductEntity ? product.nameAr : '',
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.adminManualOrder,

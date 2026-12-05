@@ -153,6 +153,8 @@ class AppStrings {
     'salesGroup': ['المبيعات', 'Sales'],
     'operationsGroup': ['العمليات', 'Operations'],
     'online': ['متصل', 'Online'],
+    'variants': ['المتغيرات', 'Variants'],
+    'addVariant': ['إضافة متغير', 'Add variant'],
     'flowerTypes': ['أنواع الزهور', 'Flower types'],
     'addFlowerType': ['إضافة نوع زهرة', 'Add flower type'],
     'basePrice': ['سعر الأساس', 'Base price'],
