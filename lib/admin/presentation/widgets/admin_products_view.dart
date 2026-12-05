@@ -375,6 +375,28 @@ class AdminProductsView extends StatelessWidget {
                                           tooltip: s.t('variants'),
                                         ),
                                         IconButton(
+                                          onPressed: () => context.push(
+                                            '/admin/products/${product.id}/options',
+                                            extra: product,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.checklist_outlined,
+                                            size: 18,
+                                          ),
+                                          tooltip: s.t('options'),
+                                        ),
+                                        IconButton(
+                                          onPressed: () => context.push(
+                                            '/admin/products/${product.id}/addons',
+                                            extra: product,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.add_circle_outline,
+                                            size: 18,
+                                          ),
+                                          tooltip: s.t('addons'),
+                                        ),
+                                        IconButton(
                                           onPressed: () => _editor(
                                             context,
                                             product: product,
@@ -488,6 +510,30 @@ class _CompactProductTile extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                TextButton.icon(
+                  onPressed: () => context.push(
+                    '/admin/products/${product.id}/variants',
+                    extra: product,
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 14),
+                  label: Text(s.t('variants')),
+                ),
+                TextButton.icon(
+                  onPressed: () => context.push(
+                    '/admin/products/${product.id}/options',
+                    extra: product,
+                  ),
+                  icon: const Icon(Icons.checklist_outlined, size: 14),
+                  label: Text(s.t('options')),
+                ),
+                TextButton.icon(
+                  onPressed: () => context.push(
+                    '/admin/products/${product.id}/addons',
+                    extra: product,
+                  ),
+                  icon: const Icon(Icons.add_circle_outline, size: 14),
+                  label: Text(s.t('addons')),
+                ),
                 Text(
                   product.categoryName(s.isArabic),
                   style: Theme.of(context).textTheme.bodySmall,
