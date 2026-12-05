@@ -170,6 +170,7 @@ class AppStrings {
       'Fulfillment and fee updated',
     ],
     'contentBlocks': ['محتوى الواجهة', 'Storefront content'],
+    'notificationTemplates': ['قوالب الإشعارات', 'Notification templates'],
     'addContentBlock': ['إضافة محتوى', 'Add content block'],
     'contentKey': ['المفتاح', 'Key'],
     'ctaLabel': ['نص الزر', 'CTA label'],

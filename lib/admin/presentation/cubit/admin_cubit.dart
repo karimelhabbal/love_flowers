@@ -6,6 +6,7 @@ import '../../../core/error/result.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../domain/entities/media_item.dart';
+import '../../domain/entities/notification_template.dart';
 import '../../domain/repositories/admin_repository.dart';
 import '../../../features/catalog/domain/entities/category.dart';
 import '../../../features/orders/domain/entities/address.dart';
@@ -187,6 +188,38 @@ class AdminCubit extends Cubit<AdminState> {
     return result.fold(
       (_) async {
         await loadContentBlocks();
+        return true;
+      },
+      (failure) async {
+        emit(
+          state.copyWith(status: AdminStatus.ready, message: failure.message),
+        );
+        return false;
+      },
+    );
+  }
+
+  Future<void> loadNotificationTemplates() async {
+    emit(state.copyWith(status: AdminStatus.loading, clearMessage: true));
+    final result = await _repository.getNotificationTemplates();
+    result.fold(
+      (items) => emit(
+        state.copyWith(status: AdminStatus.ready, notificationTemplates: items),
+      ),
+      (failure) => emit(
+        state.copyWith(status: AdminStatus.failure, message: failure.message),
+      ),
+    );
+  }
+
+  Future<bool> saveNotificationTemplate(
+    NotificationTemplateEntity template,
+  ) async {
+    emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
+    final result = await _repository.saveNotificationTemplate(template);
+    return result.fold(
+      (_) async {
+        await loadNotificationTemplates();
         return true;
       },
       (failure) async {

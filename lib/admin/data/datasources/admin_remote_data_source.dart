@@ -16,6 +16,7 @@ import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
+import '../../domain/entities/notification_template.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
 class AdminRemoteDataSource {
@@ -639,6 +640,36 @@ class AdminRemoteDataSource {
   Future<void> deleteContentBlock(String key) async {
     await _ensureAdmin();
     await _db.from('content_blocks').delete().eq('key', key);
+  }
+
+  Future<List<NotificationTemplateEntity>> getNotificationTemplates() async {
+    await _ensureAdmin();
+    final rows = await _db
+        .from('notification_templates')
+        .select('*')
+        .order('status');
+    return rows
+        .map(
+          (row) => NotificationTemplateEntity.fromMap(
+            Map<String, dynamic>.from(row),
+          ),
+        )
+        .toList();
+  }
+
+  Future<void> saveNotificationTemplate(
+    NotificationTemplateEntity template,
+  ) async {
+    await _ensureAdmin();
+    await _db.from('notification_templates').upsert({
+      'status': template.status,
+      'title_ar': template.titleAr.trim(),
+      'title_en': template.titleEn.trim(),
+      'body_ar': template.bodyAr.trim(),
+      'body_en': template.bodyEn.trim(),
+      'is_active': template.isActive,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
   }
 
   Future<String> uploadImage({

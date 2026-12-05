@@ -12,6 +12,7 @@ import '../entities/cold_storage_log.dart';
 import '../entities/flower_stock.dart';
 import '../entities/flower_type.dart';
 import '../entities/media_item.dart';
+import '../entities/notification_template.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
 abstract interface class AdminRepository {
@@ -71,6 +72,12 @@ abstract interface class AdminRepository {
   Future<Result<List<MediaOwnerOption>>> getFlowerTypeOwners();
 
   Future<Result<List<StoreContentEntity>>> getContentBlocks();
+
+  Future<Result<List<NotificationTemplateEntity>>> getNotificationTemplates();
+
+  Future<Result<void>> saveNotificationTemplate(
+    NotificationTemplateEntity template,
+  );
 
   Future<Result<void>> saveContentBlock(StoreContentEntity block);
 

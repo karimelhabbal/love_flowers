@@ -10,6 +10,7 @@ import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
+import '../../domain/entities/notification_template.dart';
 import '../../../features/catalog/domain/entities/store_content.dart';
 
 enum AdminStatus { initial, loading, ready, failure, saving }
@@ -28,6 +29,7 @@ class AdminState extends Equatable {
     this.flowerTypeOwners = const [],
     this.flowerTypes = const [],
     this.contentBlocks = const [],
+    this.notificationTemplates = const [],
     this.storeLocation,
     this.stats = const {},
     this.message,
@@ -45,6 +47,7 @@ class AdminState extends Equatable {
   final List<MediaOwnerOption> flowerTypeOwners;
   final List<FlowerTypeEntity> flowerTypes;
   final List<StoreContentEntity> contentBlocks;
+  final List<NotificationTemplateEntity> notificationTemplates;
   final StoreLocation? storeLocation;
   final Map<String, num> stats;
   final String? message;
@@ -65,6 +68,7 @@ class AdminState extends Equatable {
     List<MediaOwnerOption>? flowerTypeOwners,
     List<FlowerTypeEntity>? flowerTypes,
     List<StoreContentEntity>? contentBlocks,
+    List<NotificationTemplateEntity>? notificationTemplates,
     StoreLocation? storeLocation,
     Map<String, num>? stats,
     String? message,
@@ -83,6 +87,8 @@ class AdminState extends Equatable {
       flowerTypeOwners: flowerTypeOwners ?? this.flowerTypeOwners,
       flowerTypes: flowerTypes ?? this.flowerTypes,
       contentBlocks: contentBlocks ?? this.contentBlocks,
+      notificationTemplates:
+          notificationTemplates ?? this.notificationTemplates,
       storeLocation: storeLocation ?? this.storeLocation,
       stats: stats ?? this.stats,
       message: clearMessage ? null : (message ?? this.message),
@@ -103,6 +109,7 @@ class AdminState extends Equatable {
     flowerTypeOwners,
     flowerTypes,
     contentBlocks,
+    notificationTemplates,
     storeLocation,
     stats,
     message,

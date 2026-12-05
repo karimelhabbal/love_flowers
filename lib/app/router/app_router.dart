@@ -89,6 +89,7 @@ abstract final class AppRoutes {
   static const adminMedia = '/admin/media';
   static const adminFlowerTypes = '/admin/flower-types';
   static const adminContent = '/admin/content';
+  static const adminNotificationTemplates = '/admin/notification-templates';
 }
 
 class AppRouter {
@@ -328,6 +329,10 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.adminContent,
           builder: (context, state) => const AdminPage(initialTabIndex: 12),
+        ),
+        GoRoute(
+          path: AppRoutes.adminNotificationTemplates,
+          builder: (context, state) => const AdminPage(initialTabIndex: 13),
         ),
         GoRoute(
           path: AppRoutes.admin,
