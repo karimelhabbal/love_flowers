@@ -34,16 +34,16 @@ class _CategoriesView extends StatelessWidget {
 
   String _fallbackAsset(CategoryEntity category) {
     final name = '${category.nameEn} ${category.nameAr}'.toLowerCase();
-    if (name.contains('gift') || name.contains('ظ‡ط¯ط§ظٹط§')) {
+    if (name.contains('gift') || name.contains('هدايا')) {
       return AppConstants.redVelvetRosesAsset;
     }
-    if (name.contains('occasion') || name.contains('ظ…ظ†ط§ط³ط¨')) {
+    if (name.contains('occasion') || name.contains('مناسبات')) {
       return AppConstants.pastelBouquetAsset;
     }
     if (name.contains('rose') || name.contains('ظˆط±ط¯')) {
       return AppConstants.redVelvetRosesAsset;
     }
-    if (name.contains('orchid') || name.contains('ط£ظˆط±ظƒظٹط¯')) {
+    if (name.contains('orchid') || name.contains('أوركيد')) {
       return AppConstants.orchidArrangementAsset;
     }
     return AppConstants.whiteRoseBouquetAsset;

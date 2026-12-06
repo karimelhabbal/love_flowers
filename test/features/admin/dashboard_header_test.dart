@@ -45,7 +45,7 @@ void main() {
     final locale = await arabicLocale();
     await pumpDashboard(tester, width: 360, locale: locale);
 
-    final title = find.text('لوحة التحكم');
+    final title = find.text('نظرة عامة');
     final before = tester.getSize(title);
     expect(before.height, lessThan(60), reason: 'heading starts on one line');
 
@@ -65,7 +65,7 @@ void main() {
     final locale = await arabicLocale();
     await pumpDashboard(tester, width: 360, locale: locale);
 
-    final titleRect = tester.getRect(find.text('لوحة التحكم'));
+    final titleRect = tester.getRect(find.text('نظرة عامة'));
     final pickerRect = tester.getRect(
       find.byWidgetPredicate((widget) => widget is ChoiceChip).first,
     );

@@ -95,18 +95,20 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           LayoutBuilder(
             builder: (context, constraints) {
               final title = Text(
-                s.t('dashboard'),
+                constraints.maxWidth < 720
+                    ? s.t('overviewGroup')
+                    : s.t('dashboard'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.headlineMedium,
               );
               Widget rangeChip(int value, String label) => ChoiceChip(
-                    label: Text(label),
-                    selected: _range == value,
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => _range = value),
-                  );
+                label: Text(label),
+                selected: _range == value,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => setState(() => _range = value),
+              );
               // On phones the heading gets its own line and the range options
               // wrap as chips. Keeping them in one Expanded row let the
               // selected segment squeeze "لوحة التحكم" until it wrapped one
@@ -157,37 +159,45 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             },
           ),
           const SizedBox(height: 20),
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: cards
-                .map(
-                  (card) => SizedBox(
-                    width: 210,
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(card.$3, color: AppColors.sage),
-                            const SizedBox(height: 12),
-                            Text(
-                              card.$1,
-                              style: Theme.of(context).textTheme.bodySmall,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = constraints.maxWidth < 600
+                  ? (constraints.maxWidth - 12) / 2
+                  : 210.0;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: cards
+                    .map(
+                      (card) => SizedBox(
+                        width: cardWidth,
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(card.$3, color: AppColors.sage, size: 20),
+                                const SizedBox(height: 8),
+                                Text(
+                                  card.$1,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  card.$2,
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              card.$2,
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                )
-                .toList(),
+                    )
+                    .toList(),
+              );
+            },
           ),
           const SizedBox(height: 28),
           LayoutBuilder(
@@ -443,26 +453,38 @@ class _OrdersVolumeCard extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 18),
-            SizedBox(
-              height: 190,
-              child: CustomPaint(
-                painter: _OrdersVolumePainter(
-                  values: _values(),
-                  lineColor: context.accentText,
-                  fillColor: context.accentText.withValues(alpha: 0.14),
-                  gridColor: context.isDarkMode
-                      ? AppColors.darkOutline
-                      : AppColors.sand,
+            if (orders.isEmpty)
+              SizedBox(
+                height: 120,
+                child: Center(
+                  child: Text(
+                    s.t('noOrders'),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
-                child: const SizedBox.expand(),
+              )
+            else ...[
+              SizedBox(
+                height: 190,
+                child: CustomPaint(
+                  painter: _OrdersVolumePainter(
+                    values: _values(),
+                    lineColor: context.accentText,
+                    fillColor: context.accentText.withValues(alpha: 0.14),
+                    gridColor: context.isDarkMode
+                        ? AppColors.darkOutline
+                        : AppColors.sand,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              '${orders.length} ${s.t('orders').toLowerCase()}',
-              textAlign: isArabic ? TextAlign.start : TextAlign.end,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+              const SizedBox(height: 12),
+              Text(
+                '${orders.length} ${s.t('orders').toLowerCase()}',
+                textAlign: isArabic ? TextAlign.start : TextAlign.end,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ],
         ),
       ),
@@ -585,9 +607,8 @@ class _QuickAction extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: context.primaryText,
-                  ),
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: context.primaryText),
                 ),
               ),
             ],
