@@ -92,30 +92,69 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  s.t('dashboard'),
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
-              SegmentedButton<int>(
-                segments: [
-                  ButtonSegment(value: 0, label: Text(s.t('today'))),
-                  ButtonSegment(value: 1, label: Text(s.t('yesterday'))),
-                  ButtonSegment(value: 2, label: Text(s.t('last7DaysLabel'))),
-                ],
-                selected: {_range},
-                onSelectionChanged: (value) =>
-                    setState(() => _range = value.first),
-                style: ButtonStyle(
-                  padding: WidgetStatePropertyAll(
-                    EdgeInsets.symmetric(horizontal: 8),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final title = Text(
+                s.t('dashboard'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.headlineMedium,
+              );
+              Widget rangeChip(int value, String label) => ChoiceChip(
+                    label: Text(label),
+                    selected: _range == value,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => setState(() => _range = value),
+                  );
+              // On phones the heading gets its own line and the range options
+              // wrap as chips. Keeping them in one Expanded row let the
+              // selected segment squeeze "لوحة التحكم" until it wrapped one
+              // letter per line, which looked like a rotated word.
+              if (constraints.maxWidth < 720) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title,
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        rangeChip(0, s.t('today')),
+                        rangeChip(1, s.t('yesterday')),
+                        rangeChip(2, s.t('last7DaysLabel')),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: title),
+                  const SizedBox(width: 12),
+                  SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: 0, label: Text(s.t('today'))),
+                      ButtonSegment(value: 1, label: Text(s.t('yesterday'))),
+                      ButtonSegment(
+                        value: 2,
+                        label: Text(s.t('last7DaysLabel')),
+                      ),
+                    ],
+                    selected: {_range},
+                    onSelectionChanged: (value) =>
+                        setState(() => _range = value.first),
+                    style: ButtonStyle(
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 20),
           Wrap(
@@ -542,10 +581,13 @@ class _QuickAction extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: context.accentText),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: context.primaryText,
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: context.primaryText,
+                  ),
                 ),
               ),
             ],
