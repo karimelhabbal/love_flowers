@@ -3,6 +3,23 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 
+/// `double.infinity` is a valid box width (it means "fill the available
+/// space") but it cannot be rounded into a decode cache size. Resolve it to
+/// the real constraint instead, and ignore invalid/NaN values.
+double? _resolvedDimension(double? size, bool hasBound, double bound) {
+  if (size == null) return null;
+  if (size.isFinite && size > 0) return size;
+  if (!hasBound) return null;
+  return bound.isFinite && bound > 0 ? bound : null;
+}
+
+int? _decodePixels(double? size, double pixelRatio) {
+  if (size == null) return null;
+  final scaled = size * pixelRatio;
+  if (!scaled.isFinite || scaled <= 0) return null;
+  return scaled.round();
+}
+
 class AppImage extends StatelessWidget {
   const AppImage({
     super.key,
@@ -32,7 +49,7 @@ class AppImage extends StatelessWidget {
     ),
   );
 
-  Widget _fallback() {
+  Widget _fallback({double? width, double? height}) {
     final asset = fallbackAsset;
     if (asset == null) return _placeholder();
     return Image.asset(
@@ -51,25 +68,49 @@ class AppImage extends StatelessWidget {
     final pixelRatio = MediaQuery.devicePixelRatioOf(context)
         .clamp(1.0, 2.0)
         .toDouble();
-    final child = url.isEmpty
-        ? _fallback()
-        : CachedNetworkImage(
-            imageUrl: url,
-            fit: fit,
-            width: width,
-            height: height,
-            memCacheWidth: width == null ? null : (width! * pixelRatio).round(),
-            memCacheHeight: height == null
-                ? null
-                : (height! * pixelRatio).round(),
-            placeholder: (_, _) =>
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            errorWidget: (_, _, _) => _fallback(),
-          );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Callers often pass width: double.infinity to fill a card or column.
+        // Resolve that to the actual available width before rounding, or the
+        // decode-size calculation throws on Infinity/NaN.
+        final resolvedWidth = _resolvedDimension(
+          width,
+          constraints.hasBoundedWidth,
+          constraints.maxWidth,
+        );
+        final resolvedHeight = _resolvedDimension(
+          height,
+          constraints.hasBoundedHeight,
+          constraints.maxHeight,
+        );
+        Widget fallback() => _fallback(
+              width: resolvedWidth,
+              height: resolvedHeight,
+            );
+        final child = url.isEmpty
+            ? fallback()
+            : CachedNetworkImage(
+                imageUrl: url,
+                fit: fit,
+                width: resolvedWidth,
+                height: resolvedHeight,
+                memCacheWidth: _decodePixels(resolvedWidth, pixelRatio),
+                memCacheHeight: _decodePixels(resolvedHeight, pixelRatio),
+                placeholder: (_, _) => const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                errorWidget: (_, _, _) => fallback(),
+              );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: SizedBox(width: width, height: height, child: child),
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(borderRadius),
+          child: SizedBox(
+            width: resolvedWidth,
+            height: resolvedHeight,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
