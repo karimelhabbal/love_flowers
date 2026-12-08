@@ -134,6 +134,17 @@ class StoreLocation extends Equatable {
 
   Uri? get callUri => hasPhone ? Uri(scheme: 'tel', path: dialNumber) : null;
 
+  /// WhatsApp on the same number the shop answers on.
+  ///
+  /// `wa.me` needs the international number without `+`, spaces or dashes, so
+  /// the stored formatting is stripped. Returns null when no number is set,
+  /// which lets the button stay disabled instead of opening a broken link.
+  Uri? get whatsappUri {
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) return null;
+    return Uri.parse('https://wa.me/$digits');
+  }
+
   /// Ready-to-send message for WhatsApp or any share target.
   String shareMessage(bool isArabic) {
     final lines = <String>[
@@ -159,6 +170,7 @@ class StoreLocation extends Equatable {
     String? openingHoursEn,
     double? latitude,
     double? longitude,
+    String? imagePath,
   }) {
     return StoreLocation(
       id: id,
@@ -171,6 +183,7 @@ class StoreLocation extends Equatable {
       mapUrl: mapUrl ?? this.mapUrl,
       openingHoursAr: openingHoursAr ?? this.openingHoursAr,
       openingHoursEn: openingHoursEn ?? this.openingHoursEn,
+      imagePath: imagePath ?? this.imagePath,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
     );
@@ -188,6 +201,7 @@ class StoreLocation extends Equatable {
     mapUrl,
     openingHoursAr,
     openingHoursEn,
+    imagePath,
     latitude,
     longitude,
   ];

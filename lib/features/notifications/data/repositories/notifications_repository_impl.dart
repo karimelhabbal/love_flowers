@@ -23,4 +23,12 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   @override
   Future<Result<void>> markRead(String id) =>
       runSafe(() => _remote.markRead(id));
+
+  @override
+  Future<Result<void>> deleteNotification(String id) =>
+      runSafe(() => _remote.deleteNotification(id));
+
+  @override
+  Future<Result<void>> clearNotifications() =>
+      runSafe(_remote.clearNotifications);
 }

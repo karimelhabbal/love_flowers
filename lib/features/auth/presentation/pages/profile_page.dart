@@ -201,19 +201,14 @@ class _ProfileView extends StatelessWidget {
                                 onTap: () => context.push('/store-location'),
                               ),
                               _SettingTile(
-                                icon: Icons.info_outline_rounded,
-                                label: s.t('aboutUs'),
-                                onTap: () => context.go('/about'),
+                                icon: Icons.contact_support_outlined,
+                                label: s.t('contactUs'),
+                                onTap: () => context.push('/contact'),
                               ),
                               _SettingTile(
                                 icon: Icons.privacy_tip_outlined,
                                 label: s.t('privacy'),
-                                onTap: () => context.go('/privacy'),
-                              ),
-                              _SettingTile(
-                                icon: Icons.contact_support_outlined,
-                                label: s.t('contactUs'),
-                                onTap: () => context.go('/contact'),
+                                onTap: () => context.push('/privacy'),
                               ),
                               _SettingTile(
                                 icon: Icons.eco_outlined,

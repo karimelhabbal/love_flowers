@@ -32,6 +32,42 @@ class _NotificationsPageState extends State<NotificationsPage> {
     }
   }
 
+  Future<void> _delete(BuildContext context, String id) async {
+    final s = AppStrings.read(context);
+    final deleted = await di.sl<NotificationsCubit>().deleteNotification(id);
+    if (deleted && context.mounted) _toast(context, s.t('notificationDeleted'));
+  }
+
+  Future<void> _deleteAll(BuildContext context) async {
+    final s = AppStrings.read(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s.t('clearAllNotifications')),
+        content: Text(s.t('clearAllNotificationsConfirm')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(s.t('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(s.t('delete')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final deleted = await di.sl<NotificationsCubit>().clearNotifications();
+    if (deleted && context.mounted) _toast(context, s.t('notificationsCleared'));
+  }
+
+  void _toast(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
@@ -60,6 +96,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
               tooltip: s.t('home'),
               onPressed: () => context.go('/home'),
               icon: const Icon(Icons.home_outlined),
+            ),
+            BlocBuilder<NotificationsCubit, NotificationsState>(
+              builder: (context, state) {
+                if (state.items.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  tooltip: s.t('clearAllNotifications'),
+                  onPressed: () => _deleteAll(context),
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                );
+              },
             ),
             BlocBuilder<NotificationsCubit, NotificationsState>(
               builder: (context, state) {
@@ -125,12 +171,28 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   final item = state.items[index];
                   final scheme = Theme.of(context).colorScheme;
                   final locale = s.isArabic ? 'ar_EG' : 'en_US';
-                  return Card(
-                    margin: EdgeInsets.zero,
-                    color: item.isRead
-                        ? scheme.surfaceContainerLow
-                        : scheme.secondaryContainer.withValues(alpha: 0.55),
-                    child: InkWell(
+                  return Dismissible(
+                    key: ValueKey(item.id),
+                    direction: DismissDirection.endToStart,
+                    background: Container(
+                      alignment: AlignmentDirectional.centerEnd,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      decoration: BoxDecoration(
+                        color: scheme.errorContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        color: scheme.onErrorContainer,
+                      ),
+                    ),
+                    onDismissed: (_) => _delete(context, item.id),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      color: item.isRead
+                          ? scheme.surfaceContainerLow
+                          : scheme.secondaryContainer.withValues(alpha: 0.55),
+                      child: InkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: () {
                         cubit.markRead(item.id);
@@ -235,11 +297,27 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 2),
+                            IconButton(
+                              tooltip: s.t('deleteNotification'),
+                              onPressed: () => _delete(context, item.id),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 19,
+                              ),
+                              color: scheme.onSurfaceVariant,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 36,
+                                height: 36,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ),
-                  );
+                  ),
+                );
                 },
               ),
             );

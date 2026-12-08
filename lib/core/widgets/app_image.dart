@@ -29,6 +29,7 @@ class AppImage extends StatelessWidget {
     this.height,
     this.borderRadius = 0,
     this.fallbackAsset,
+    this.placeholderAsset,
   });
 
   final String url;
@@ -37,6 +38,10 @@ class AppImage extends StatelessWidget {
   final double? height;
   final double borderRadius;
   final String? fallbackAsset;
+
+  /// Shown while the network image downloads. Hero surfaces pass the bundled
+  /// copy here so a slow connection never flashes a spinner over the photo.
+  final String? placeholderAsset;
 
   Widget _placeholder() => const DecoratedBox(
     decoration: BoxDecoration(gradient: AppColors.heroGradient),
@@ -96,9 +101,21 @@ class AppImage extends StatelessWidget {
                 height: resolvedHeight,
                 memCacheWidth: _decodePixels(resolvedWidth, pixelRatio),
                 memCacheHeight: _decodePixels(resolvedHeight, pixelRatio),
-                placeholder: (_, _) => const Center(
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+                placeholder: (_, _) {
+                  final asset = placeholderAsset;
+                  if (asset == null) {
+                    return const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    );
+                  }
+                  return Image.asset(
+                    asset,
+                    fit: fit,
+                    width: resolvedWidth,
+                    height: resolvedHeight,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  );
+                },
                 errorWidget: (_, _, _) => fallback(),
               );
 

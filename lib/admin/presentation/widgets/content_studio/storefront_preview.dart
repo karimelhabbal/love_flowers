@@ -224,7 +224,6 @@ class StorefrontPreview extends StatelessWidget {
         _CopyGroup(
           title: s.t('textBlocks'),
           keys: const [
-            'about_body',
             'privacy_body',
             'contact_body',
             'care_instructions_body',

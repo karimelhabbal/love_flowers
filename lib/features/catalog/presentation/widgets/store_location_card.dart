@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/localization/app_strings.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/storage_urls.dart';
 import '../../../../core/platform/external_links.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -304,7 +305,7 @@ class _PanelBackdrop extends StatelessWidget {
 
   final String imagePath;
 
-  static const _asset = 'assets/images/store_front.jpg';
+  static const _asset = AppConstants.storeFrontAsset;
 
   @override
   Widget build(BuildContext context) {

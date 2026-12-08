@@ -86,7 +86,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               ),
               const SizedBox(height: 28),
               ElevatedButton(
-                onPressed: () => context.go('/forgot-password'),
+                onPressed: () => context.push('/forgot-password'),
                 child: Text(s.t('requestNewLink')),
               ),
             ],

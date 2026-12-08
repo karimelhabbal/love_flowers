@@ -561,7 +561,6 @@ class AppStrings {
     'changePassword': ['تغيير كلمة المرور', 'Change password'],
     'myFavorites': ['المفضلة', 'My wishlist'],
     'myOrders': ['طلباتي', 'My orders'],
-    'aboutUs': ['من نحن', 'About us'],
     'terms': ['الشروط والأحكام', 'Terms & Conditions'],
     'privacy': ['سياسة الخصوصية', 'Privacy Policy'],
     'faq': ['الأسئلة الشائعة', 'FAQ'],
@@ -735,10 +734,6 @@ class AppStrings {
     'explore': ['اكتشف', 'Explore'],
     'flowerCare': ['العناية بالزهور', 'Flower care'],
     'contactUs': ['تواصل معنا', 'Contact us'],
-    'aboutBody': [
-      'زهور الحب — متجر زهور وهدايا. تتصفحون الآن نسخة اختبار تعرض بيانات تجريبية من Supabase.',
-      'Love Flowers — a flowers and gifts store. This test build shows staging data from Supabase.',
-    ],
     'privacyBody': [
       'تُستخدم بيانات حسابك وعناوينك وطلباتك لتقديم خدمة التوصيل فقط. لا تتم مشاركتها مع أطراف أخرى.',
       'Your account, addresses and orders are used only to fulfil delivery. They are not shared with third parties.',
@@ -1112,10 +1107,48 @@ class AppStrings {
       'Could not load notifications. Check your connection and try again.',
     ],
     'browseFlowers': ['تصفّح الزهور', 'Browse flowers'],
-    'pressBackAgainToExit': [
-      'اضغط زر الرجوع مرة أخرى للخروج',
-      'Press back again to exit',
+    'exitAppTitle': ['الخروج من التطبيق', 'Exit the app'],
+    'exitAppMessage': [
+      'هل تريد إغلاق التطبيق الآن؟',
+      'Do you want to close the app now?',
     ],
+    'exit': ['خروج', 'Exit'],
+    'contactIntro': [
+      'اختر طريقة التواصل الأنسب لك',
+      'Choose how you would like to reach us',
+    ],
+    'callNow': ['اتصل الآن', 'Call now'],
+    'whatsapp': ['واتساب', 'WhatsApp'],
+    'contactNoPhone': [
+      'لم يُضف رقم تواصل بعد. جرّب مرة أخرى لاحقًا.',
+      'No contact number is configured yet. Please try again later.',
+    ],
+    'whatsappUnavailable': [
+      'تعذّر فتح واتساب. انسخ الرقم وتواصل معنا.',
+      'Could not open WhatsApp. Copy the number and reach us.',
+    ],
+    'deleteNotification': ['حذف الإشعار', 'Delete notification'],
+    'deleteAll': ['حذف الكل', 'Delete all'],
+    'clearAllNotifications': [
+      'حذف كل الإشعارات',
+      'Delete all notifications',
+    ],
+    'clearAllNotificationsConfirm': [
+      'حذف جميع الإشعارات؟ لا يمكن التراجع عن هذا الإجراء.',
+      'Delete all notifications? This cannot be undone.',
+    ],
+    'notificationDeleted': ['تم حذف الإشعار', 'Notification deleted'],
+    'notificationsCleared': [
+      'تم حذف كل الإشعارات',
+      'All notifications deleted',
+    ],
+    'storePhoto': ['صورة المحل', 'Store photo'],
+    'storePhotoHint': [
+      'تظهر عند فتح التطبيق وفي صفحة موقع المحل',
+      'Shown when the app opens and on the store location page',
+    ],
+    'changePhoto': ['تغيير الصورة', 'Change photo'],
+    'removePhoto': ['إزالة الصورة', 'Remove photo'],
     'close': ['إغلاق', 'Close'],
     'footerTagline': [
       'زهور الحب — رعاية واهتمام بكل بتلة',

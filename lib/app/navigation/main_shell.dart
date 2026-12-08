@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../localization/app_strings.dart';
+import 'back_guard.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.child, required this.currentPath});
@@ -47,8 +47,6 @@ class _MainShellState extends State<MainShell> {
     'profile',
   ];
 
-  DateTime? _lastBackAt;
-
   int get _selectedIndex {
     final normalized = widget.currentPath.replaceAll(RegExp(r'/$'), '');
     final exact = _paths.indexOf(normalized);
@@ -75,29 +73,16 @@ class _MainShellState extends State<MainShell> {
     return 0;
   }
 
-  void _handleSystemBack() {
+  /// Back on a tab returns to the home tab; back on home asks before quitting.
+  /// A double-tap-to-exit snackbar was too easy to trigger by accident, so the
+  /// app now requires an explicit answer.
+  Future<void> _handleSystemBack() async {
     final path = widget.currentPath.replaceAll(RegExp(r'/$'), '');
     if (path != '/home') {
       context.go('/home');
       return;
     }
-    final now = DateTime.now();
-    final last = _lastBackAt;
-    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
-      SystemNavigator.pop();
-      return;
-    }
-    _lastBackAt = now;
-    final s = AppStrings.read(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(s.t('pressBackAgainToExit')),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    await confirmAppExit(context);
   }
 
   @override

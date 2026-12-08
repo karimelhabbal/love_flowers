@@ -231,7 +231,7 @@ class _LoginPageState extends State<LoginPage> {
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton(
-                        onPressed: () => context.go('/forgot-password'),
+                        onPressed: () => context.push('/forgot-password'),
                         child: Text(s.t('resetPassword')),
                       ),
                     ),

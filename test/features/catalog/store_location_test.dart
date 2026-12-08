@@ -91,6 +91,10 @@ void main() {
       expect(location.callUri.toString(), 'tel:+201066190642');
     });
 
+    test('WhatsApp link uses the same number without formatting', () {
+      expect(location.whatsappUri.toString(), 'https://wa.me/201066190642');
+    });
+
     test('a saved place link wins over the coordinate search', () {
       final withMap = location.copyWith(
         mapUrl: 'https://www.google.com/maps/place/xyz',

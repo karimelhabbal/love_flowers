@@ -12,7 +12,11 @@ class FakeNotificationsRepository implements NotificationsRepository {
   final controller = StreamController<List<AppNotification>>.broadcast();
   Result<void> markReadResult = const Ok<void>(null);
   Result<void> markAllResult = const Ok<void>(null);
+  Result<void> deleteResult = const Ok<void>(null);
+  Result<void> clearResult = const Ok<void>(null);
   bool markAllCalled = false;
+  final deletedIds = <String>[];
+  int clearCalls = 0;
 
   @override
   Stream<List<AppNotification>> watchNotifications() => controller.stream;
@@ -29,6 +33,18 @@ class FakeNotificationsRepository implements NotificationsRepository {
 
   @override
   Future<Result<void>> markRead(String id) async => markReadResult;
+
+  @override
+  Future<Result<void>> deleteNotification(String id) async {
+    deletedIds.add(id);
+    return deleteResult;
+  }
+
+  @override
+  Future<Result<void>> clearNotifications() async {
+    clearCalls++;
+    return clearResult;
+  }
 }
 
 AppNotification note(String id, {bool read = false, int minute = 0}) {
@@ -110,6 +126,43 @@ void main() {
 
     expect(repository.markAllCalled, true);
     expect(cubit.state.unreadCount, 0);
+  });
+
+  test('deleteNotification removes one item and calls the repository', () async {
+    await cubit.subscribe();
+    repository.controller.add([note('a'), note('b')]);
+    await Future<void>.delayed(Duration.zero);
+
+    final future = cubit.deleteNotification('a');
+    expect(cubit.state.items.map((item) => item.id), ['b']);
+    expect(await future, true);
+
+    expect(repository.deletedIds, ['a']);
+    expect(cubit.state.items.map((item) => item.id), ['b']);
+  });
+
+  test('deleteNotification restores the item when the server rejects it',
+      () async {
+    await cubit.subscribe();
+    repository.controller.add([note('a'), note('b')]);
+    await Future<void>.delayed(Duration.zero);
+    repository.deleteResult = const Err<void>(NetworkFailure());
+
+    expect(await cubit.deleteNotification('a'), false);
+
+    expect(cubit.state.items.map((item) => item.id), ['a', 'b']);
+    expect(cubit.state.message, isNotNull);
+  });
+
+  test('clearNotifications empties the inbox through the repository', () async {
+    await cubit.subscribe();
+    repository.controller.add([note('a'), note('b')]);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(await cubit.clearNotifications(), true);
+
+    expect(repository.clearCalls, 1);
+    expect(cubit.state.items, isEmpty);
   });
 
   test('AppNotification parses backend rows', () {

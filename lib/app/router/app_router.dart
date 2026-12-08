@@ -23,6 +23,7 @@ import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/catalog/domain/entities/product.dart';
 import '../../features/catalog/presentation/pages/categories_page.dart';
 import '../../features/catalog/presentation/pages/bespoke_builder_page.dart';
+import '../../features/catalog/presentation/pages/contact_page.dart';
 import '../../features/catalog/presentation/pages/home_page.dart';
 import '../../features/catalog/presentation/pages/product_details_page.dart';
 import '../../features/catalog/presentation/pages/product_listing_page.dart';
@@ -37,6 +38,7 @@ import '../../features/orders/presentation/pages/checkout_page.dart';
 import '../../features/orders/presentation/pages/order_details_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../di/injection_container.dart';
+import '../navigation/back_guard.dart';
 import '../../core/widgets/state_views.dart';
 import '../localization/app_strings.dart';
 import '../pages/info_page.dart';
@@ -75,6 +77,8 @@ abstract final class AppRoutes {
   static const addressForm = '/address-form';
   static const notifications = '/notifications';
   static const storeLocation = '/store-location';
+  static const privacy = '/privacy';
+  static const contact = '/contact';
 
   static const admin = '/admin';
   static const adminProducts = '/admin/products';
@@ -96,6 +100,13 @@ abstract final class AppRoutes {
   static const adminStoreSettings = '/admin/store-settings';
   static const adminManualNotifications = '/admin/notifications/manual';
 }
+
+/// Wraps a screen that lives outside the tab shell.
+///
+/// Without it, pressing back on a screen reached with `go()` (a deep link, the
+/// order confirmation, an info page) closes the whole app.
+Widget _guarded(Widget child, {String fallback = AppRoutes.home}) =>
+    BackGuard(fallback: fallback, child: child);
 
 class AppRouter {
   AppRouter() {
@@ -131,31 +142,31 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.signIn,
-          builder: (context, state) => const LoginPage(),
+          builder: (context, state) => _guarded(const LoginPage()),
         ),
         GoRoute(
           path: AppRoutes.login,
-          builder: (context, state) => const LoginPage(),
+          builder: (context, state) => _guarded(const LoginPage()),
         ),
         GoRoute(
           path: AppRoutes.forgotPassword,
-          builder: (context, state) => const ForgotPasswordPage(),
+          builder: (context, state) => _guarded(const ForgotPasswordPage()),
         ),
         GoRoute(
           path: AppRoutes.emailConfirmation,
-          builder: (context, state) => const EmailConfirmationPage(),
+          builder: (context, state) => _guarded(const EmailConfirmationPage()),
         ),
         GoRoute(
           path: AppRoutes.resetPassword,
-          builder: (context, state) => const ResetPasswordPage(),
+          builder: (context, state) => _guarded(const ResetPasswordPage()),
         ),
         GoRoute(
           path: '/account-issue',
-          builder: (context, state) => const AccountIssuePage(),
+          builder: (context, state) => _guarded(const AccountIssuePage()),
         ),
         GoRoute(
           path: AppRoutes.register,
-          builder: (context, state) => const RegisterPage(),
+          builder: (context, state) => _guarded(const RegisterPage()),
         ),
         ShellRoute(
           builder: (context, state, child) =>
@@ -203,74 +214,81 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.productDetails,
-          builder: (context, state) =>
-              ProductDetailsPage(productId: state.pathParameters['id'] ?? ''),
+          builder: (context, state) => _guarded(
+            ProductDetailsPage(productId: state.pathParameters['id'] ?? ''),
+          ),
         ),
         GoRoute(
           path: AppRoutes.checkout,
-          builder: (context, state) => const CheckoutPage(),
+          builder: (context, state) => _guarded(const CheckoutPage()),
         ),
         GoRoute(
           path: AppRoutes.addresses,
-          builder: (context, state) => const AddressesPage(),
+          builder: (context, state) => _guarded(const AddressesPage()),
         ),
         GoRoute(
           path: AppRoutes.addressForm,
-          builder: (context, state) => AddressFormPage(
-            address: state.extra is AddressEntity
-                ? state.extra! as AddressEntity
-                : null,
+          builder: (context, state) => _guarded(
+            AddressFormPage(
+              address: state.extra is AddressEntity
+                  ? state.extra! as AddressEntity
+                  : null,
+            ),
           ),
         ),
         GoRoute(
           path: AppRoutes.orderHistory,
-          builder: (context, state) => const OrdersPage(),
+          builder: (context, state) => _guarded(const OrdersPage()),
         ),
         GoRoute(
           path: AppRoutes.orderDetails,
-          builder: (context, state) =>
-              OrderDetailsPage(orderId: state.pathParameters['orderId'] ?? ''),
+          builder: (context, state) => _guarded(
+            OrderDetailsPage(orderId: state.pathParameters['orderId'] ?? ''),
+          ),
         ),
         GoRoute(
           path: AppRoutes.legacyOrderDetails,
-          builder: (context, state) => OrderDetailsPage(
-            orderId: state.pathParameters['id'] ?? '',
-            placed: state.uri.queryParameters['placed'] == 'true',
+          builder: (context, state) => _guarded(
+            OrderDetailsPage(
+              orderId: state.pathParameters['id'] ?? '',
+              placed: state.uri.queryParameters['placed'] == 'true',
+            ),
           ),
         ),
         GoRoute(
           path: AppRoutes.orderConfirmation,
-          builder: (context, state) => OrderDetailsPage(
-            orderId: state.pathParameters['orderId'] ?? '',
-            placed: true,
+          builder: (context, state) => _guarded(
+            OrderDetailsPage(
+              orderId: state.pathParameters['orderId'] ?? '',
+              placed: true,
+            ),
           ),
         ),
         GoRoute(
           path: AppRoutes.notifications,
-          builder: (context, state) => const NotificationsPage(),
+          builder: (context, state) => _guarded(const NotificationsPage()),
         ),
         GoRoute(
           path: AppRoutes.storeLocation,
-          builder: (context, state) => const StoreLocationPage(),
+          builder: (context, state) => _guarded(const StoreLocationPage()),
         ),
         GoRoute(
-          path: '/about',
-          builder: (context, state) => const InfoPage(kind: 'about'),
+          path: AppRoutes.privacy,
+          builder: (context, state) => _guarded(const InfoPage()),
         ),
         GoRoute(
-          path: '/privacy',
-          builder: (context, state) => const InfoPage(kind: 'privacy'),
-        ),
-        GoRoute(
-          path: '/contact',
-          builder: (context, state) => const InfoPage(kind: 'contact'),
+          path: AppRoutes.contact,
+          builder: (context, state) => _guarded(const ContactPage()),
         ),
         GoRoute(
           path: AppRoutes.adminProductForm,
-          builder: (context, state) => AdminProductFormPage(
-            product: state.extra is ProductEntity
-                ? state.extra! as ProductEntity
-                : null,
+          builder: (context, state) => _guarded(
+            AdminProductFormPage(
+              product: state.extra is ProductEntity
+                  ? state.extra! as ProductEntity
+                  : null,
+            ),
+            fallback: AppRoutes.admin,
           ),
         ),
         GoRoute(
@@ -292,9 +310,12 @@ class AppRouter {
           path: '/admin/products/:productId/addons',
           builder: (context, state) {
             final product = state.extra;
-            return AdminProductAddonsPage(
-              productId: state.pathParameters['productId'] ?? '',
-              productName: product is ProductEntity ? product.nameAr : '',
+            return _guarded(
+              AdminProductAddonsPage(
+                productId: state.pathParameters['productId'] ?? '',
+                productName: product is ProductEntity ? product.nameAr : '',
+              ),
+              fallback: AppRoutes.admin,
             );
           },
         ),
@@ -302,9 +323,12 @@ class AppRouter {
           path: '/admin/products/:productId/options',
           builder: (context, state) {
             final product = state.extra;
-            return AdminProductOptionsPage(
-              productId: state.pathParameters['productId'] ?? '',
-              productName: product is ProductEntity ? product.nameAr : '',
+            return _guarded(
+              AdminProductOptionsPage(
+                productId: state.pathParameters['productId'] ?? '',
+                productName: product is ProductEntity ? product.nameAr : '',
+              ),
+              fallback: AppRoutes.admin,
             );
           },
         ),
@@ -312,15 +336,19 @@ class AppRouter {
           path: '/admin/products/:productId/variants',
           builder: (context, state) {
             final product = state.extra;
-            return AdminProductVariantsPage(
-              productId: state.pathParameters['productId'] ?? '',
-              productName: product is ProductEntity ? product.nameAr : '',
+            return _guarded(
+              AdminProductVariantsPage(
+                productId: state.pathParameters['productId'] ?? '',
+                productName: product is ProductEntity ? product.nameAr : '',
+              ),
+              fallback: AppRoutes.admin,
             );
           },
         ),
         GoRoute(
           path: AppRoutes.adminManualOrder,
-          builder: (context, state) => const AdminManualOrderPage(),
+          builder: (context, state) =>
+              _guarded(const AdminManualOrderPage(), fallback: AppRoutes.admin),
         ),
         GoRoute(
           path: AppRoutes.adminOrderDetail,

@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../app/di/injection_container.dart' as di;
 import '../../../app/localization/app_strings.dart';
 import '../../../app/localization/locale_cubit.dart';
+import '../../../app/navigation/back_guard.dart';
+import '../../../app/router/app_router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/directional_icons.dart';
 import '../../../core/widgets/state_views.dart';
@@ -179,15 +181,24 @@ class _AdminPageState extends State<AdminPage> {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
+      onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        // Back walks the dashboard first, then the address bar, and only then
+        // offers to close the app. It must never drop the owner into the
+        // customer storefront.
         if (_index != 0) {
           _selectSection(0);
-        } else if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go('/home');
+          return;
         }
+        if (context.canPop()) {
+          context.pop();
+          return;
+        }
+        if (GoRouterState.of(context).uri.path != AppRoutes.admin) {
+          context.go(AppRoutes.admin);
+          return;
+        }
+        await confirmAppExit(context);
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).brightness == Brightness.dark

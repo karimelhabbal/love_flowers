@@ -127,6 +127,40 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     );
   }
 
+  /// Removes the row from the UI first: a deletion that waits for the network
+  /// feels broken, and the realtime stream would refresh the list anyway.
+  /// On failure the previous list is restored and the error is surfaced.
+  Future<bool> deleteNotification(String id) async {
+    final previous = state.items;
+    emit(state.copyWith(items: state.items.where((item) => item.id != id).toList()));
+    final result = await _repository.deleteNotification(id);
+    return result.fold(
+      (_) => true,
+      (failure) {
+        if (!isClosed) {
+          emit(state.copyWith(items: previous, message: failure.message));
+        }
+        return false;
+      },
+    );
+  }
+
+  Future<bool> clearNotifications() async {
+    if (state.items.isEmpty) return true;
+    final previous = state.items;
+    emit(state.copyWith(items: const []));
+    final result = await _repository.clearNotifications();
+    return result.fold(
+      (_) => true,
+      (failure) {
+        if (!isClosed) {
+          emit(state.copyWith(items: previous, message: failure.message));
+        }
+        return false;
+      },
+    );
+  }
+
   @override
   Future<void> close() async {
     await _subscription?.cancel();

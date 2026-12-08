@@ -263,7 +263,7 @@ class _HomeHeader extends StatelessWidget {
       child: Row(
         children: [
           InkWell(
-            onTap: () => context.go('/addresses'),
+            onTap: () => context.push('/addresses'),
             borderRadius: BorderRadius.circular(18),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 8, 4),

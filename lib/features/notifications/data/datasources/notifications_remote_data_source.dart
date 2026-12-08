@@ -68,4 +68,16 @@ class NotificationsRemoteDataSource {
       .update(<String, dynamic>{'is_read': true})
       .eq('id', id)
       .eq('customer_id', _userId);
+
+  /// Deletes one notification. The `customer_id` filter is what keeps a
+  /// signed-in customer from deleting someone else's row; the RLS delete
+  /// policy enforces the same rule on the server.
+  Future<void> deleteNotification(String id) => _db
+      .from('notifications')
+      .delete()
+      .eq('id', id)
+      .eq('customer_id', _userId);
+
+  Future<void> clearNotifications() =>
+      _db.from('notifications').delete().eq('customer_id', _userId);
 }

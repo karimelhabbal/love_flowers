@@ -4,6 +4,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/localization/app_strings.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/network/storage_urls.dart';
+import '../../../core/widgets/app_image.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../features/catalog/domain/entities/store_location.dart';
 import '../cubit/admin_cubit.dart';
@@ -122,6 +125,24 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
     if (saved) Navigator.of(context).pop(true);
   }
 
+  Future<void> _pickPhoto() async {
+    final cubit = context.read<AdminCubit>();
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1800,
+      imageQuality: 88,
+    );
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    final path = await cubit.uploadImage(
+      bytes: bytes,
+      fileName: picked.name,
+      folder: 'store',
+    );
+    if (path == null || !mounted) return;
+    setState(() => _image.text = path);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
@@ -209,36 +230,59 @@ class _StoreLocationEditorState extends State<_StoreLocationEditor> {
                 ],
               ),
               const SizedBox(height: 12),
-              AppTextField(controller: _image, label: s.t('imagePath')),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final cubit = context.read<AdminCubit>();
-                    final picked = await ImagePicker().pickImage(
-                      source: ImageSource.gallery,
-                      maxWidth: 1800,
-                      imageQuality: 88,
-                    );
-                    if (picked == null) return;
-                    final bytes = await picked.readAsBytes();
-                    final path = await cubit.uploadImage(
-                      bytes: bytes,
-                      fileName: picked.name,
-                      folder: 'store',
-                    );
-                    if (path != null) _image.text = path;
-                    if (!mounted) return;
-                    setState(() {});
-                  },
-                  icon: const Icon(
-                    Icons.add_photo_alternate_outlined,
-                    size: 18,
-                  ),
-                  label: Text(s.t('chooseImage')),
+              Text(
+                s.t('storePhoto'),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 2),
+              Text(
+                s.t('storePhotoHint'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: 132,
+                  width: double.infinity,
+                  child: AppImage(
+                    url: StorageUrls.publicUrl(_image.text.trim()) ?? '',
+                    fit: BoxFit.cover,
+                    fallbackAsset: AppConstants.storeFrontAsset,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _saving ? null : _pickPhoto,
+                      icon: const Icon(
+                        Icons.add_photo_alternate_outlined,
+                        size: 18,
+                      ),
+                      label: Text(s.t('changePhoto')),
+                    ),
+                  ),
+                  if (_image.text.trim().isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: _saving
+                            ? null
+                            : () => setState(() => _image.clear()),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        label: Text(s.t('removePhoto')),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              AppTextField(controller: _image, label: s.t('imagePath')),
               const SizedBox(height: 12),
               AppTextField(
                 controller: _mapUrl,

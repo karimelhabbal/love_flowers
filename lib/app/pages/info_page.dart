@@ -3,39 +3,25 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/store_copy_text.dart';
 import '../localization/app_strings.dart';
 
-/// About / Privacy / Contact pages. Owners edit the body from the dashboard;
-/// AppStrings remains the offline fallback.
+/// Privacy page. Owners edit the body from the dashboard; AppStrings remains
+/// the offline fallback.
+///
+/// The old About page lived here too. It was removed from the app, so this
+/// screen now only renders the privacy text.
 class InfoPage extends StatelessWidget {
-  const InfoPage({super.key, required this.kind});
-
-  final String kind;
+  const InfoPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final titleKey = switch (kind) {
-      'privacy' => 'privacy',
-      'contact' => 'contactUs',
-      _ => 'aboutUs',
-    };
-    final bodyKey = switch (kind) {
-      'privacy' => 'privacyBody',
-      'contact' => 'contactBody',
-      _ => 'aboutBody',
-    };
-    final blockKey = switch (kind) {
-      'privacy' => 'privacy_body',
-      'contact' => 'contact_body',
-      _ => 'about_body',
-    };
     return Scaffold(
-      appBar: AppBar(title: Text(s.t(titleKey))),
+      appBar: AppBar(title: Text(s.t('privacy'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: CopyText(
-            blockKey,
-            s.t(bodyKey),
+            'privacy_body',
+            s.t('privacyBody'),
             style: Theme.of(context).textTheme.bodyLarge,
           ),
         ),

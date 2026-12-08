@@ -9,4 +9,8 @@ abstract interface class NotificationsRepository {
   Future<Result<void>> markAllRead();
 
   Future<Result<void>> markRead(String id);
+
+  Future<Result<void>> deleteNotification(String id);
+
+  Future<Result<void>> clearNotifications();
 }
