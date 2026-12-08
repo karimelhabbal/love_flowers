@@ -24,7 +24,13 @@ class AppUser extends Equatable {
   final DateTime? createdAt;
 
   bool get isAdmin => role == 'admin';
-  String get displayName => fullName.trim().isEmpty ? email : fullName.trim();
+
+  String get displayName {
+    if (fullName.trim().isNotEmpty) return fullName.trim();
+    if (phone.trim().isNotEmpty) return phone.trim();
+    if (email.trim().isNotEmpty) return email.trim();
+    return 'Customer';
+  }
 
   factory AppUser.fromMap(Map<String, dynamic> map) {
     return AppUser(

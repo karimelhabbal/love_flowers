@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -12,6 +13,7 @@ import '../features/favorites/presentation/cubit/favorites_cubit.dart';
 import '../features/notifications/presentation/cubit/notifications_cubit.dart';
 import '../features/orders/presentation/cubit/address_cubit.dart';
 import '../features/orders/presentation/cubit/orders_cubit.dart';
+import '../core/notifications/fcm_service.dart';
 import '../core/widgets/system_ui_scope.dart';
 import 'di/injection_container.dart';
 import 'localization/app_strings.dart';
@@ -28,7 +30,9 @@ class LoveFlowersApp extends StatefulWidget {
 }
 
 class _LoveFlowersAppState extends State<LoveFlowersApp> {
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<bool>? _recoverySubscription;
+  StreamSubscription<RemoteMessage>? _pushSubscription;
 
   @override
   void initState() {
@@ -38,6 +42,11 @@ class _LoveFlowersAppState extends State<LoveFlowersApp> {
         if (recovering) sl<AppRouter>().router.go(AppRoutes.resetPassword);
       },
     );
+    if (sl.isRegistered<FcmService>()) {
+      _pushSubscription = sl<FcmService>().foregroundMessages.listen(
+        _showForegroundPush,
+      );
+    }
     // Supabase may exchange the link before this listener exists. AuthCubit is
     // constructed during DI, so it records the event even on a cold start.
     if (sl<AuthCubit>().sawPasswordRecovery) {
@@ -48,7 +57,32 @@ class _LoveFlowersAppState extends State<LoveFlowersApp> {
   @override
   void dispose() {
     _recoverySubscription?.cancel();
+    _pushSubscription?.cancel();
     super.dispose();
+  }
+
+  void _showForegroundPush(RemoteMessage message) {
+    final title = message.notification?.title?.trim() ?? '';
+    final body = message.notification?.body?.trim() ?? '';
+    if (title.isEmpty && body.isEmpty) return;
+    final messenger = _messengerKey.currentState;
+    if (messenger == null) return;
+    final s = AppStrings(sl<LocaleCubit>().state);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          body.isEmpty ? title : '$title\n$body',
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
+        action: SnackBarAction(
+          label: s.t('viewNotification'),
+          onPressed: () =>
+              sl<AppRouter>().router.push(AppRoutes.notifications),
+        ),
+      ),
+    );
   }
 
   @override
@@ -82,6 +116,7 @@ class _LoveFlowersAppState extends State<LoveFlowersApp> {
                 theme: AppTheme.light,
                 darkTheme: AppTheme.dark,
                 themeMode: mode,
+                scaffoldMessengerKey: _messengerKey,
                 routerConfig: sl<AppRouter>().router,
                 builder: (context, child) =>
                     SystemUiScope(child: child ?? const SizedBox.shrink()),

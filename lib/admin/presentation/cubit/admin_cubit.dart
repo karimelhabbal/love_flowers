@@ -9,6 +9,7 @@ import '../../../features/catalog/domain/entities/store_content.dart';
 import '../../../features/catalog/domain/entities/store_settings.dart';
 import '../../../features/catalog/domain/services/store_copy.dart';
 import '../../domain/entities/media_item.dart';
+import '../../domain/entities/notification_audience.dart';
 import '../../domain/entities/notification_template.dart';
 import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
@@ -477,13 +478,25 @@ class AdminCubit extends Cubit<AdminState> {
     );
   }
 
+  /// Loads the recipient directory without replacing the composer with a
+  /// full-screen spinner. Used by the manual notification audience picker.
+  Future<void> loadNotificationRecipients() async {
+    final result = await _repository.getCustomers();
+    result.fold(
+      (customers) =>
+          emit(state.copyWith(customers: customers, clearMessage: true)),
+      (failure) => emit(state.copyWith(message: failure.message)),
+    );
+  }
+
   /// Returns the recipient count on success, null on failure.
   Future<int?> sendManualNotification({
     required String titleAr,
     required String titleEn,
     required String bodyAr,
     required String bodyEn,
-    required bool customersOnly,
+    required NotificationAudience audience,
+    List<String> userIds = const [],
   }) async {
     emit(state.copyWith(status: AdminStatus.saving, clearMessage: true));
     final result = await _repository.sendBroadcastNotification(
@@ -491,7 +504,8 @@ class AdminCubit extends Cubit<AdminState> {
       titleEn: titleEn,
       bodyAr: bodyAr,
       bodyEn: bodyEn,
-      customersOnly: customersOnly,
+      audience: audience,
+      userIds: userIds,
     );
     return result.fold(
       (count) async {

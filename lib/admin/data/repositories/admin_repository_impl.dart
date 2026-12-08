@@ -12,6 +12,7 @@ import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
+import '../../domain/entities/notification_audience.dart';
 import '../../domain/entities/notification_template.dart';
 import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
@@ -147,7 +148,8 @@ class AdminRepositoryImpl implements AdminRepository {
     required String titleEn,
     required String bodyAr,
     required String bodyEn,
-    required bool customersOnly,
+    required NotificationAudience audience,
+    List<String> userIds = const [],
   }) =>
       runSafe(
         () => _remote.sendBroadcastNotification(
@@ -155,7 +157,8 @@ class AdminRepositoryImpl implements AdminRepository {
           titleEn: titleEn,
           bodyAr: bodyAr,
           bodyEn: bodyEn,
-          customersOnly: customersOnly,
+          audience: audience,
+          userIds: userIds,
         ),
       );
 

@@ -121,7 +121,9 @@ async function sendToToken(
       data: {
         notification_id: notification.id,
         order_id: notification.order_id ?? '',
-        type: 'order_status',
+        // Manual announcements have no order; the app opens the inbox for
+        // those instead of trying to open a non-existent order.
+        type: notification.order_id ? 'order_status' : 'announcement',
       },
       android: {
         priority: 'high',

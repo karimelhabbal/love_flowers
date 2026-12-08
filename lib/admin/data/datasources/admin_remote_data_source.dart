@@ -16,6 +16,7 @@ import '../../domain/entities/cold_storage_log.dart';
 import '../../domain/entities/flower_stock.dart';
 import '../../domain/entities/flower_type.dart';
 import '../../domain/entities/media_item.dart';
+import '../../domain/entities/notification_audience.dart';
 import '../../domain/entities/notification_template.dart';
 import '../../domain/entities/product_addon.dart';
 import '../../domain/entities/product_option_group.dart';
@@ -621,24 +622,28 @@ class AdminRemoteDataSource {
         .toList();
   }
 
-  /// Sends one message to every (or only customer) profile through the
-  /// server-side RPC; the trigger fans out the push notifications.
+  /// Sends one message to the selected audience through the server-side RPC;
+  /// the trigger fans out one push per inserted notification row.
   Future<int> sendBroadcastNotification({
     required String titleAr,
     required String titleEn,
     required String bodyAr,
     required String bodyEn,
-    required bool customersOnly,
+    required NotificationAudience audience,
+    List<String> userIds = const [],
   }) async {
     await _ensureAdmin();
     final response = await _db.rpc(
-      'admin_broadcast_notification',
+      'admin_send_notification',
       params: {
         'p_title_ar': titleAr.trim(),
         'p_title_en': titleEn.trim(),
         'p_body_ar': bodyAr.trim(),
         'p_body_en': bodyEn.trim(),
-        'p_customers_only': customersOnly,
+        'p_audience': audience.wireValue,
+        'p_user_ids': audience == NotificationAudience.selected
+            ? userIds
+            : null,
       },
     );
     return (response as num?)?.toInt() ?? 0;

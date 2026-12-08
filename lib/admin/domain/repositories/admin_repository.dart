@@ -12,6 +12,7 @@ import '../entities/cold_storage_log.dart';
 import '../entities/flower_stock.dart';
 import '../entities/flower_type.dart';
 import '../entities/media_item.dart';
+import '../entities/notification_audience.dart';
 import '../entities/notification_template.dart';
 import '../entities/product_addon.dart';
 import '../entities/product_option_group.dart';
@@ -120,7 +121,8 @@ abstract interface class AdminRepository {
     required String titleEn,
     required String bodyAr,
     required String bodyEn,
-    required bool customersOnly,
+    required NotificationAudience audience,
+    List<String> userIds = const [],
   });
 
   Future<Result<void>> saveContentBlock(StoreContentEntity block);

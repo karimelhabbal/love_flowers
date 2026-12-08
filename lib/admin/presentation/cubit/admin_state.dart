@@ -108,6 +108,10 @@ class AdminState extends Equatable {
       contentBlocks: contentBlocks ?? this.contentBlocks,
       notificationTemplates:
           notificationTemplates ?? this.notificationTemplates,
+      productVariants: productVariants ?? this.productVariants,
+      productOptionGroups: productOptionGroups ?? this.productOptionGroups,
+      productAddons: productAddons ?? this.productAddons,
+      addonVariants: addonVariants ?? this.addonVariants,
       storeLocation: storeLocation ?? this.storeLocation,
       stats: stats ?? this.stats,
       message: clearMessage ? null : (message ?? this.message),
