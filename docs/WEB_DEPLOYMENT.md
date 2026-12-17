@@ -75,8 +75,8 @@ Artifacts:
 
 - Folder to upload: `web_releases/love_flowers-web-2026-12-17/`
 - Archive: `web_releases/love_flowers-web-2026-12-17.zip`
-- 54 files, 50.15 MB uncompressed (CanvasKit variants), 21.21 MB zipped
-- SHA-256: `ED3FE9D4C677E6D943F9726776753947BBEEFE6EF7226115D8FC3F37DFDD3DBD`
+- 54 files, 50.55 MB uncompressed (CanvasKit variants), 21.62 MB zipped
+- SHA-256: `5D9C218B916346993AFCD8CBE1721859A741A67967437C54B36992A26BB5C904`
 - Built from `build/web`; `web_releases/` is gitignored.
 
 The `.htaccess` file is included in the folder and zip, but it is hidden. FTP
@@ -150,6 +150,29 @@ the Android custom scheme remains untouched for the app.
   so an `.htaccess` `%{HTTPS}` rule cannot force the redirect and would be
   ineffective. **Force HTTPS must be enabled in the InfinityFree client area.**
 - A temporary `probe_lf.php` used for that check was deleted.
+
+### Branding patch (2026-12-17)
+
+- Replaced the default Flutter favicon and PWA icons with
+  `assets/images/app_icon.png` (`AppConstants.officialAppIconAsset`). No other
+  asset was redesigned.
+- Generated `web/favicon.png` (32x32), `web/icons/Icon-192.png`,
+  `Icon-512.png`, `Icon-maskable-192.png` and `Icon-maskable-512.png` from the
+  same approved 1024x1024 icon, composited on `AppColors.forestDark`
+  (`#1B3024`) so PWA icons are opaque. Maskable variants keep a 6% safe margin.
+- `web/index.html` now declares `sizes="32x32"` for the favicon and
+  `sizes="192x192"` for the Apple touch icon; paths are unchanged.
+- Rebuilt the release, then uploaded only the six changed files:
+  `favicon.png`, the four `icons/*.png`, and `index.html`. `main.dart.js`,
+  `flutter_service_worker.js`, `manifest.json` and `.htaccess` were unchanged
+  and not re-uploaded.
+- Live check: all five icons return HTTP 200 with `Content-Type: image/png` and
+  decode at 32x32, 192x192 and 512x512; `index.html` serves the new size
+  attributes and `manifest.json` still lists the same four icon paths.
+- InfinityFree normalises uploaded PNG bytes on the server (for example the
+  512 icon is 205,961 B locally and 180,218 B over HTTP). The served files
+  decode correctly and are visually identical to the approved asset; the
+  release package keeps the original uncompressed PNGs.
 
 ### Live verification (Puppeteer against https://loveflowers.site.je)
 
