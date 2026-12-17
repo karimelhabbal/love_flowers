@@ -10,9 +10,11 @@ import 'app/app.dart';
 import 'app/di/injection_container.dart';
 import 'core/network/supabase_provider.dart';
 import 'core/notifications/fcm_service.dart';
+import 'core/web/path_url_strategy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configurePathUrlStrategy();
   await initializeDateFormatting('ar_EG');
 
   var firebaseReady = false;

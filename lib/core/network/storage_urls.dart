@@ -10,6 +10,13 @@ abstract final class StorageUrls {
   }) {
     if (path == null || path.trim().isEmpty) return null;
     final normalized = path.trim().replaceAll(r'\', '/');
+    // Older rows (and the home hero, which reuses a decorated product cover)
+    // sometimes carry an already-resolved URL. Never prefix it twice.
+    if (normalized.startsWith('http://') ||
+        normalized.startsWith('https://') ||
+        normalized.startsWith('data:')) {
+      return normalized;
+    }
     final relative = normalized.startsWith('/')
         ? normalized.substring(1)
         : normalized;

@@ -104,6 +104,22 @@ void main() {
     expect(StorageUrls.publicUrl('a b/صورة.jpg'), contains('a%20b/'));
   });
 
+  test('storage url helper leaves resolved urls untouched', () {
+    const absolute =
+        '${AppConstants.supabaseUrl}/storage/v1/object/public/'
+        'product-images/products/red-roses.png';
+    expect(StorageUrls.publicUrl(absolute), absolute);
+    expect(
+      StorageUrls.publicUrl('https://cdn.example.com/a.jpg'),
+      'https://cdn.example.com/a.jpg',
+    );
+    expect(
+      StorageUrls.publicUrl(r'products\white-roses.png'),
+      '${AppConstants.supabaseUrl}/storage/v1/object/public/'
+      'product-images/products/white-roses.png',
+    );
+  });
+
   test('profile role is read only and email comes from auth', () {
     final user = AppUser.fromMap({
       'id': 'u1',

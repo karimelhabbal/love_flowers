@@ -169,7 +169,10 @@ class AuthRemoteDataSource {
 
   Future<void> resetPassword(String email) => _db.auth.resetPasswordForEmail(
     email.trim(),
-    redirectTo: AppConstants.authRedirectUrl,
+    // On web the mail link must come back to the site, where Supabase's
+    // detectSessionInUrl exchanges it and the router opens the reset screen.
+    // The custom scheme only exists on Android.
+    redirectTo: kIsWeb ? null : AppConstants.authRedirectUrl,
   );
 
   Future<void> updatePassword(String password) =>
